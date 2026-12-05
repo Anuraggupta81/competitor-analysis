@@ -1,0 +1,148 @@
+export type ProviderNameForErrors = "Tavily" | "Gemini" | "OpenAI";
+
+export type ProviderErrorAuditDetails = {
+  provider: ProviderNameForErrors;
+  status?: number;
+  code?: string;
+  quotaMetric?: string;
+  quotaId?: string;
+  limit?: string;
+  retryDelay?: string;
+  model: string;
+  detail?: string;
+};
+
+export class ProviderRequestError extends Error {
+  readonly retryable: boolean;
+  readonly auditDetails?: ProviderErrorAuditDetails;
+
+  constructor(message: string, options: {
+    retryable?: boolean;
+    auditDetails?: ProviderErrorAuditDetails;
+  } = {}) {
+    super(message);
+    this.name = "ProviderRequestError";
+    this.retryable = options.retryable ?? false;
+    this.auditDetails = options.auditDetails;
+  }
+}
+
+function recordOf(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
+}
+
+function sanitize(value: string): string {
+  return value
+    .replace(/https?:\/\/[^\s"'<>]+/gi, "[URL]")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted email]")
+    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, "[redacted phone]")
+    .replace(/\b(?:Bearer\s+)?(?:tvly|tavily)[-_][A-Za-z0-9._-]{8,}\b/gi, "[redacted key]")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 320);
+}
+
+function stringsByKey(value: unknown, wanted: Set<string>, found: Map<string, string>): void {
+  if (Array.isArray(value)) {
+    value.forEach((item) => stringsByKey(item, wanted, found));
+    return;
+  }
+  const record = recordOf(value);
+  if (!record) return;
+  for (const [key, child] of Object.entries(record)) {
+    const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (wanted.has(normalized) && (typeof child === "string" || typeof child === "number")) {
+      const text = String(child).trim();
+      if (text && !found.has(normalized)) found.set(normalized, sanitize(text));
+    } else {
+      stringsByKey(child, wanted, found);
+    }
+  }
+}
+
+function headerRetryDelay(headers?: Headers): string | undefined {
+  const value = headers?.get("retry-after")?.trim();
+  if (!value) return undefined;
+  if (/^\d+(?:\.\d+)?$/.test(value)) return `${value}s`;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? `${Math.max(0, Math.ceil((timestamp - Date.now()) / 1000))}s` : sanitize(value);
+}
+
+export function createProviderHttpError(
+  provider: ProviderNameForErrors,
+  status: number,
+  model: string,
+  responseBody: string,
+  headers?: Headers,
+): ProviderRequestError {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(responseBody) as unknown;
+  } catch {
+    parsed = undefined;
+  }
+  const values = new Map<string, string>();
+  stringsByKey(parsed, new Set([
+    "code", "status", "quotametric", "quotaid", "quotavalue", "limit",
+    "quotalimit", "limitvalue", "retrydelay",
+  ]), values);
+  const root = recordOf(parsed);
+  const providerError = recordOf(root?.error);
+  const detailRecord = recordOf(root?.detail);
+  const rawDetail = providerError?.message ?? detailRecord?.error ??
+    (typeof root?.error === "string" ? root.error : undefined) ?? root?.message ??
+    (typeof root?.detail === "string" ? root.detail : undefined);
+  const detail = typeof rawDetail === "string" ? sanitize(rawDetail) : undefined;
+  const retryDelay = values.get("retrydelay") ?? headerRetryDelay(headers);
+  const auditDetails: ProviderErrorAuditDetails = {
+    provider,
+    status,
+    model,
+    ...(values.get("code") ?? values.get("status")
+      ? { code: values.get("code") ?? values.get("status") }
+      : {}),
+    ...(values.get("quotametric") ? { quotaMetric: values.get("quotametric") } : {}),
+    ...(values.get("quotaid") ? { quotaId: values.get("quotaid") } : {}),
+    ...(values.get("quotavalue") ?? values.get("limit") ?? values.get("quotalimit") ?? values.get("limitvalue")
+      ? { limit: values.get("quotavalue") ?? values.get("limit") ?? values.get("quotalimit") ?? values.get("limitvalue") }
+      : {}),
+    ...(retryDelay ? { retryDelay } : {}),
+    ...(detail ? { detail } : {}),
+  };
+
+  let message: string;
+  if (status === 429 && provider === "Gemini" &&
+      /free[_ -]?tier|free quota/i.test(`${detail ?? ""} ${auditDetails.quotaMetric ?? ""} ${auditDetails.quotaId ?? ""}`) &&
+      !retryDelay) {
+    message = "This model has no free quota on your Google plan; change GEMINI_MODEL or enable billing.";
+  } else if (status === 429 && provider === "Gemini") {
+    message = `Gemini quota reached for ${model}${retryDelay ? `, try again in ${retryDelay}` : ""}.`;
+  } else if (status === 429 && provider === "Tavily" &&
+      /monthly|credit/i.test(`${detail ?? ""} ${auditDetails.quotaMetric ?? ""} ${auditDetails.quotaId ?? ""}`)) {
+    message = "Tavily monthly credits used up.";
+  } else if (status === 429) {
+    message = `${provider} rate limit or quota reached for ${model}${retryDelay ? `, try again in ${retryDelay}` : ""}.`;
+  } else if (status === 400) {
+    message = `${provider} rejected the request (HTTP 400)${detail ? `: ${detail}` : "."}`;
+  } else if (status === 401 || status === 403) {
+    message = `${provider} rejected the configured API key (HTTP ${status}). Check the provider key and account access.`;
+  } else {
+    message = `${provider} request failed (HTTP ${status})${detail ? `: ${detail}` : "."}`;
+  }
+
+  return new ProviderRequestError(message, { auditDetails });
+}
+
+export function providerAuditError(error: unknown, fallback: string, model: string | null): string {
+  if (error instanceof ProviderRequestError && error.auditDetails) {
+    return JSON.stringify({
+      message: error.message,
+      ...error.auditDetails,
+      model: model ?? error.auditDetails.model,
+    }).slice(0, 1_000);
+  }
+  return fallback.slice(0, 1_000);
+}

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Competitor Lens"
+description = "A Google-authenticated competitor analysis portal for marketers. Phase one provides secure sessions, backend-managed access and the foundation for future AI reports."
+version = "1.0.0"
+id = "artifacts/competitor-lens"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22752
+
+[services.development]
+run = "pnpm --filter @workspace/competitor-lens run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/competitor-lens", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/competitor-lens/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22752"
+BASE_PATH = "/"

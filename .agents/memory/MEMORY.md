@@ -1,0 +1,4 @@
+- [Product scope and AI identity](product-scope.md) — phased delivery; AI attribution must remain separate from human login and backend authorization.
+- [PostgreSQL RLS provisioning](rls-policy-provisioning.md) — `drizzle-kit push` alone did not install/update predicates; run the provisioner and restricted-login tests.
+- [API authorization regression tests](api-auth-regression-tests.md) — keep approved non-admin paths in integration coverage so broad admin guards cannot silently block them.
+- [AI provider failure handling](ai-provider-failures.md) — retry malformed output, not transport, authentication, model, or quota failures.

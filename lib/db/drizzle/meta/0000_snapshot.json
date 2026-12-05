@@ -1,0 +1,800 @@
+{
+  "id": "8f4180d5-f541-421d-a007-358a249e13bf",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "google_id": {
+          "name": "google_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "avatar_url": {
+          "name": "avatar_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "user_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
+        "status": {
+          "name": "status",
+          "type": "user_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "is_service_account": {
+          "name": "is_service_account",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_login_at": {
+          "name": "last_login_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "users_email_case_insensitive": {
+          "name": "users_email_case_insensitive",
+          "columns": [
+            {
+              "expression": "lower(\"email\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_google_id_unique": {
+          "name": "users_google_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "google_id"
+          ]
+        },
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {
+        "users_context_read": {
+          "name": "users_context_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND (\n      \"users\".\"id\"::text = current_setting('app.current_user_id', true)\n      OR current_setting('app.current_role', true) = 'admin'\n      OR current_setting('app.auth_callback', true) = 'true'\n    )"
+        },
+        "users_google_callback_insert": {
+          "name": "users_google_callback_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "public"
+          ],
+          "withCheck": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.auth_callback', true) = 'true'\n      AND \"users\".\"role\" <> 'service' AND \"users\".\"is_service_account\" = false"
+        },
+        "users_google_callback_update": {
+          "name": "users_google_callback_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND current_setting('app.auth_callback', true) = 'true' AND \"users\".\"is_service_account\" = false",
+          "withCheck": "current_setting('app.context_set', true) = 'true' AND current_setting('app.auth_callback', true) = 'true' AND \"users\".\"is_service_account\" = false AND \"users\".\"role\" <> 'service'"
+        },
+        "users_admin_update": {
+          "name": "users_admin_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'admin' AND \"users\".\"is_service_account\" = false",
+          "withCheck": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'admin' AND \"users\".\"is_service_account\" = false AND \"users\".\"role\" <> 'service'"
+        }
+      },
+      "checkConstraints": {
+        "users_service_identity": {
+          "name": "users_service_identity",
+          "value": "(\"users\".\"role\" = 'service') = \"users\".\"is_service_account\""
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.comparisons": {
+      "name": "comparisons",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_user_id": {
+          "name": "owner_user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "input_type": {
+          "name": "input_type",
+          "type": "comparison_input_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "input_value": {
+          "name": "input_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ai_provider": {
+          "name": "ai_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "comparison_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'running'"
+        },
+        "progress_step": {
+          "name": "progress_step",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "competitors": {
+          "name": "competitors",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "comparison": {
+          "name": "comparison",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "swot": {
+          "name": "swot",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "processed_by_email": {
+          "name": "processed_by_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "comparisons_owner_created_desc": {
+          "name": "comparisons_owner_created_desc",
+          "columns": [
+            {
+              "expression": "owner_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "comparisons_owner_user_id_users_id_fk": {
+          "name": "comparisons_owner_user_id_users_id_fk",
+          "tableFrom": "comparisons",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "comparisons_scoped_read": {
+          "name": "comparisons_scoped_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND (\n      \"comparisons\".\"owner_user_id\"::text = current_setting('app.current_user_id', true)\n      OR current_setting('app.current_role', true) = 'admin'\n      OR (current_setting('app.current_role', true) = 'service'\n        AND \"comparisons\".\"id\"::text = current_setting('app.comparison_id', true)\n        AND \"comparisons\".\"owner_user_id\"::text = current_setting('app.acting_for_user_id', true))\n    )"
+        },
+        "comparisons_owner_insert": {
+          "name": "comparisons_owner_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "public"
+          ],
+          "withCheck": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.current_role', true) IN ('user','admin')\n      AND \"comparisons\".\"owner_user_id\"::text = current_setting('app.current_user_id', true)"
+        },
+        "comparisons_owner_update": {
+          "name": "comparisons_owner_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.current_role', true) IN ('user','admin')\n      AND \"comparisons\".\"owner_user_id\"::text = current_setting('app.current_user_id', true)",
+          "withCheck": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.current_role', true) IN ('user','admin')\n      AND \"comparisons\".\"owner_user_id\"::text = current_setting('app.current_user_id', true)"
+        },
+        "comparisons_service_process_one": {
+          "name": "comparisons_service_process_one",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.current_role', true) = 'service'\n      AND \"comparisons\".\"id\"::text = current_setting('app.comparison_id', true)\n      AND \"comparisons\".\"owner_user_id\"::text = current_setting('app.acting_for_user_id', true)",
+          "withCheck": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.current_role', true) = 'service'\n      AND \"comparisons\".\"id\"::text = current_setting('app.comparison_id', true)\n      AND \"comparisons\".\"owner_user_id\"::text = current_setting('app.acting_for_user_id', true)"
+        }
+      },
+      "checkConstraints": {
+        "comparisons_progress_nonnegative": {
+          "name": "comparisons_progress_nonnegative",
+          "value": "\"comparisons\".\"progress_step\" >= 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.scrape_cache": {
+      "name": "scrape_cache",
+      "schema": "",
+      "columns": {
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "page_text": {
+          "name": "page_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "scrape_cache_signed_in_read": {
+          "name": "scrape_cache_signed_in_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) IN ('user','admin','service')"
+        },
+        "scrape_cache_service_insert": {
+          "name": "scrape_cache_service_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "public"
+          ],
+          "withCheck": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'service'"
+        },
+        "scrape_cache_service_update": {
+          "name": "scrape_cache_service_update",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'service'",
+          "withCheck": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'service'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.ai_actor_mappings": {
+      "name": "ai_actor_mappings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_email": {
+          "name": "user_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ai_actor_email": {
+          "name": "ai_actor_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "assigned_by": {
+          "name": "assigned_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'system:google_login'"
+        },
+        "assigned_at": {
+          "name": "assigned_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ai_actor_mappings_one_active_per_user": {
+          "name": "ai_actor_mappings_one_active_per_user",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"ai_actor_mappings\".\"active\" = true",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_actor_mappings_user_id_users_id_fk": {
+          "name": "ai_actor_mappings_user_id_users_id_fk",
+          "tableFrom": "ai_actor_mappings",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "ai_mappings_scoped_read": {
+          "name": "ai_mappings_scoped_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND (\n      \"ai_actor_mappings\".\"user_id\"::text = current_setting('app.current_user_id', true)\n      OR current_setting('app.current_role', true) = 'admin'\n      OR (current_setting('app.current_role', true) = 'service'\n        AND \"ai_actor_mappings\".\"user_id\"::text = current_setting('app.acting_for_user_id', true)\n        AND lower(\"ai_actor_mappings\".\"ai_actor_email\") = lower(current_setting('app.ai_actor_email', true)))\n    )"
+        },
+        "ai_mappings_login_insert": {
+          "name": "ai_mappings_login_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "public"
+          ],
+          "withCheck": "current_setting('app.context_set', true) = 'true' AND (\n      current_setting('app.auth_callback', true) = 'true'\n      OR current_setting('app.current_role', true) = 'admin'\n    )"
+        },
+        "ai_mappings_admin_deactivate": {
+          "name": "ai_mappings_admin_deactivate",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'admin' AND \"ai_actor_mappings\".\"active\" = true",
+          "withCheck": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'admin' AND \"ai_actor_mappings\".\"active\" = false"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.ai_audit_log": {
+      "name": "ai_audit_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "comparison_id": {
+          "name": "comparison_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "on_behalf_of_user_id": {
+          "name": "on_behalf_of_user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_email": {
+          "name": "actor_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "ai_action",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "input_tokens": {
+          "name": "input_tokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "output_tokens": {
+          "name": "output_tokens",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duration_ms": {
+          "name": "duration_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "success": {
+          "name": "success",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ai_audit_comparison_created": {
+          "name": "ai_audit_comparison_created",
+          "columns": [
+            {
+              "expression": "comparison_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_audit_log_comparison_id_comparisons_id_fk": {
+          "name": "ai_audit_log_comparison_id_comparisons_id_fk",
+          "tableFrom": "ai_audit_log",
+          "tableTo": "comparisons",
+          "columnsFrom": [
+            "comparison_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ai_audit_log_on_behalf_of_user_id_users_id_fk": {
+          "name": "ai_audit_log_on_behalf_of_user_id_users_id_fk",
+          "tableFrom": "ai_audit_log",
+          "tableTo": "users",
+          "columnsFrom": [
+            "on_behalf_of_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "ai_audit_admin_read": {
+          "name": "ai_audit_admin_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "public"
+          ],
+          "using": "current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'admin'"
+        },
+        "ai_audit_service_insert": {
+          "name": "ai_audit_service_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "public"
+          ],
+          "withCheck": "current_setting('app.context_set', true) = 'true'\n      AND current_setting('app.current_role', true) = 'service'\n      AND \"ai_audit_log\".\"on_behalf_of_user_id\"::text = current_setting('app.acting_for_user_id', true)\n      AND lower(\"ai_audit_log\".\"actor_email\") = lower(current_setting('app.ai_actor_email', true))"
+        }
+      },
+      "checkConstraints": {
+        "ai_audit_nonnegative_metrics": {
+          "name": "ai_audit_nonnegative_metrics",
+          "value": "(\"ai_audit_log\".\"input_tokens\" IS NULL OR \"ai_audit_log\".\"input_tokens\" >= 0) AND (\"ai_audit_log\".\"output_tokens\" IS NULL OR \"ai_audit_log\".\"output_tokens\" >= 0) AND (\"ai_audit_log\".\"duration_ms\" IS NULL OR \"ai_audit_log\".\"duration_ms\" >= 0)"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "sid": {
+          "name": "sid",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sess": {
+          "name": "sess",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expire": {
+          "name": "expire",
+          "type": "timestamp (6)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sessions_expire_idx": {
+          "name": "sessions_expire_idx",
+          "columns": [
+            {
+              "expression": "expire",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.user_role": {
+      "name": "user_role",
+      "schema": "public",
+      "values": [
+        "admin",
+        "user",
+        "service"
+      ]
+    },
+    "public.user_status": {
+      "name": "user_status",
+      "schema": "public",
+      "values": [
+        "pending",
+        "approved",
+        "blocked"
+      ]
+    },
+    "public.comparison_input_type": {
+      "name": "comparison_input_type",
+      "schema": "public",
+      "values": [
+        "url",
+        "text"
+      ]
+    },
+    "public.comparison_status": {
+      "name": "comparison_status",
+      "schema": "public",
+      "values": [
+        "running",
+        "done",
+        "failed"
+      ]
+    },
+    "public.ai_action": {
+      "name": "ai_action",
+      "schema": "public",
+      "values": [
+        "find_competitors",
+        "scrape",
+        "compare",
+        "swot",
+        "save_result"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
