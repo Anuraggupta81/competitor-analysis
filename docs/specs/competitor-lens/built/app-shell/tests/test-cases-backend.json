@@ -1,0 +1,441 @@
+[
+  {
+    "id": "APP-TC-F-001-01",
+    "ac": "APP-AC-F-001",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Health check reports that the server is running",
+    "preconditions": "The API server is running. No sign-in is needed.",
+    "test_data": {"address": "/api/healthz"},
+    "request": "GET /api/healthz with no credentials",
+    "steps": [
+      "Confirm the API server is running.",
+      "Send a request to the health address with no cookie and no authorization header.",
+      "Read the HTTP status code of the reply.",
+      "Read the status field in the JSON body of the reply."
+    ],
+    "expected": "The reply has HTTP status 200 and a JSON body whose status field is \"ok\".",
+    "requirement": ["APP-BE-01", "APP-BR-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-002-01",
+    "ac": "APP-AC-F-002",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Health check gives the same reply to a visitor who is not signed in",
+    "preconditions": "The API server is running. A session for the test user exists and its cookie value is held in the environment.",
+    "test_data": {"address": "/api/healthz", "session_cookie": "env:TEST_SESSION_COOKIE"},
+    "request": "GET /api/healthz once with no cookie, and once with the Cookie header carrying session_cookie",
+    "steps": [
+      "Send a request to the health address with no cookie and no authorization header. Record the status code and the body.",
+      "Send the same request to the health address with the Cookie header set to the session_cookie value from the test data. Record the status code and the body.",
+      "Compare the two recorded replies."
+    ],
+    "expected": "Both requests get HTTP status 200 and the same JSON body, whose status field is \"ok\".",
+    "requirement": ["APP-BE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-003-01",
+    "ac": "APP-AC-F-003",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Health check reports a failure when its reply does not match the expected shape",
+    "preconditions": "The health reply does not match the shared health response schema. The test setup that causes this is listed in the open questions of the test plan.",
+    "test_data": {"address": "/api/healthz"},
+    "request": "GET /api/healthz with no credentials",
+    "steps": [
+      "Put the server in the state where the health reply does not match the shared schema (see open questions).",
+      "Send a request to the health address.",
+      "Read the HTTP status code of the reply.",
+      "Read the JSON body of the reply and check whether its status field is \"ok\"."
+    ],
+    "expected": "The reply has HTTP status 500 and the JSON body {\"error\": \"Something went wrong. Please try again.\"}. The reply does not report status \"ok\".",
+    "requirement": ["APP-BE-03", "APP-BE-10", "APP-BR-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-004-01",
+    "ac": "APP-AC-F-004",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Start-up check is configured to use the health address",
+    "preconditions": "The deployment configuration file for the API server is in the repository.",
+    "test_data": {"file": "artifacts/api-server/.replit-artifact/artifact.toml", "expected_path": "/api/healthz"},
+    "request": "n/a (configuration check, no API call)",
+    "steps": [
+      "Open the deployment configuration file named in the test data.",
+      "Find the setting for the start-up health check.",
+      "Read the path that the start-up health check is set to."
+    ],
+    "expected": "The start-up health check path is /api/healthz, the health address.",
+    "requirement": ["APP-BE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-005-01",
+    "ac": "APP-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A successful request is written to the request log with its outcome",
+    "preconditions": "The API server is running. The request log output can be read (see open questions).",
+    "test_data": {"address": "/api/healthz", "method": "GET"},
+    "request": "GET /api/healthz",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send a GET request to the health address.",
+      "Read the log entries written after the position noted in step 1."
+    ],
+    "expected": "Exactly one new log entry is written for the request. The entry shows a request identifier, the method GET, the path /api/healthz, and the status code 200.",
+    "requirement": ["APP-BE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-005-02",
+    "ac": "APP-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A request to an address with no route is written to the request log with the status it received",
+    "preconditions": "The API server is running. The request log output can be read (see open questions).",
+    "test_data": {"address": "/api/does-not-exist", "method": "GET"},
+    "request": "GET /api/does-not-exist",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send a GET request to the address in the test data. Record the HTTP status code of the reply.",
+      "Read the log entries written after the position noted in step 1."
+    ],
+    "expected": "The visitor receives a reply. Exactly one new log entry is written for the request, showing a request identifier, the method GET, the path /api/does-not-exist, and the same status code as the reply recorded in step 2.",
+    "requirement": ["APP-BE-05"],
+    "blocked_by": ["Q-B07"]
+  },
+  {
+    "id": "APP-TC-F-005-03",
+    "ac": "APP-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A failed request is written to the request log with status 500",
+    "preconditions": "The API server is running. A request that fails on the server is available (see open questions). The request log output can be read.",
+    "test_data": {"request_source": "failure trigger (see open questions)"},
+    "request": "The failure trigger request (see open questions)",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send the failure trigger request.",
+      "Read the HTTP status code of the reply.",
+      "Read the log entries written after the position noted in step 1."
+    ],
+    "expected": "The reply has HTTP status 500. Exactly one new request entry is written for the request, showing a request identifier, the request method, the address path, and the status code 500.",
+    "requirement": ["APP-BE-05", "APP-BE-10"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-006-01",
+    "ac": "APP-AC-F-006",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Query string is left out of the logged address and the sign-in code does not appear in the log",
+    "preconditions": "The API server is running. The request log output can be read.",
+    "test_data": {"address": "/api/healthz?code=TEST-CODE-123", "code_value": "TEST-CODE-123"},
+    "request": "GET /api/healthz?code=TEST-CODE-123",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send a GET request to the address in the test data.",
+      "Read the log entry written for the request.",
+      "Search the log for the code_value from the test data."
+    ],
+    "expected": "The logged address is /api/healthz with no query string. The text TEST-CODE-123 does not appear in the log.",
+    "requirement": ["APP-BE-06", "APP-BR-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-006-02",
+    "ac": "APP-AC-F-006",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Several query parameters are all left out of the logged address",
+    "preconditions": "The API server is running. The request log output can be read.",
+    "test_data": {"address": "/api/healthz?code=TEST-CODE-456&extra=TEST-EXTRA-789", "values": ["TEST-CODE-456", "TEST-EXTRA-789"]},
+    "request": "GET /api/healthz?code=TEST-CODE-456&extra=TEST-EXTRA-789",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send a GET request to the address in the test data.",
+      "Read the log entry written for the request.",
+      "Search the log for each value listed in the test data."
+    ],
+    "expected": "The logged address is /api/healthz with no query string. Neither TEST-CODE-456 nor TEST-EXTRA-789 appears in the log.",
+    "requirement": ["APP-BE-06", "APP-BR-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-007-01",
+    "ac": "APP-AC-F-007",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Cookie and authorization header values are kept out of the log",
+    "preconditions": "The API server is running. A signed-in session exists. The cookie and authorization values are held in the environment. The request log output can be read.",
+    "test_data": {"cookie_value": "env:TEST_SESSION_COOKIE", "authorization_value": "env:TEST_AUTH_TOKEN"},
+    "request": "GET /api/healthz with a Cookie header carrying cookie_value and an Authorization header carrying authorization_value",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send a GET request to the health address with the Cookie header and the Authorization header set from the test data.",
+      "Read the log entry written for the request.",
+      "Search the log for the cookie_value from the test data.",
+      "Search the log for the authorization_value from the test data."
+    ],
+    "expected": "The log entry for the request is written. The cookie value does not appear in the log, and the authorization value does not appear in the log.",
+    "requirement": ["APP-BE-07", "APP-BR-01"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-007-02",
+    "ac": "APP-AC-F-007",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "The cookie-setting value in the reply is kept out of the log",
+    "preconditions": "The API server is running. A request whose reply sets a cookie is available (see open questions). The request log output can be read.",
+    "test_data": {"set_cookie_value": "recorded from the reply at run time"},
+    "request": "The cookie-setting request (see open questions)",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send the cookie-setting request.",
+      "Record the value that the reply sets in its cookie-setting header.",
+      "Read the log entry written for the request.",
+      "Search the log for the recorded value."
+    ],
+    "expected": "The value set in the reply's cookie-setting header does not appear in the log.",
+    "requirement": ["APP-BE-07", "APP-BR-01"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-008-01",
+    "ac": "APP-AC-F-008",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Log shows informational entries and above when no level is set",
+    "preconditions": "The LOG_LEVEL setting is not provided. A way to write a debug-level and an informational message through the server logger is available (see open questions).",
+    "test_data": {"LOG_LEVEL": "(not set)", "debug_message": "TEST-DEBUG-001", "info_message": "TEST-INFO-001"},
+    "request": "n/a (logger check)",
+    "steps": [
+      "Make sure the LOG_LEVEL setting is not set.",
+      "Start the API server.",
+      "Write a debug-level message with the text debug_message from the test data.",
+      "Write an informational message with the text info_message from the test data.",
+      "Read the log output."
+    ],
+    "expected": "The informational message TEST-INFO-001 is in the log. The debug-level message TEST-DEBUG-001 is not in the log.",
+    "requirement": ["APP-BE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-009-01",
+    "ac": "APP-AC-F-009",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Log level set to error does not write informational messages",
+    "preconditions": "The LOG_LEVEL setting is set to error. A way to write an informational message through the server logger is available (see open questions).",
+    "test_data": {"LOG_LEVEL": "error", "info_message": "TEST-INFO-002"},
+    "request": "n/a (logger check)",
+    "steps": [
+      "Set the LOG_LEVEL setting to error.",
+      "Start the API server.",
+      "Write an informational message with the text info_message from the test data.",
+      "Read the log output."
+    ],
+    "expected": "The informational message TEST-INFO-002 is not in the log.",
+    "requirement": ["APP-BE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-009-02",
+    "ac": "APP-AC-F-009",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Log level set to info writes informational messages and not debug messages",
+    "preconditions": "The LOG_LEVEL setting is set to info. A way to write debug-level and informational messages through the server logger is available (see open questions).",
+    "test_data": {"LOG_LEVEL": "info", "debug_message": "TEST-DEBUG-003", "info_message": "TEST-INFO-003"},
+    "request": "n/a (logger check)",
+    "steps": [
+      "Set the LOG_LEVEL setting to info.",
+      "Start the API server.",
+      "Write a debug-level message with the text debug_message from the test data.",
+      "Write an informational message with the text info_message from the test data.",
+      "Read the log output."
+    ],
+    "expected": "The informational message TEST-INFO-003 is in the log. The debug-level message TEST-DEBUG-003 is not in the log.",
+    "requirement": ["APP-BE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-010-01",
+    "ac": "APP-AC-F-010",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Production log writes each request entry as one JSON record per line",
+    "preconditions": "The environment setting is set to production. The request log output can be read.",
+    "test_data": {"environment": "production", "address": "/api/healthz"},
+    "request": "GET /api/healthz",
+    "steps": [
+      "Set the environment setting to production.",
+      "Start the API server.",
+      "Send a GET request to the health address.",
+      "Read the log entry written for the request.",
+      "Check that the entry is on a single line and that the line parses as one JSON record."
+    ],
+    "expected": "The request entry is a single line of text that parses as one JSON record.",
+    "requirement": ["APP-BE-09"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-011-01",
+    "ac": "APP-AC-F-011",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Non-production log writes each request entry in a readable coloured format",
+    "preconditions": "The environment setting is set to development. The request log output can be read in a colour-capable terminal.",
+    "test_data": {"environment": "development", "address": "/api/healthz"},
+    "request": "GET /api/healthz",
+    "steps": [
+      "Set the environment setting to development.",
+      "Start the API server.",
+      "Send a GET request to the health address.",
+      "Read the log entry written for the request in the terminal."
+    ],
+    "expected": "The request entry is human-readable text and is not a JSON record. It is shown in colour.",
+    "requirement": ["APP-BE-09"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-011-02",
+    "ac": "APP-AC-F-011",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Log written with no environment setting is in the readable coloured format",
+    "preconditions": "The environment setting is not provided. The request log output can be read in a colour-capable terminal.",
+    "test_data": {"environment": "(not set)", "address": "/api/healthz"},
+    "request": "GET /api/healthz",
+    "steps": [
+      "Make sure the environment setting is not provided.",
+      "Start the API server.",
+      "Send a GET request to the health address.",
+      "Read the log entry written for the request in the terminal."
+    ],
+    "expected": "The request entry is human-readable text and is not a JSON record. It is shown in colour.",
+    "requirement": ["APP-BE-09"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-012-01",
+    "ac": "APP-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A failed request gets the generic message and no technical detail",
+    "preconditions": "The API server is running. A request that fails on the server is available (see open questions).",
+    "test_data": {"message": "Something went wrong. Please try again."},
+    "request": "The failure trigger request (see open questions)",
+    "steps": [
+      "Send the failure trigger request.",
+      "Read the HTTP status code of the reply.",
+      "Read the JSON body of the reply.",
+      "Check the body for any stack trace, error text, or internal detail."
+    ],
+    "expected": "The reply has HTTP status 500. The JSON body is exactly {\"error\": \"Something went wrong. Please try again.\"} and contains no stack trace or internal detail.",
+    "requirement": ["APP-BE-10", "APP-BR-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-F-012-02",
+    "ac": "APP-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A failure whose underlying error has its own status still gets the generic message with status 500",
+    "preconditions": "The API server is running. A request whose underlying error carries its own client-error status (for example 404) is available (see open questions).",
+    "test_data": {"message": "Something went wrong. Please try again.", "underlying_status": "404"},
+    "request": "The failure trigger request with an underlying client-error status (see open questions)",
+    "steps": [
+      "Send the failure trigger request.",
+      "Read the HTTP status code of the reply.",
+      "Read the JSON body of the reply."
+    ],
+    "expected": "The reply has HTTP status 500, not the underlying status. The JSON body is exactly {\"error\": \"Something went wrong. Please try again.\"}.",
+    "requirement": ["APP-BE-10", "APP-BR-03"],
+    "blocked_by": ["Q-B02"]
+  },
+  {
+    "id": "APP-TC-F-013-01",
+    "ac": "APP-AC-F-013",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A request body that is not valid JSON gets the same generic failure",
+    "preconditions": "The API server is running.",
+    "test_data": {"method": "POST", "address": "/api/healthz", "content_type": "application/json", "body": "{\"name\": ", "message": "Something went wrong. Please try again."},
+    "request": "POST /api/healthz with Content-Type application/json and the body in test_data (not valid JSON)",
+    "steps": [
+      "Send a POST request to the address in the test data with the Content-Type and the body from the test data.",
+      "Read the HTTP status code of the reply.",
+      "Read the JSON body of the reply."
+    ],
+    "expected": "The reply has HTTP status 500. The JSON body is exactly {\"error\": \"Something went wrong. Please try again.\"}.",
+    "requirement": ["APP-BE-10", "APP-BR-03"],
+    "blocked_by": ["Q-B02"]
+  },
+  {
+    "id": "APP-TC-F-014-01",
+    "ac": "APP-AC-F-014",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "A failed request is recorded as an error without its details",
+    "preconditions": "The API server is running. A request that fails on the server is available (see open questions) and its error carries the marker text in test_data. The request log output can be read.",
+    "test_data": {"error_marker": "TEST-MARKER-ERR-014", "message": "Request failed"},
+    "request": "The failure trigger request (see open questions)",
+    "steps": [
+      "Note the position of the end of the request log.",
+      "Send the failure trigger request.",
+      "Read the log entries written after the position noted in step 1.",
+      "Find the entry at error level with the message from the test data.",
+      "Check that the entry does not contain the error_marker text or any stack trace lines."
+    ],
+    "expected": "The log has an error-level entry with the message \"Request failed\". The entry does not contain TEST-MARKER-ERR-014 and does not contain any stack trace text.",
+    "requirement": ["APP-BE-11"],
+    "blocked_by": ["Q-B03"]
+  },
+  {
+    "id": "APP-TC-F-015-01",
+    "ac": "APP-AC-F-015",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "SCR-APP-03",
+    "title": "The frontend shows the error text from a failed reply in its notification",
+    "preconditions": "The API server and the frontend are running. A failing action in the frontend is available (see open questions).",
+    "test_data": {"error_text": "Something went wrong. Please try again."},
+    "request": "The failing frontend action (see open questions), which sends an API request that fails",
+    "steps": [
+      "Open the frontend and trigger the failing action (see open questions).",
+      "Record the JSON body of the failed reply, using the browser network record.",
+      "Read the notification shown to the user."
+    ],
+    "expected": "The failed reply's error field is \"Something went wrong. Please try again.\" and the notification description shows that same text.",
+    "requirement": ["APP-BE-12"],
+    "blocked_by": []
+  }
+]

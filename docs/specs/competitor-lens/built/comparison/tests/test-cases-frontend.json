@@ -1,0 +1,2454 @@
+[
+  {
+    "id": "CMP-TC-U-001-01",
+    "ac": "CMP-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Home page shows the header, the navigation and the provider badge",
+    "preconditions": "Sam is signed in as an approved user. The AI provider is set to gemini.",
+    "test_data": {
+      "user": "Sam (approved user)",
+      "provider setting": "gemini",
+      "badge": "Demo · Gemini"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the browser tab title.",
+      "Read the header.",
+      "Look for an \"Admin\" link in the header."
+    ],
+    "expected": "The browser tab is titled \"Dashboard — Competitor Lens\". The header shows the product name and a \"Dashboard\" link marked as the current page. The header shows the badge \"Demo · Gemini\". No \"Admin\" link is shown.",
+    "requirement": [
+      "CMP-FE-01"
+    ],
+    "blocked_by": [
+      "Q-FE-05"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-002-01",
+    "ac": "CMP-AC-U-002",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Administrator sees the Admin link in the navigation",
+    "preconditions": "Priya is signed in as an administrator.",
+    "test_data": {
+      "user": "Priya (administrator)"
+    },
+    "steps": [
+      "Open the home page as Priya.",
+      "Read the header.",
+      "Reduce the browser window to phone width.",
+      "Read the navigation below the header."
+    ],
+    "expected": "The header shows an \"Admin\" link next to the \"Dashboard\" link. At phone width, the page below the header shows an \"Admin\" link in the navigation.",
+    "requirement": [
+      "CMP-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-003-01",
+    "ac": "CMP-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Provider badge reads Live · OpenAI when the provider is openai",
+    "preconditions": "Sam is signed in as an approved user. The AI provider is set to openai.",
+    "test_data": {
+      "user": "Sam (approved user)",
+      "provider setting": "openai",
+      "badge": "Live · OpenAI"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the badge in the header."
+    ],
+    "expected": "The badge reads \"Live · OpenAI\".",
+    "requirement": [
+      "CMP-FE-01",
+      "CMP-FE-27"
+    ],
+    "blocked_by": [
+      "Q-FE-05"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-003-02",
+    "ac": "CMP-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Provider badge reads Demo · Gemini when the provider is gemini",
+    "preconditions": "Sam is signed in as an approved user. The AI provider is set to gemini.",
+    "test_data": {
+      "user": "Sam (approved user)",
+      "provider setting": "gemini",
+      "badge": "Demo · Gemini"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the badge in the header."
+    ],
+    "expected": "The badge reads \"Demo · Gemini\".",
+    "requirement": [
+      "CMP-FE-01",
+      "CMP-FE-27"
+    ],
+    "blocked_by": [
+      "Q-FE-05"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-003-03",
+    "ac": "CMP-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Provider badge reads Demo · Mock when the provider is mock",
+    "preconditions": "Sam is signed in as an approved user. The AI provider is set to mock.",
+    "test_data": {
+      "user": "Sam (approved user)",
+      "provider setting": "mock",
+      "badge": "Demo · Mock"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the badge in the header."
+    ],
+    "expected": "The badge reads \"Demo · Mock\".",
+    "requirement": [
+      "CMP-FE-01",
+      "CMP-FE-27"
+    ],
+    "blocked_by": [
+      "Q-FE-05"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-004-01",
+    "ac": "CMP-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Sidebar shows the New analysis button, the recent list count and the Daily research panel",
+    "preconditions": "Sam is signed in as an approved user. Sam has 3 comparisons.",
+    "test_data": {
+      "user": "Sam (approved user)",
+      "comparisons": 3
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the top of the sidebar.",
+      "Read the heading and count above the recent list.",
+      "Scroll to the bottom of the sidebar."
+    ],
+    "expected": "The sidebar shows a \"New analysis\" button at the top. Below it the heading \"Recent (last 5)\" shows the count \"3/5\". Below the list a \"Daily research\" panel is shown.",
+    "requirement": [
+      "CMP-FE-02"
+    ],
+    "blocked_by": [
+      "Q-FE-01"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-005-01",
+    "ac": "CMP-AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Form shows the heading, the input choice and the submit button",
+    "preconditions": "Sam is signed in as an approved user.",
+    "test_data": {
+      "user": "Sam (approved user)"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the analysis form."
+    ],
+    "expected": "The form shows the small label \"Start with a source\" and the heading \"What should we compare?\". Two choices are shown side by side: \"Website URL\" and \"Paste context\". The note \"Analysis uses your available daily allowance. No unsupported claims are invented.\" is shown. An \"Analyze market\" button is shown at the bottom right of the form.",
+    "requirement": [
+      "CMP-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-006-01",
+    "ac": "CMP-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Website URL choice shows the address field and the four example addresses",
+    "preconditions": "Sam is signed in as an approved user. The \"Website URL\" choice is selected.",
+    "test_data": {
+      "choice": "Website URL",
+      "placeholder": "https://yourproduct.com"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\"."
+    ],
+    "expected": "The field is labelled \"Product website URL\" and is empty. The field shows the placeholder \"https://yourproduct.com\". Four example addresses follow the field in this order: \"notion.so\", \"hubspot.com\", \"mailchimp.com\", \"figma.com\".",
+    "requirement": [
+      "CMP-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-007-01",
+    "ac": "CMP-AC-U-007",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Example address fills the field with a full web address",
+    "preconditions": "Sam is signed in as an approved user. The \"Website URL\" choice is selected and the field is empty.",
+    "test_data": {
+      "example chosen": "notion.so",
+      "expected field value": "https://notion.so"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Select the example \"notion.so\"."
+    ],
+    "expected": "The field shows \"https://notion.so\". No message appears under the field.",
+    "requirement": [
+      "CMP-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-008-01",
+    "ac": "CMP-AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Paste context choice shows the description field, its counter and hint",
+    "preconditions": "Sam is signed in as an approved user.",
+    "test_data": {
+      "choice": "Paste context",
+      "counter": "0 / 5,000",
+      "hint": "20–5,000 characters"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Paste context\"."
+    ],
+    "expected": "The field is labelled \"Product description\" and is empty. The counter reads \"0 / 5,000\". The hint reads \"20–5,000 characters\". The example addresses are not shown.",
+    "requirement": [
+      "CMP-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-009-01",
+    "ac": "CMP-AC-U-009",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Short description shows the minimum-length hint in amber",
+    "preconditions": "Sam is signed in as an approved user. The \"Paste context\" choice is selected.",
+    "test_data": {
+      "typed text": "abcdefghijkl",
+      "characters": 12
+    },
+    "steps": [
+      "Select \"Paste context\".",
+      "Select the \"Product description\" field.",
+      "Type \"abcdefghijkl\"."
+    ],
+    "expected": "The hint changes to \"At least 20 characters\" in amber. The counter reads \"12 / 5,000\".",
+    "requirement": [
+      "CMP-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-010-01",
+    "ac": "CMP-AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Description of 20 characters shows the normal hint",
+    "preconditions": "Sam is signed in as an approved user. The \"Paste context\" choice is selected.",
+    "test_data": {
+      "typed text": "abcdefghijklmnopqrst",
+      "characters": 20
+    },
+    "steps": [
+      "Select \"Paste context\".",
+      "Select the \"Product description\" field.",
+      "Type \"abcdefghijklmnopqrst\"."
+    ],
+    "expected": "The hint reads \"20–5,000 characters\" in the normal colour. The counter reads \"20 / 5,000\".",
+    "requirement": [
+      "CMP-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-011-01",
+    "ac": "CMP-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Description field stops at 5,000 characters",
+    "preconditions": "Sam is signed in as an approved user. The \"Paste context\" choice is selected and the description holds 4,999 characters.",
+    "test_data": {
+      "starting text": "the letter a repeated 4,999 times",
+      "further text": "bbbbb (5 characters)",
+      "limit": 5000
+    },
+    "steps": [
+      "Select \"Paste context\".",
+      "Select the \"Product description\" field and type 4,999 characters.",
+      "Type 5 more characters (bbbbb)."
+    ],
+    "expected": "The counter reads \"5,000 / 5,000\". The field accepts no further characters.",
+    "requirement": [
+      "CMP-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-012-01",
+    "ac": "CMP-AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Switching choices keeps the text already typed",
+    "preconditions": "Sam is signed in as an approved user. \"https://notion.so\" is typed in the website field.",
+    "test_data": {
+      "typed text": "https://notion.so",
+      "characters": 17
+    },
+    "steps": [
+      "Select \"Website URL\".",
+      "Select the \"Product website URL\" field and type \"https://notion.so\".",
+      "Select \"Paste context\"."
+    ],
+    "expected": "The \"Product description\" field shows \"https://notion.so\". The counter reads \"17 / 5,000\".",
+    "requirement": [
+      "CMP-FE-03"
+    ],
+    "blocked_by": [
+      "Q-FE-07"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-013-01",
+    "ac": "CMP-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Picker shows the label, the stepper and the range hint",
+    "preconditions": "Sam is signed in as an approved user. The administrator's maximum is 5 and the default is 2.",
+    "test_data": {
+      "maximum": 5,
+      "default": 2
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the \"Competitors\" picker in the analysis form."
+    ],
+    "expected": "The picker is labelled \"Competitors\". It shows a decrease button, the number 2, and an increase button. The hint reads \"Choose from 1 to 5.\".",
+    "requirement": [
+      "CMP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-014-01",
+    "ac": "CMP-AC-U-014",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Decrease button is unavailable at one competitor",
+    "preconditions": "Sam is signed in as an approved user. The competitor count is 1.",
+    "test_data": {
+      "count": 1
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Decrease competitors\" until the count reads 1.",
+      "Try to select \"Decrease competitors\" again."
+    ],
+    "expected": "The \"Decrease competitors\" button cannot be used. The count still reads 1.",
+    "requirement": [
+      "CMP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-015-01",
+    "ac": "CMP-AC-U-015",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Increase button is unavailable at the maximum",
+    "preconditions": "Sam is signed in as an approved user. The administrator's maximum is 5 and the competitor count is 5.",
+    "test_data": {
+      "maximum": 5,
+      "count": 5
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Increase competitors\" until the count reads 5.",
+      "Try to select \"Increase competitors\" again."
+    ],
+    "expected": "The \"Increase competitors\" button cannot be used. The count reads 5.",
+    "requirement": [
+      "CMP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-016-01",
+    "ac": "CMP-AC-U-016",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Typed count outside the range is ignored",
+    "preconditions": "Sam is signed in as an approved user. The competitor count is 2.",
+    "test_data": {
+      "first entry": "9",
+      "second entry": "4"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select all the text in the number field of the \"Competitors\" picker and type \"9\".",
+      "Leave the number field.",
+      "Select all the text in the number field and type \"4\"."
+    ],
+    "expected": "After typing \"9\", the count stays at 2. After typing \"4\", the count reads 4.",
+    "requirement": [
+      "CMP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-016-02",
+    "ac": "CMP-AC-U-016",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Typed count of zero or above the maximum is ignored",
+    "preconditions": "Sam is signed in as an approved user. The administrator's maximum is 5 and the competitor count is 2.",
+    "test_data": {
+      "first entry": "0",
+      "second entry": "6"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select all the text in the number field of the \"Competitors\" picker and type \"0\".",
+      "Leave the number field.",
+      "Select all the text in the number field and type \"6\".",
+      "Leave the number field."
+    ],
+    "expected": "After typing \"0\", the count stays at 2. After typing \"6\", the count stays at 2.",
+    "requirement": [
+      "CMP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-017-01",
+    "ac": "CMP-AC-U-017",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Picker is disabled while an analysis is starting",
+    "preconditions": "Sam is signed in as an approved user. The start of an analysis is held so that it stays in progress (set up by the test environment).",
+    "test_data": {
+      "website": "https://notion.so",
+      "competitors": 2
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "While the start is in progress, the \"Decrease competitors\" button cannot be used. The \"Increase competitors\" button cannot be used. The number field of the \"Competitors\" picker cannot be used.",
+    "requirement": [
+      "CMP-FE-06",
+      "CMP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-018-01",
+    "ac": "CMP-AC-U-018",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Analyze market is disabled while the input is empty",
+    "preconditions": "Sam is signed in as an approved user. The \"Website URL\" choice is selected and the field is empty.",
+    "test_data": {
+      "website": ""
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Read the \"Analyze market\" button."
+    ],
+    "expected": "The \"Analyze market\" button cannot be used.",
+    "requirement": [
+      "CMP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-019-01",
+    "ac": "CMP-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Analyze market cannot be used with a 19-character description",
+    "preconditions": "Sam is signed in as an approved user. The \"Paste context\" choice is selected.",
+    "test_data": {
+      "typed text": "abcdefghijklmnopqrs",
+      "characters": 19
+    },
+    "steps": [
+      "Select \"Paste context\".",
+      "Select the \"Product description\" field.",
+      "Type \"abcdefghijklmnopqrs\".",
+      "Read the \"Analyze market\" button."
+    ],
+    "expected": "The \"Analyze market\" button cannot be used.",
+    "requirement": [
+      "CMP-FE-05",
+      "CMP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-019-02",
+    "ac": "CMP-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Analyze market can be used with a 20-character description",
+    "preconditions": "Sam is signed in as an approved user. The \"Paste context\" choice is selected.",
+    "test_data": {
+      "typed text": "abcdefghijklmnopqrst",
+      "characters": 20
+    },
+    "steps": [
+      "Select \"Paste context\".",
+      "Select the \"Product description\" field.",
+      "Type \"abcdefghijklmnopqrst\".",
+      "Read the \"Analyze market\" button."
+    ],
+    "expected": "The \"Analyze market\" button can be used.",
+    "requirement": [
+      "CMP-FE-05",
+      "CMP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-020-01",
+    "ac": "CMP-AC-U-020",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Analyze market is disabled and a note shows when the daily allowance is used up",
+    "preconditions": "Sam is signed in as an approved user. Sam has used all 10 of the 10 analyses allowed today. Sam has entered a website address.",
+    "test_data": {
+      "allowance": 10,
+      "used": 10,
+      "website": "https://notion.so"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Read the \"Analyze market\" button and the text below it."
+    ],
+    "expected": "The \"Analyze market\" button cannot be used. The note \"Daily comparison limit reached.\" appears under the button.",
+    "requirement": [
+      "CMP-FE-07",
+      "CMP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-021-01",
+    "ac": "CMP-AC-U-021",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Administrator is never blocked by the daily allowance",
+    "preconditions": "Priya is signed in as an administrator. Priya has entered a website address.",
+    "test_data": {
+      "user": "Priya (administrator)",
+      "website": "https://notion.so"
+    },
+    "steps": [
+      "Open the home page as Priya.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Read the \"Analyze market\" button.",
+      "Read the \"Available today\" value in the workspace settings panel.",
+      "Read the note in the sidebar."
+    ],
+    "expected": "The \"Analyze market\" button can be used. The \"Available today\" value reads \"Unlimited\". The sidebar note reads \"Administrator accounts are exempt from the daily limit.\".",
+    "requirement": [
+      "CMP-FE-07",
+      "CMP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-022-01",
+    "ac": "CMP-AC-U-022",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Button shows progress while the analysis is starting",
+    "preconditions": "Sam is signed in as an approved user. The start of an analysis is held so that it stays in progress (set up by the test environment).",
+    "test_data": {
+      "website": "https://notion.so"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\".",
+      "Read the button while the start is in progress.",
+      "Try to select the button again."
+    ],
+    "expected": "The button reads \"Starting analysis…\" with a spinning icon. The button cannot be used again until the start completes.",
+    "requirement": [
+      "CMP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-023-01",
+    "ac": "CMP-AC-U-023",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Refused website address shows its message under the field",
+    "preconditions": "Sam is signed in as an approved user. \"ftp://notion.so\" is typed in the website field.",
+    "test_data": {
+      "website": "ftp://notion.so",
+      "message": "Enter a valid public http(s) URL."
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"ftp://notion.so\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "The message \"Enter a valid public http(s) URL.\" appears under the field in red. The field is marked as invalid for screen readers. The message is read out together with the field.",
+    "requirement": [
+      "CMP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-024-01",
+    "ac": "CMP-AC-U-024",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Private address shows its message under the field",
+    "preconditions": "Sam is signed in as an approved user. \"http://10.0.0.5\" is typed in the website field.",
+    "test_data": {
+      "website": "http://10.0.0.5",
+      "message": "Private and internal IP addresses are not allowed."
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"http://10.0.0.5\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "The message \"Private and internal IP addresses are not allowed.\" appears under the field.",
+    "requirement": [
+      "CMP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-025-01",
+    "ac": "CMP-AC-U-025",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Typing again clears the message",
+    "preconditions": "Sam is signed in as an approved user. The message \"Enter a valid public http(s) URL.\" is showing under the website field.",
+    "test_data": {
+      "website": "ftp://notion.so",
+      "edit": "add the letter s at the end"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"ftp://notion.so\" in the \"Product website URL\" field and select \"Analyze market\".",
+      "Select the end of the text in the \"Product website URL\" field and type the letter s."
+    ],
+    "expected": "The message \"Enter a valid public http(s) URL.\" disappears. The field is no longer marked as invalid.",
+    "requirement": [
+      "CMP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-026-01",
+    "ac": "CMP-AC-U-026",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Address without a web scheme is stopped by the browser",
+    "preconditions": "Sam is signed in as an approved user. \"notion.so\" is typed in the website field.",
+    "test_data": {
+      "website": "notion.so"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"notion.so\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "The browser shows its own validation message on the field. The message \"Enter a valid public http(s) URL.\" does not appear. No new analysis appears in the recent list or in the result area.",
+    "requirement": [
+      "CMP-FE-08"
+    ],
+    "blocked_by": [
+      "Q-FE-02"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-027-01",
+    "ac": "CMP-AC-U-027",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Refused description shows its message under the field",
+    "preconditions": "Sam is signed in as an approved user. The server refuses the description with the message \"Description must be between 20 and 5000 characters.\" (set up by the test environment).",
+    "test_data": {
+      "description": "abcdefghijklmnopqrst",
+      "message": "Description must be between 20 and 5000 characters."
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Paste context\".",
+      "Type \"abcdefghijklmnopqrst\" in the \"Product description\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "The message \"Description must be between 20 and 5000 characters.\" appears under the description field.",
+    "requirement": [
+      "CMP-FE-08",
+      "CMP-FE-05"
+    ],
+    "blocked_by": [
+      "Q-FE-04"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-028-01",
+    "ac": "CMP-AC-U-028",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Sidebar shows usage, the bar and the remaining count",
+    "preconditions": "Sam is signed in as an approved user. Sam has used 4 of the 10 analyses allowed today.",
+    "test_data": {
+      "allowance": 10,
+      "used": 4,
+      "remaining": 6
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the \"Daily research\" panel in the sidebar."
+    ],
+    "expected": "The panel reads \"4 of 10 analyses used today\". The usage bar is 40% full. The text reads \"6 comparisons remaining today\".",
+    "requirement": [
+      "CMP-FE-09"
+    ],
+    "blocked_by": [
+      "Q-FE-01"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-029-01",
+    "ac": "CMP-AC-U-029",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Singular wording when one analysis remains",
+    "preconditions": "Sam is signed in as an approved user. Sam has used 9 of the 10 analyses allowed today.",
+    "test_data": {
+      "allowance": 10,
+      "used": 9,
+      "remaining": 1
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the \"Daily research\" panel in the sidebar."
+    ],
+    "expected": "The text reads \"1 comparison remaining today\".",
+    "requirement": [
+      "CMP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-030-01",
+    "ac": "CMP-AC-U-030",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Settings panel shows the maximum, the remaining count and the research note",
+    "preconditions": "Sam is signed in as an approved user. Sam has 6 analyses remaining today and the maximum is 5.",
+    "test_data": {
+      "used": 4,
+      "allowance": 10,
+      "remaining": 6,
+      "maximum competitors": 5
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the workspace settings panel."
+    ],
+    "expected": "The panel shows \"Maximum competitors\" with the value 5. The panel shows \"Available today\" with the value 6. The panel shows the \"AI service attribution\" line with a service email address. The panel shows the research note \"Comparisons summarize publicly available product information, not private customer data.\".",
+    "requirement": [
+      "CMP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-031-01",
+    "ac": "CMP-AC-U-031",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Remaining count reaches zero",
+    "preconditions": "Sam is signed in as an approved user. Sam has used all 10 analyses allowed today.",
+    "test_data": {
+      "allowance": 10,
+      "used": 10,
+      "remaining": 0
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the workspace settings panel.",
+      "Read the text under the \"Analyze market\" button."
+    ],
+    "expected": "The settings panel shows \"Available today\" with the value 0. The note \"Daily comparison limit reached.\" appears under the submit button.",
+    "requirement": [
+      "CMP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-032-01",
+    "ac": "CMP-AC-U-032",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Successful submission opens the new analysis and clears the field",
+    "preconditions": "Sam is signed in as an approved user. The page is open and no analysis is running.",
+    "test_data": {
+      "website": "https://notion.so",
+      "competitors": 2
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Check that the competitor count reads 2.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "The result area shows the new analysis in the running state. The address in the page shows the new analysis number. The \"Product website URL\" field is empty again. A notice titled \"Analysis started\" appears with the text \"We’re gathering evidence for your comparison.\".",
+    "requirement": [
+      "CMP-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-033-01",
+    "ac": "CMP-AC-U-033",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Submission refused for the daily allowance shows a notice",
+    "preconditions": "Sam is signed in as an approved user. The server refuses the submission with \"Daily analysis limit reached (10 per rolling 24 hours).\" (set up by the test environment).",
+    "test_data": {
+      "website": "https://notion.so",
+      "server message": "Daily analysis limit reached (10 per rolling 24 hours)."
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "A notice titled \"Daily limit reached\" appears with the text \"Daily analysis limit reached (10 per rolling 24 hours).\". The \"Product website URL\" field still shows \"https://notion.so\".",
+    "requirement": [
+      "CMP-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-034-01",
+    "ac": "CMP-AC-U-034",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Other failed submission shows a notice",
+    "preconditions": "Sam is signed in as an approved user. The analysis service cannot be reached (set up by the test environment).",
+    "test_data": {
+      "website": "https://notion.so"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Select \"Analyze market\"."
+    ],
+    "expected": "A notice titled \"Analysis could not start\" appears with the server text describing the problem. The \"Product website URL\" field still shows \"https://notion.so\".",
+    "requirement": [
+      "CMP-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-035-01",
+    "ac": "CMP-AC-U-035",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "List shows placeholders while it loads",
+    "preconditions": "Sam is signed in as an approved user. The recent list request is held so that it stays loading (set up by the test environment).",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam.",
+      "Look at the recent list in the sidebar while it loads."
+    ],
+    "expected": "Three grey placeholder bars appear in the sidebar list.",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-036-01",
+    "ac": "CMP-AC-U-036",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "List error offers a retry",
+    "preconditions": "Sam is signed in as an approved user. The recent list cannot be loaded (set up by the test environment).",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the recent list in the sidebar."
+    ],
+    "expected": "The text \"History unavailable.\" appears with a \"Retry\" button.",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-036-02",
+    "ac": "CMP-AC-U-036",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Retry shows the placeholders again while the list loads",
+    "preconditions": "Sam is signed in as an approved user. The recent list cannot be loaded at first, and the retry request is held so that it stays loading.",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Retry\".",
+      "Look at the recent list while it loads."
+    ],
+    "expected": "The placeholders appear again while the list loads.",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-037-01",
+    "ac": "CMP-AC-U-037",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Empty list says so",
+    "preconditions": "Maya is signed in as an approved user and has no comparisons. Maya has no comparisons.",
+    "test_data": {
+      "comparisons": 0
+    },
+    "steps": [
+      "Open the home page as Maya.",
+      "Read the recent list in the sidebar.",
+      "Read the count above the list."
+    ],
+    "expected": "The sidebar shows a dashed box with the text \"No comparisons yet\". The count reads \"0/5\".",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-038-01",
+    "ac": "CMP-AC-U-038",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Each item shows the host, status, competitor count and age",
+    "preconditions": "Sam is signed in as an approved user. Sam has a completed analysis of \"https://notion.so\" that used 2 competitors, created 5 minutes ago.",
+    "test_data": {
+      "website": "https://notion.so",
+      "competitors": 2,
+      "age": "5 minutes ago",
+      "status": "done"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the list item for \"notion.so\" in the sidebar."
+    ],
+    "expected": "The list item shows \"notion.so\". A status pill reading \"done\" is shown. The item shows \"2 competitors\". The item shows a time such as \"5 minutes ago\".",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-039-01",
+    "ac": "CMP-AC-U-039",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "List shows no more than five items",
+    "preconditions": "Sam is signed in as an approved user. Sam has 7 comparisons.",
+    "test_data": {
+      "comparisons": 7,
+      "shown": 5
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Count the items in the recent list.",
+      "Read the count above the list."
+    ],
+    "expected": "The list shows 5 items, the newest first. The count reads \"5/5\".",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-039-02",
+    "ac": "CMP-AC-U-039",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard workspace (home page)",
+    "title": "List with exactly five comparisons shows all five",
+    "preconditions": "Sam is signed in as an approved user. Sam has 5 comparisons.",
+    "test_data": {
+      "comparisons": 5
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Count the items in the recent list.",
+      "Read the count above the list."
+    ],
+    "expected": "The list shows 5 items, the newest first. The count reads \"5/5\".",
+    "requirement": [
+      "CMP-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-040-01",
+    "ac": "CMP-AC-U-040",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Selected item is marked as current",
+    "preconditions": "Sam is signed in as an approved user. Sam is viewing comparison 1042.",
+    "test_data": {
+      "viewing": "comparison 1042"
+    },
+    "steps": [
+      "Open the home page as Sam and select the list item for comparison 1042.",
+      "Read the list item for comparison 1042 with a screen reader or in the accessibility view."
+    ],
+    "expected": "The item for comparison 1042 is highlighted. It is announced as the current item.",
+    "requirement": [
+      "CMP-FE-12",
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-041-01",
+    "ac": "CMP-AC-U-041",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Most recent analysis is shown when none is named in the address",
+    "preconditions": "Sam is signed in as an approved user. Sam has comparisons 1042 and 1040, with 1042 the newer.",
+    "test_data": {
+      "comparisons": "1042 (newer), 1040"
+    },
+    "steps": [
+      "Open the home page as Sam with no comparison named in the address."
+    ],
+    "expected": "The result area shows comparison 1042.",
+    "requirement": [
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-042-01",
+    "ac": "CMP-AC-U-042",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Selecting an item in the list opens it",
+    "preconditions": "Sam is signed in as an approved user. Sam is viewing comparison 1042.",
+    "test_data": {
+      "from": "comparison 1042",
+      "select": "comparison 1040"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select the list item for comparison 1040."
+    ],
+    "expected": "The result area shows comparison 1040. The address in the page names comparison 1040.",
+    "requirement": [
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-043-01",
+    "ac": "CMP-AC-U-043",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Result area shows a placeholder while one analysis loads",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1040 is selected and its details are still loading (set up by the test environment).",
+    "test_data": {
+      "comparison": 1040
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select the list item for comparison 1040.",
+      "Read the result area while the details load."
+    ],
+    "expected": "The text \"Loading comparison details\" appears with grey placeholder blocks.",
+    "requirement": [
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-044-01",
+    "ac": "CMP-AC-U-044",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Analysis that cannot be loaded shows the error and a retry",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1040 cannot be loaded (set up by the test environment).",
+    "test_data": {
+      "comparison": 1040
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select the list item for comparison 1040.",
+      "Read the result area."
+    ],
+    "expected": "The text \"This comparison could not load.\" appears. The text \"Your history is still safe. Retry loading the comparison.\" appears. A \"Retry\" button is shown.",
+    "requirement": [
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-044-02",
+    "ac": "CMP-AC-U-044",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Retry loads the analysis after an error",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1040 cannot be loaded at first and loads on the retry (set up by the test environment).",
+    "test_data": {
+      "comparison": 1040
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select the list item for comparison 1040.",
+      "Select \"Retry\"."
+    ],
+    "expected": "After the details load, the result of comparison 1040 is shown.",
+    "requirement": [
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-045-01",
+    "ac": "CMP-AC-U-045",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "New analysis view shows the empty prompt when there is no history",
+    "preconditions": "Maya is signed in as an approved user and has no comparisons.",
+    "test_data": {
+      "comparisons": 0
+    },
+    "steps": [
+      "Open the home page as Maya."
+    ],
+    "expected": "The result area heading reads \"No comparisons yet\". The text reads \"Enter a product URL or describe the category. Your research history and evidence-led comparison will be collected in this workspace.\".",
+    "requirement": [
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-046-01",
+    "ac": "CMP-AC-U-046",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "New analysis view prompts for a first analysis when there is history",
+    "preconditions": "Sam is signed in as an approved user. Sam has comparisons.",
+    "test_data": {
+      "comparisons": "at least 1"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"New analysis\"."
+    ],
+    "expected": "The result area heading reads \"Your next market view starts here.\". No result is shown.",
+    "requirement": [
+      "CMP-FE-02",
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-047-01",
+    "ac": "CMP-AC-U-047",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "New analysis button clears the field and opens the form",
+    "preconditions": "Sam is signed in as an approved user. Sam has typed \"https://notion.so\" and is viewing comparison 1042.",
+    "test_data": {
+      "website": "https://notion.so",
+      "viewing": "comparison 1042"
+    },
+    "steps": [
+      "Open the home page as Sam and select the list item for comparison 1042.",
+      "Select \"Website URL\" and type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Select \"New analysis\"."
+    ],
+    "expected": "The address in the page shows no comparison. The \"Product website URL\" field is empty.",
+    "requirement": [
+      "CMP-FE-02",
+      "CMP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-048-01",
+    "ac": "CMP-AC-U-048",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Running view shows the analysed input, the status line and the five steps",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 for \"https://notion.so\" is running at step 2.",
+    "test_data": {
+      "comparison": 1042,
+      "website": "https://notion.so",
+      "step": 2
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042."
+    ],
+    "expected": "A panel reads \"Analysing notion.so\" with a \"Running\" badge. The status line reads \"Step 2 of 5: Reading public homepages and pricing pages.\". Five step markers show \"Finding competitors\", \"Reading websites\", \"Comparing products\", \"Building SWOT\" and \"Done\" in that order. Step 1 shows a tick and step 2 is the highlighted step.",
+    "requirement": [
+      "CMP-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-049-01",
+    "ac": "CMP-AC-U-049",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Step line changes with each stage",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is running at step 1 with 2 competitors.",
+    "test_data": {
+      "comparison": 1042,
+      "competitors": 2
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the status line.",
+      "Wait until the analysis reaches step 3 on the server and the page updates."
+    ],
+    "expected": "The status line reads \"Step 1 of 5: Finding 2 similar tools.\" at first. When the analysis reaches step 3, the status line reads \"Step 3 of 5: Comparing prices, features, position, tone and offers.\".",
+    "requirement": [
+      "CMP-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-050-01",
+    "ac": "CMP-AC-U-050",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Competitors appear once they are found",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has saved 2 competitors and is at step 2.",
+    "test_data": {
+      "comparison": 1042,
+      "competitors saved": 2
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the running panel."
+    ],
+    "expected": "The panel shows \"Competitors found (2)\". A card is shown for each of the 2 competitors.",
+    "requirement": [
+      "CMP-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-051-01",
+    "ac": "CMP-AC-U-051",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Running view does not show result tabs",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is running.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Look at the result area."
+    ],
+    "expected": "No result tabs are shown. No attribution line is shown.",
+    "requirement": [
+      "CMP-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-052-01",
+    "ac": "CMP-AC-U-052",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Running analysis refreshes by itself",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is running at step 2.",
+    "test_data": {
+      "comparison": 1042,
+      "step on server": 3
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the status line.",
+      "Let the analysis move to step 3 on the server.",
+      "Do not reload the page. Read the status line within about two seconds."
+    ],
+    "expected": "Within about two seconds the status line shows step 3 without Sam reloading the page.",
+    "requirement": [
+      "CMP-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-053-01",
+    "ac": "CMP-AC-U-053",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Refresh stops once the analysis has finished",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has just become done and no other analysis is running.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Wait until comparison 1042 shows as done.",
+      "Change a later detail of comparison 1042 on the server and wait about ten seconds without reloading the page."
+    ],
+    "expected": "The page does not pick up the later change without a reload. The page stops checking for changes until another analysis is running.",
+    "requirement": [
+      "CMP-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-054-01",
+    "ac": "CMP-AC-U-054",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Result heading, meta line and metric tiles",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done for \"Notion\" with 2 competitors, using the provider Live · OpenAI, and was processed 5 minutes ago.",
+    "test_data": {
+      "comparison": 1042,
+      "subject": "Notion",
+      "competitors": 2,
+      "provider": "Live · OpenAI",
+      "typical price range": "$10–$25 per user per month",
+      "free plans reviewed": 3
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the small label and heading above the tabs.",
+      "Read the line under the heading.",
+      "Read the three metric tiles."
+    ],
+    "expected": "The small label reads \"Comparison / #1042\". The heading reads \"Notion, in context.\". The line reads \"Analysed 5 minutes ago · 2 competitors · Live · OpenAI\". The \"Competitors\" tile shows 2. The \"Typical price range\" tile shows \"$10–$25 per user per month\". The \"Free plans\" tile shows a count followed by \"of 3 reviewed products\".",
+    "requirement": [
+      "CMP-FE-16"
+    ],
+    "blocked_by": [
+      "Q-FE-05"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-055-01",
+    "ac": "CMP-AC-U-055",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Typical price range shows a fallback when none is available",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done without a typical price range.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the \"Typical price range\" tile."
+    ],
+    "expected": "The \"Typical price range\" tile reads \"Not available\".",
+    "requirement": [
+      "CMP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-056-01",
+    "ac": "CMP-AC-U-056",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Four result tabs are shown in order with Summary selected",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the tabs under the heading."
+    ],
+    "expected": "Four tabs appear in this order: \"Summary\", \"Comparison\", \"Feature matrix\", \"SWOT\". \"Summary\" is the selected tab.",
+    "requirement": [
+      "CMP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-057-01",
+    "ac": "CMP-AC-U-057",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Choosing a tab shows only its content",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done and Sam is on the Summary tab.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"SWOT\"."
+    ],
+    "expected": "The SWOT content is shown. The Summary content is hidden. \"SWOT\" is the selected tab.",
+    "requirement": [
+      "CMP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-058-01",
+    "ac": "CMP-AC-U-058",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Attribution line closes the completed result",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done, was processed 5 minutes ago, and used the provider Live · OpenAI.",
+    "test_data": {
+      "comparison": 1042,
+      "provider": "Live · OpenAI",
+      "processed": "5 minutes ago"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Scroll to the bottom of the result area."
+    ],
+    "expected": "The line at the bottom reads \"Generated with Live · OpenAI · updated 5 minutes ago. Validate material decisions against primary sources.\".",
+    "requirement": [
+      "CMP-FE-27"
+    ],
+    "blocked_by": [
+      "Q-FE-05"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-059-01",
+    "ac": "CMP-AC-U-059",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Executive summary shows claims with their source links",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has an executive summary with the claim \"Notion leads on documents.\" that cites the page \"notion.so/pricing\" for \"Notion\".",
+    "test_data": {
+      "comparison": 1042,
+      "claim": "Notion leads on documents.",
+      "source page": "notion.so/pricing",
+      "product": "Notion"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Summary\".",
+      "Read the executive summary."
+    ],
+    "expected": "Under the heading \"Executive summary\" the claim text \"Notion leads on documents.\" is shown. Beneath it \"Notion\" and a link reading \"notion.so/pricing\" are shown.",
+    "requirement": [
+      "CMP-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-060-01",
+    "ac": "CMP-AC-U-060",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Executive summary without claims shows its text",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has an executive summary text but no claim list.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Summary\".",
+      "Read the executive summary."
+    ],
+    "expected": "The summary text is shown as one block of plain text.",
+    "requirement": [
+      "CMP-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-061-01",
+    "ac": "CMP-AC-U-061",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Products reviewed show the subject first and each competitor after it",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has the subject \"Notion\" and the competitors \"Acme Forms\" and \"Lumen Notes\".",
+    "test_data": {
+      "comparison": 1042,
+      "subject": "Notion",
+      "competitors": "Acme Forms, Lumen Notes"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Summary\".",
+      "Read the \"Products reviewed\" section."
+    ],
+    "expected": "The section \"Products reviewed\" reads \"2 competitors · 3 products\". The subject card is tagged \"Subject\" and is shown first. Each competitor card shows its name, its one-line description and its address.",
+    "requirement": [
+      "CMP-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-062-01",
+    "ac": "CMP-AC-U-062",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Product without a description says so",
+    "preconditions": "Sam is signed in as an approved user. The competitor \"Lumen Notes\" in comparison 1042 has no one-line description.",
+    "test_data": {
+      "comparison": 1042,
+      "competitor": "Lumen Notes"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Summary\".",
+      "Read the card for \"Lumen Notes\"."
+    ],
+    "expected": "The card reads \"No positioning summary recorded.\".",
+    "requirement": [
+      "CMP-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-063-01",
+    "ac": "CMP-AC-U-063",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Comparison table has the seven columns in order",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the column headings of the table."
+    ],
+    "expected": "The table has the columns \"Product\", \"Pricing\", \"Key features\", \"Market position\", \"Tone\", \"Current offers\" and \"Evidence pages\", in that order.",
+    "requirement": [
+      "CMP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-064-01",
+    "ac": "CMP-AC-U-064",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Subject row is highlighted and tagged",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done with the subject \"Notion\".",
+    "test_data": {
+      "comparison": 1042,
+      "subject": "Notion"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the \"Notion\" row and the competitor rows."
+    ],
+    "expected": "The \"Notion\" row is shaded and shows the tag \"Subject\". The competitor rows are not shaded.",
+    "requirement": [
+      "CMP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-065-01",
+    "ac": "CMP-AC-U-065",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Missing details show plain fallbacks",
+    "preconditions": "Sam is signed in as an approved user. A product in comparison 1042 has no pricing tiers, no current offers and no evidence pages.",
+    "test_data": {
+      "comparison": 1042,
+      "product": "a product with no pricing, offers or evidence"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the row for that product."
+    ],
+    "expected": "Its pricing cell reads \"Not found\". Its offers cell reads \"No current offer identified\". Its evidence cell reads \"No evidence pages saved\".",
+    "requirement": [
+      "CMP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-066-01",
+    "ac": "CMP-AC-U-066",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Free plan is described for a product that has a free plan",
+    "preconditions": "Sam is signed in as an approved user. A product in comparison 1042 has a free plan.",
+    "test_data": {
+      "option": "a free plan",
+      "expected pricing cell": "Free plan"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the pricing cell for that product."
+    ],
+    "expected": "Its pricing cell reads \"Free plan\".",
+    "requirement": [
+      "CMP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-066-02",
+    "ac": "CMP-AC-U-066",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Free trial is described for a product that has a free trial",
+    "preconditions": "Sam is signed in as an approved user. A product in comparison 1042 has a free trial.",
+    "test_data": {
+      "option": "a free trial",
+      "expected pricing cell": "Free trial"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the pricing cell for that product."
+    ],
+    "expected": "Its pricing cell reads \"Free trial\".",
+    "requirement": [
+      "CMP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-066-03",
+    "ac": "CMP-AC-U-066",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "No free option is described when neither is identified",
+    "preconditions": "Sam is signed in as an approved user. A product in comparison 1042 has neither a free plan nor a free trial.",
+    "test_data": {
+      "option": "neither",
+      "expected pricing cell": "No free option identified"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the pricing cell for that product."
+    ],
+    "expected": "Its pricing cell reads \"No free option identified\".",
+    "requirement": [
+      "CMP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-067-01",
+    "ac": "CMP-AC-U-067",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Feature matrix shows a mark for each product",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has the feature \"Shared docs\" that Notion has and Acme Forms does not have.",
+    "test_data": {
+      "comparison": 1042,
+      "feature": "Shared docs",
+      "available for": "Notion",
+      "not identified for": "Acme Forms"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Feature matrix\"."
+    ],
+    "expected": "The table lists \"Shared docs\" as a row. Under \"Notion\" the row shows a tick labelled \"Available\", and the sources for the tick appear as links beneath it. Under \"Acme Forms\" the row shows a cross labelled \"Not identified\".",
+    "requirement": [
+      "CMP-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-068-01",
+    "ac": "CMP-AC-U-068",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "SWOT shows the overall block and one card per competitor",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 has a SWOT analysis with 2 competitors for the subject \"Notion\".",
+    "test_data": {
+      "comparison": 1042,
+      "subject": "Notion",
+      "competitors": 2
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"SWOT\"."
+    ],
+    "expected": "The first block reads \"Overall comparison\". A heading reads \"Each competitor relative to Notion\". Each competitor has a card with the four headings \"Strengths\", \"Weaknesses\", \"Opportunities\" and \"Threats\", in that order.",
+    "requirement": [
+      "CMP-FE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-069-01",
+    "ac": "CMP-AC-U-069",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Unverified competitor shows the not-assessed text",
+    "preconditions": "Sam is signed in as an approved user. \"Acme Forms\" in comparison 1042 had no readable website evidence.",
+    "test_data": {
+      "comparison": 1042,
+      "competitor": "Acme Forms"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"SWOT\".",
+      "Read the card for \"Acme Forms\"."
+    ],
+    "expected": "Each of the four categories for \"Acme Forms\" reads \"Not assessed: no readable vendor evidence was available.\".",
+    "requirement": [
+      "CMP-FE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-070-01",
+    "ac": "CMP-AC-U-070",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "No saved SWOT says so",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done without a SWOT analysis.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"SWOT\"."
+    ],
+    "expected": "The panel reads \"SWOT analysis\" with the text \"No SWOT findings were saved for this comparison.\".",
+    "requirement": [
+      "CMP-FE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-071-01",
+    "ac": "CMP-AC-U-071",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Notice lists the products with limited data",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done and \"Acme Forms\" and \"Lumen Notes\" have limited data.",
+    "test_data": {
+      "comparison": 1042,
+      "products with limited data": "Acme Forms, Lumen Notes"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the area above the tabs.",
+      "Read the text under the notice heading."
+    ],
+    "expected": "Above the tabs a notice reads \"Limited data for Acme Forms, Lumen Notes.\". Below it the text \"Some vendor pages could not be read or contained too little text. Their comparison details are marked below; verify them directly before relying on them.\" is shown. The notice is announced to screen readers when it appears.",
+    "requirement": [
+      "CMP-FE-21"
+    ],
+    "blocked_by": [
+      "Q-FE-09"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-072-01",
+    "ac": "CMP-AC-U-072",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Products with limited data are labelled in the Comparison tab",
+    "preconditions": "Sam is signed in as an approved user. \"Acme Forms\" in comparison 1042 has limited data.",
+    "test_data": {
+      "comparison": 1042,
+      "product": "Acme Forms"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Read the name cell for \"Acme Forms\"."
+    ],
+    "expected": "The \"Acme Forms\" name cell carries the label \"Limited data\".",
+    "requirement": [
+      "CMP-FE-21"
+    ],
+    "blocked_by": [
+      "Q-FE-09"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-073-01",
+    "ac": "CMP-AC-U-073",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "No notice when every product was read",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1042 is done and every product was read in full.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Read the area above the tabs."
+    ],
+    "expected": "No \"Limited data\" notice is shown above the tabs.",
+    "requirement": [
+      "CMP-FE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-074-01",
+    "ac": "CMP-AC-U-074",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Failed analysis explains the stop and shows the saved error",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1043 for \"https://notion.so\" has failed with the error \"Analysis timed out after 4 minutes 40 seconds. Please retry.\".",
+    "test_data": {
+      "comparison": 1043,
+      "website": "https://notion.so",
+      "saved error": "Analysis timed out after 4 minutes 40 seconds. Please retry."
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1043.",
+      "Read the panel."
+    ],
+    "expected": "The panel heading reads \"Analysis stopped before completion\". The text shows \"Analysis timed out after 4 minutes 40 seconds. Please retry.\". A \"Retry original input\" button is shown.",
+    "requirement": [
+      "CMP-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-075-01",
+    "ac": "CMP-AC-U-075",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Failed analysis without a saved error uses the default sentence",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1043 has failed without an error message.",
+    "test_data": {
+      "comparison": 1043
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1043.",
+      "Read the panel."
+    ],
+    "expected": "The text reads \"The source could not be processed. You can retry the original input.\".",
+    "requirement": [
+      "CMP-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-076-01",
+    "ac": "CMP-AC-U-076",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Retry sends the same input and count as a new analysis",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1043 for \"https://notion.so\" failed after using 3 competitors.",
+    "test_data": {
+      "comparison 1043 website": "https://notion.so",
+      "competitors": 3
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1043.",
+      "Select \"Retry original input\".",
+      "Read the button while the retry is sent.",
+      "Read the top of the recent list.",
+      "Read the result area."
+    ],
+    "expected": "The \"Retry original input\" button shows a spinning icon and cannot be used while the retry is sent. A new analysis for \"https://notion.so\" with 3 competitors appears at the top of the list in the running state. The page opens the new analysis.",
+    "requirement": [
+      "CMP-FE-22"
+    ],
+    "blocked_by": [
+      "Q-FE-11"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-077-01",
+    "ac": "CMP-AC-U-077",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Completion notice appears once while the page stays open",
+    "preconditions": "Sam is signed in as an approved user. Sam is watching comparison 1042 run.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042 while it runs.",
+      "Wait until the analysis finishes successfully.",
+      "Wait about ten seconds without reloading the page."
+    ],
+    "expected": "A notice titled \"Analysis complete\" appears with the text \"Your comparison results are ready.\". The notice does not repeat while the page stays open.",
+    "requirement": [
+      "CMP-FE-23"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-078-01",
+    "ac": "CMP-AC-U-078",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Failure notice shows the saved error",
+    "preconditions": "Sam is signed in as an approved user. Sam is watching comparison 1042 run.",
+    "test_data": {
+      "comparison": 1042,
+      "saved error": "Interrupted, please retry"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042 while it runs.",
+      "Wait until the analysis fails."
+    ],
+    "expected": "A notice titled \"Analysis failed\" appears with the text \"Interrupted, please retry\".",
+    "requirement": [
+      "CMP-FE-23"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-079-01",
+    "ac": "CMP-AC-U-079",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Failure notice falls back to a default sentence",
+    "preconditions": "Sam is signed in as an approved user. Sam is watching comparison 1042 run.",
+    "test_data": {
+      "comparison": 1042,
+      "saved error": "none"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042 while it runs.",
+      "Wait until the analysis fails without an error message."
+    ],
+    "expected": "The notice text reads \"The comparison could not be completed.\".",
+    "requirement": [
+      "CMP-FE-23"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-080-01",
+    "ac": "CMP-AC-U-080",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Opening an older completed analysis also shows the completion notice",
+    "preconditions": "Sam is signed in as an approved user. Comparison 1040 was completed earlier and is the most recent comparison.",
+    "test_data": {
+      "comparison": 1040
+    },
+    "steps": [
+      "Open the home page as Sam with no comparison named in the address."
+    ],
+    "expected": "A notice titled \"Analysis complete\" appears when comparison 1040 first loads.",
+    "requirement": [
+      "CMP-FE-23"
+    ],
+    "blocked_by": [
+      "Q-FE-06"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-081-01",
+    "ac": "CMP-AC-U-081",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Workspace shows placeholders while it loads",
+    "preconditions": "The workspace settings and the signed-in details are still loading (set up by the test environment).",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam.",
+      "Look at the sidebar and the form while they load."
+    ],
+    "expected": "Grey placeholder blocks take the place of the sidebar and the form. No form fields are shown.",
+    "requirement": [
+      "CMP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-082-01",
+    "ac": "CMP-AC-U-082",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Workspace unavailable offers a retry",
+    "preconditions": "Sam is signed in as an approved user. The workspace settings cannot be loaded (set up by the test environment).",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam.",
+      "Read the workspace area."
+    ],
+    "expected": "The heading \"Workspace unavailable\" is shown. The text \"We could not load your workspace settings. Try again shortly.\" is shown. A \"Retry\" button is shown.",
+    "requirement": [
+      "CMP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-082-02",
+    "ac": "CMP-AC-U-082",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Retry shows the workspace once the settings load",
+    "preconditions": "Sam is signed in as an approved user. The workspace settings cannot be loaded at first and load on the retry (set up by the test environment).",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Retry\"."
+    ],
+    "expected": "When the settings load, the workspace appears.",
+    "requirement": [
+      "CMP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-083-01",
+    "ac": "CMP-AC-U-083",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Phone width puts the navigation under the New analysis button",
+    "preconditions": "Sam is signed in as an approved user. Phone width, 375 px wide (device emulation or a real phone).",
+    "test_data": {
+      "width": "375 px",
+      "user": "Sam (approved user)"
+    },
+    "steps": [
+      "Open the home page as Sam at phone width.",
+      "Read the top navigation and the sidebar.",
+      "Read the header."
+    ],
+    "expected": "The top navigation links are hidden. A \"Dashboard\" link sits under the \"New analysis\" button in the sidebar. The provider badge is hidden in the header.",
+    "requirement": [
+      "CMP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-083-02",
+    "ac": "CMP-AC-U-083",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Phone width also shows the Admin link under the New analysis button for administrators",
+    "preconditions": "Priya is signed in as an administrator. Phone width, 375 px wide (device emulation or a real phone).",
+    "test_data": {
+      "width": "375 px",
+      "user": "Priya (administrator)"
+    },
+    "steps": [
+      "Open the home page as Priya at phone width.",
+      "Read the sidebar under the \"New analysis\" button."
+    ],
+    "expected": "An \"Admin\" link is shown under the \"New analysis\" button.",
+    "requirement": [
+      "CMP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-084-01",
+    "ac": "CMP-AC-U-084",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Phone width hides the daily research panel but keeps the remaining count",
+    "preconditions": "Sam is signed in as an approved user. Phone width, 375 px wide (device emulation or a real phone). Sam has used 4 of the 10 analyses allowed today.",
+    "test_data": {
+      "width": "375 px",
+      "remaining": 6
+    },
+    "steps": [
+      "Open the home page as Sam at phone width.",
+      "Look for the \"Daily research\" panel.",
+      "Read the workspace settings panel.",
+      "Scroll to the \"Analyze market\" button."
+    ],
+    "expected": "The \"Daily research\" panel with its usage bar is not shown. The \"Available today\" value is still shown in the settings panel. The \"Analyze market\" button remains visible below the form.",
+    "requirement": [
+      "CMP-FE-25",
+      "CMP-FE-09"
+    ],
+    "blocked_by": [
+      "Q-FE-10"
+    ]
+  },
+  {
+    "id": "CMP-TC-U-085-01",
+    "ac": "CMP-AC-U-085",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Phone width stacks the form, the settings and the result in one column",
+    "preconditions": "Sam is signed in as an approved user. Phone width, 375 px wide (device emulation or a real phone). Comparison 1042 is done.",
+    "test_data": {
+      "width": "375 px",
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam at phone width and select comparison 1042.",
+      "Read the order of the recent list, the form, the settings and the result.",
+      "Select a result tab."
+    ],
+    "expected": "The recent list appears above the form. The workspace settings appear below the form. The result tabs remain visible and can be used.",
+    "requirement": [
+      "CMP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-086-01",
+    "ac": "CMP-AC-U-086",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Wide comparison table scrolls sideways inside its own box",
+    "preconditions": "Sam is signed in as an approved user. Phone width, 375 px wide (device emulation or a real phone). Comparison 1042 is done.",
+    "test_data": {
+      "width": "375 px",
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam at phone width and select comparison 1042.",
+      "Select \"Comparison\".",
+      "Scroll the table sideways."
+    ],
+    "expected": "The table can be scrolled sideways inside its own box. The rest of the page does not scroll sideways.",
+    "requirement": [
+      "CMP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-086-02",
+    "ac": "CMP-AC-U-086",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Wide feature matrix scrolls sideways inside its own box",
+    "preconditions": "Sam is signed in as an approved user. Phone width, 375 px wide (device emulation or a real phone). Comparison 1042 is done.",
+    "test_data": {
+      "width": "375 px",
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam at phone width and select comparison 1042.",
+      "Select \"Feature matrix\".",
+      "Scroll the table sideways."
+    ],
+    "expected": "The table can be scrolled sideways inside its own box. The rest of the page does not scroll sideways.",
+    "requirement": [
+      "CMP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-087-01",
+    "ac": "CMP-AC-U-087",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Progress step names hide on the narrowest screens",
+    "preconditions": "Sam is signed in as an approved user. Phone width, 375 px wide (device emulation or a real phone). Comparison 1042 is running.",
+    "test_data": {
+      "width": "375 px",
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam at phone width and select comparison 1042.",
+      "Read the five step markers."
+    ],
+    "expected": "The five step numbers remain visible. The step names under them are hidden.",
+    "requirement": [
+      "CMP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-088-01",
+    "ac": "CMP-AC-U-088",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Keyboard reaches every control in the form in order",
+    "preconditions": "Sam is signed in as an approved user. The keyboard only is used.",
+    "test_data": {
+      "input": "Tab key only"
+    },
+    "steps": [
+      "Open the home page as Sam and place the keyboard focus at the top of the page.",
+      "Press Tab once and note the control that receives focus. Repeat until the \"Analyze market\" button has focus."
+    ],
+    "expected": "Each control receives a visible focus ring, in this order: the \"New analysis\" button, the recent items, the input choices, the field, the example addresses, the count controls, and the \"Analyze market\" button.",
+    "requirement": [
+      "CMP-FE-26"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-089-01",
+    "ac": "CMP-AC-U-089",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Enter in the website field starts the analysis",
+    "preconditions": "Sam is signed in as an approved user. \"https://notion.so\" is typed in the website field.",
+    "test_data": {
+      "website": "https://notion.so"
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"https://notion.so\" in the \"Product website URL\" field.",
+      "Press Enter in the field."
+    ],
+    "expected": "The analysis starts as if \"Analyze market\" had been selected. A notice titled \"Analysis started\" appears. The \"Product website URL\" field is empty again.",
+    "requirement": [
+      "CMP-FE-26",
+      "CMP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-090-01",
+    "ac": "CMP-AC-U-090",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Input choices announce which one is selected",
+    "preconditions": "Sam is signed in as an approved user. A screen reader is used on the input choices.",
+    "test_data": {
+      "choices": "Website URL, Paste context"
+    },
+    "steps": [
+      "Open the home page as Sam with a screen reader.",
+      "Move to the \"Website URL\" choice and read what is announced.",
+      "Move to \"Paste context\" and select it."
+    ],
+    "expected": "\"Website URL\" is announced as selected. \"Paste context\" is announced as selected after it is selected.",
+    "requirement": [
+      "CMP-FE-26",
+      "CMP-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-091-01",
+    "ac": "CMP-AC-U-091",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Field label and message are read together",
+    "preconditions": "Sam is signed in as an approved user. The website field shows the message \"Enter a valid public http(s) URL.\".",
+    "test_data": {
+      "website": "ftp://notion.so",
+      "message": "Enter a valid public http(s) URL."
+    },
+    "steps": [
+      "Open the home page as Sam.",
+      "Select \"Website URL\".",
+      "Type \"ftp://notion.so\" in the \"Product website URL\" field and select \"Analyze market\".",
+      "Move the keyboard focus to the \"Product website URL\" field with a screen reader running."
+    ],
+    "expected": "The field label \"Product website URL\", its invalid state and the message \"Enter a valid public http(s) URL.\" are all read.",
+    "requirement": [
+      "CMP-FE-26",
+      "CMP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-092-01",
+    "ac": "CMP-AC-U-092",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Competitor controls have names",
+    "preconditions": "Sam is signed in as an approved user. A screen reader is used on the competitor picker.",
+    "test_data": {},
+    "steps": [
+      "Open the home page as Sam with a screen reader.",
+      "Move through the \"Competitors\" picker and listen to each control."
+    ],
+    "expected": "The controls are named \"Decrease competitors\", \"Competitors\" and \"Increase competitors\".",
+    "requirement": [
+      "CMP-FE-26",
+      "CMP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-093-01",
+    "ac": "CMP-AC-U-093",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Step changes are announced without moving focus",
+    "preconditions": "Sam is signed in as an approved user. A screen reader is used while comparison 1042 runs.",
+    "test_data": {
+      "comparison": 1042
+    },
+    "steps": [
+      "Open the home page as Sam with a screen reader and select comparison 1042.",
+      "Place the keyboard focus on the \"Analyze market\" button or another control.",
+      "Wait until the analysis moves to the next step."
+    ],
+    "expected": "The new step line is announced politely. Keyboard focus stays where Sam left it.",
+    "requirement": [
+      "CMP-FE-26",
+      "CMP-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "CMP-TC-U-094-01",
+    "ac": "CMP-AC-U-094",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard workspace (home page)",
+    "title": "Source links say where they go",
+    "preconditions": "Sam is signed in as an approved user. The Summary tab of comparison 1042 shows the source link \"notion.so/pricing\" for \"Notion\".",
+    "test_data": {
+      "comparison": 1042,
+      "source link": "notion.so/pricing",
+      "product": "Notion"
+    },
+    "steps": [
+      "Open the home page as Sam and select comparison 1042.",
+      "Select \"Summary\".",
+      "Move to the link \"notion.so/pricing\" with a screen reader.",
+      "Read the link's name and select it."
+    ],
+    "expected": "The link is announced with its destination, for example \"Open Notion source for summary claim\", followed by the claim and the page name. The link opens in a new tab.",
+    "requirement": [
+      "CMP-FE-26",
+      "CMP-FE-17"
+    ],
+    "blocked_by": []
+  }
+]

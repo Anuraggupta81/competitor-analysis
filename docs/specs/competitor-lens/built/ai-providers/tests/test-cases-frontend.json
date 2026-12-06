@@ -1,0 +1,132 @@
+[
+  {
+    "id": "AIP-TC-U-001-01",
+    "ac": "AIP-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard – workspace settings panel",
+    "title": "Settings panel shows the AI service attribution",
+    "preconditions": "The approved test user exists and can sign in. The environment under test has an AI service email address configured.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the workspace settings panel.",
+      "Find the label \"AI service attribution\" in the settings panel.",
+      "Look at the line directly beneath that label."
+    ],
+    "expected": "The settings panel shows the label \"AI service attribution\". Directly beneath the label, the AI service email address is shown, and it is the AI service email address configured for the environment under test.",
+    "requirement": ["AIP-FE-01"],
+    "blocked_by": []
+  },
+  {
+    "id": "AIP-TC-U-002-01",
+    "ac": "AIP-AC-U-002",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard – comparison result view",
+    "title": "OpenAI result is labelled as live in the header",
+    "preconditions": "The approved test user exists. A saved comparison of 3 competitors exists for this user, with its stored provider set to openai and its processed date set to 3 December 2026.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD", "competitors": 3, "stored_provider": "openai", "processed_date": "3 December 2026"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the saved comparison with 3 competitors and the stored provider openai.",
+      "Look at the result header at the top of the result."
+    ],
+    "expected": "The result header reads \"Analysed\" followed by the processed date in the date format the dashboard already uses, then \"3 competitors\", then \"Live · OpenAI\", in that order.",
+    "requirement": ["AIP-FE-02", "AIP-FE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "AIP-TC-U-003-01",
+    "ac": "AIP-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard – comparison result view",
+    "title": "Mock result is labelled as demo in the header",
+    "preconditions": "The approved test user exists. A saved comparison of 3 competitors exists for this user, with its stored provider set to mock.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD", "competitors": 3, "stored_provider": "mock"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the saved comparison with 3 competitors and the stored provider mock.",
+      "Look at the end of the result header."
+    ],
+    "expected": "The result header ends with \"Demo · Mock\".",
+    "requirement": ["AIP-FE-02", "AIP-FE-04"],
+    "blocked_by": ["Q-02"]
+  },
+  {
+    "id": "AIP-TC-U-004-01",
+    "ac": "AIP-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard – comparison result view",
+    "title": "Footer names the provider, the update date and the source reminder",
+    "preconditions": "The approved test user exists. A saved comparison of 3 competitors exists for this user, with its stored provider set to openai and its processed date set to 3 December 2026.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD", "competitors": 3, "stored_provider": "openai", "processed_date": "3 December 2026"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the saved comparison with the stored provider openai and the processed date 3 December 2026.",
+      "Scroll to the bottom of the result, under the result content.",
+      "Read the footer."
+    ],
+    "expected": "The footer reads \"Generated with\" followed by \"Live · OpenAI\", then \"· updated\" followed by \"3 December 2026\", then the sentence \"Validate material decisions against primary sources.\", in that order.",
+    "requirement": ["AIP-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "AIP-TC-U-005-01",
+    "ac": "AIP-AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard – comparison result view",
+    "title": "Footer omits the update date when no processing date is recorded",
+    "preconditions": "The approved test user exists. A saved comparison of 3 competitors exists for this user, with its stored provider set to openai and no processed date recorded.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD", "competitors": 3, "stored_provider": "openai", "processed_date": "none recorded"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the saved comparison with the stored provider openai and no processed date.",
+      "Scroll to the bottom of the result, under the result content.",
+      "Read the footer."
+    ],
+    "expected": "The footer reads \"Generated with\" followed by \"Live · OpenAI\". The footer does not show the word \"updated\".",
+    "requirement": ["AIP-FE-03"],
+    "blocked_by": ["Q-04"]
+  },
+  {
+    "id": "AIP-TC-U-006-01",
+    "ac": "AIP-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard – comparison result view",
+    "title": "Gemini result is labelled \"Demo · Gemini\" in the header and footer",
+    "preconditions": "The approved test user exists. A saved comparison of 3 competitors exists for this user, with its stored provider set to gemini.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD", "competitors": 3, "stored_provider": "gemini"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the saved comparison with the stored provider gemini.",
+      "Look at the result header.",
+      "Scroll to the bottom of the result and read the footer."
+    ],
+    "expected": "The result header shows \"Demo · Gemini\". The footer shows \"Demo · Gemini\".",
+    "requirement": ["AIP-FE-04"],
+    "blocked_by": ["Q-01", "Q-02"]
+  },
+  {
+    "id": "AIP-TC-U-007-01",
+    "ac": "AIP-AC-U-007",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard – workspace settings panel",
+    "title": "Settings panel offers no control to change the AI provider or identity",
+    "preconditions": "The approved test user exists and can sign in.",
+    "test_data": {"email": "env:TEST_APPROVED_USER_EMAIL", "password": "env:TEST_APPROVED_USER_PASSWORD"},
+    "steps": [
+      "Sign in with the email and password from the test data.",
+      "On the dashboard, open the workspace settings panel.",
+      "Look through every button, field and menu in the settings panel."
+    ],
+    "expected": "The settings panel has no button, field or menu for changing the AI provider. The settings panel has no button, field or menu for changing the AI service identity.",
+    "requirement": ["AIP-FE-05"],
+    "blocked_by": []
+  }
+]

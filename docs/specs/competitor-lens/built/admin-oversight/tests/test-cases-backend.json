@@ -1,0 +1,1860 @@
+[
+  {
+    "id": "ADM-TC-F-001-01",
+    "ac": "ADM-AC-F-001",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Visitor who is not signed in is refused the comparison list",
+    "preconditions": "No session is active. At least one comparison exists in the system.",
+    "test_data": {
+      "signed_in_as": "none (no session)",
+      "expected_message": "Sign in required."
+    },
+    "request": "GET /admin/comparisons (sent with no session)",
+    "steps": [
+      "Make sure no session is active.",
+      "Send the request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Sign in required.\" The response holds no comparison records.",
+    "requirement": [
+      "ADM-BE-01",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-002-01",
+    "ac": "ADM-AC-F-002",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Pending member is refused the AI activity ledger",
+    "preconditions": "The pending test identity has an account with status pending and is signed in. At least one AI audit record exists.",
+    "test_data": {
+      "signed_in_as": "env:TEST_PENDING_EMAIL",
+      "password": "env:TEST_PENDING_PASSWORD",
+      "expected_access_state": "pending"
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the pending test identity.",
+      "Send the request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused and the access state in the response is \"pending\". The response holds no audit records.",
+    "requirement": [
+      "ADM-BE-02",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-003-01",
+    "ac": "ADM-AC-F-003",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Blocked member is refused the vendor failure summary",
+    "preconditions": "The blocked test identity has an account with status blocked and is signed in. At least one scrape failure with vendor failures exists.",
+    "test_data": {
+      "signed_in_as": "env:TEST_BLOCKED_EMAIL",
+      "password": "env:TEST_BLOCKED_PASSWORD",
+      "expected_access_state": "blocked"
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the blocked test identity.",
+      "Send the request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused and the access state in the response is \"blocked\". The response holds no vendor failure data.",
+    "requirement": [
+      "ADM-BE-02",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-004-01",
+    "ac": "ADM-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Approved member is refused the list of all comparisons",
+    "preconditions": "The member test identity (env:TEST_MEMBER_EMAIL) has an approved account with the user role and is signed in. At least one comparison exists.",
+    "test_data": {
+      "signed_in_as": "env:TEST_MEMBER_EMAIL",
+      "password": "env:TEST_MEMBER_PASSWORD",
+      "expected_message": "Administrator access required."
+    },
+    "request": "GET /admin/comparisons",
+    "steps": [
+      "Sign in as the member test identity.",
+      "Send the request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Administrator access required.\" The response holds no oversight data.",
+    "requirement": [
+      "ADM-BE-03",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-004-02",
+    "ac": "ADM-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Approved member is refused the detail of one comparison",
+    "preconditions": "The member test identity (env:TEST_MEMBER_EMAIL) has an approved account with the user role and is signed in. At least one comparison exists.",
+    "test_data": {
+      "signed_in_as": "env:TEST_MEMBER_EMAIL",
+      "password": "env:TEST_MEMBER_PASSWORD",
+      "expected_message": "Administrator access required.",
+      "comparisonId": "id of any existing comparison (recorded in the fixture)"
+    },
+    "request": "GET /admin/comparisons/{comparisonId}",
+    "steps": [
+      "Sign in as the member test identity.",
+      "Send the request in the request field with the comparison id from the test data.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Administrator access required.\" The response holds no oversight data.",
+    "requirement": [
+      "ADM-BE-03",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-004-03",
+    "ac": "ADM-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Approved member is refused the AI activity ledger",
+    "preconditions": "The member test identity (env:TEST_MEMBER_EMAIL) has an approved account with the user role and is signed in. At least one comparison exists.",
+    "test_data": {
+      "signed_in_as": "env:TEST_MEMBER_EMAIL",
+      "password": "env:TEST_MEMBER_PASSWORD",
+      "expected_message": "Administrator access required."
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the member test identity.",
+      "Send the request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Administrator access required.\" The response holds no oversight data.",
+    "requirement": [
+      "ADM-BE-03",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-004-04",
+    "ac": "ADM-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Approved member is refused the vendor failure summary",
+    "preconditions": "The member test identity (env:TEST_MEMBER_EMAIL) has an approved account with the user role and is signed in. At least one comparison exists.",
+    "test_data": {
+      "signed_in_as": "env:TEST_MEMBER_EMAIL",
+      "password": "env:TEST_MEMBER_PASSWORD",
+      "expected_message": "Administrator access required."
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the member test identity.",
+      "Send the request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Administrator access required.\" The response holds no oversight data.",
+    "requirement": [
+      "ADM-BE-03",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-005-01",
+    "ac": "ADM-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Administrator loses access and is refused on the next request",
+    "preconditions": "Sam is the admin test identity (env:TEST_ADMIN_EMAIL), an approved administrator. Sam is signed in on session A and session A stays open. The second admin test identity (env:TEST_ADMIN2_EMAIL) is an approved administrator and is signed in on session B.",
+    "test_data": {
+      "sam": "env:TEST_ADMIN_EMAIL",
+      "other_administrator": "env:TEST_ADMIN2_EMAIL",
+      "sam_new_role": "user"
+    },
+    "request": "Session B: PATCH /admin/users/{userId} to set Sam's role to user (set-up step). Session A: GET /admin/comparisons",
+    "steps": [
+      "In session B, sign in as the second admin test identity.",
+      "In session B, change Sam's role from administrator to an ordinary member, using the user management route (set-up step outside this spec).",
+      "In session A, which is still open, send the list request in the request field.",
+      "Read the response."
+    ],
+    "expected": "Sam is refused with the message \"Administrator access required.\" The response holds no comparison records.",
+    "requirement": [
+      "ADM-BE-04",
+      "ADM-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-010-01",
+    "ac": "ADM-AC-F-010",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Administrator sees comparisons from every member, newest first",
+    "preconditions": "Three comparisons exist: Ana's url comparison of acme.example created 1 December; Ben's text comparison \"Northwind pricing page\" created 3 December; Cara's url comparison of globex.example created 2 December. Owners ana@example.com, ben@example.com and cara@example.com are seeded accounts and are not signed in. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_order": [
+        "ben@example.com | text | Northwind pricing page",
+        "cara@example.com | url | globex.example",
+        "ana@example.com | url | acme.example"
+      ]
+    },
+    "request": "GET /admin/comparisons",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with no filters.",
+      "Read the items in the order returned.",
+      "Check each item's fields."
+    ],
+    "expected": "The list holds all three comparisons in this order: Ben's, Cara's, then Ana's. Each item shows the owner's email, input type, input value, provider, status and created time.",
+    "requirement": [
+      "ADM-BE-05",
+      "ADM-BE-08",
+      "ADM-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-011-01",
+    "ac": "ADM-AC-F-011",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Administrator sees a comparison that a member has not yet finished",
+    "preconditions": "Ana's comparison of acme.example has status running (processing not finished). The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_status": "running"
+    },
+    "request": "GET /admin/comparisons",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Find the item for Ana's acme.example comparison.",
+      "Read its status."
+    ],
+    "expected": "The item for Ana's acme.example comparison shows the status \"running\".",
+    "requirement": [
+      "ADM-BE-08",
+      "ADM-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-012-01",
+    "ac": "ADM-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Owner filter shows only that member's comparisons",
+    "preconditions": "Ana has 2 comparisons and Ben has 1 comparison. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "userId": "id of Ana's seeded account (recorded in the fixture)",
+      "expected_count": 2
+    },
+    "request": "GET /admin/comparisons?userId={Ana's id}",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field, with the owner filter set to Ana's id.",
+      "Read the items and the total."
+    ],
+    "expected": "The list holds 2 comparisons, both with the owner email ana@example.com. The total is 2.",
+    "requirement": [
+      "ADM-BE-06",
+      "ADM-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-013-01",
+    "ac": "ADM-AC-F-013",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Search finds a comparison by part of its input, ignoring letter case",
+    "preconditions": "A comparison with the input value \"Acme Cloud Pricing\" exists. No other comparison has an input value or owner email containing \"cloud pri\". The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search": "CLOUD pri",
+      "matching_input_value": "Acme Cloud Pricing"
+    },
+    "request": "GET /admin/comparisons?search=CLOUD%20pri",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the items."
+    ],
+    "expected": "The list holds the comparison whose input value is \"Acme Cloud Pricing\".",
+    "requirement": [
+      "ADM-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-013-02",
+    "ac": "ADM-AC-F-013",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Search ignores letter case: lower-case search finds the same comparison",
+    "preconditions": "The same data as ADM-TC-F-013-01. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search": "cloud pri",
+      "matching_input_value": "Acme Cloud Pricing"
+    },
+    "request": "GET /admin/comparisons?search=cloud%20pri",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the items."
+    ],
+    "expected": "The list holds the comparison whose input value is \"Acme Cloud Pricing\".",
+    "requirement": [
+      "ADM-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-014-01",
+    "ac": "ADM-AC-F-014",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Search finds a comparison by the owner's email",
+    "preconditions": "Ana, whose email is ana@example.com, owns a comparison of acme.example. No other comparison has an input value or owner email containing \"ana@example\". The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search": "ana@example"
+    },
+    "request": "GET /admin/comparisons?search=ana%40example",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the items."
+    ],
+    "expected": "The list holds Ana's acme.example comparison.",
+    "requirement": [
+      "ADM-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-015-01",
+    "ac": "ADM-AC-F-015",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Search with no match returns an empty list with a total of zero",
+    "preconditions": "No comparison has the input value or owner email \"zzz-no-match\". The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search": "zzz-no-match"
+    },
+    "request": "GET /admin/comparisons?search=zzz-no-match",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the items and the total."
+    ],
+    "expected": "The list holds no comparisons. The total is 0.",
+    "requirement": [
+      "ADM-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-016-01",
+    "ac": "ADM-AC-F-016",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Empty search applies no filter",
+    "preconditions": "There are 4 comparisons in total. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search": "(empty)",
+      "expected_total": 4
+    },
+    "request": "GET /admin/comparisons?search=",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with the search left empty.",
+      "Read the items and the total."
+    ],
+    "expected": "The list holds all 4 comparisons. The total is 4.",
+    "requirement": [
+      "ADM-BR-04",
+      "ADM-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-017-01",
+    "ac": "ADM-AC-F-017",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Search text of exactly 200 characters is accepted",
+    "preconditions": "There are comparisons in the system. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search_length": 200,
+      "search_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "request": "GET /admin/comparisons?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with 200 characters of search text.",
+      "Read the response."
+    ],
+    "expected": "The search is accepted and the list is shown, with items and a total. The request is not refused.",
+    "requirement": [
+      "ADM-BE-06",
+      "ADM-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-018-01",
+    "ac": "ADM-AC-F-018",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Search text of 201 characters is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "search_length": 201,
+      "search_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "request": "GET /admin/comparisons?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with 201 characters of search text.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid comparison filters.\" The response holds no comparison records.",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-019-01",
+    "ac": "ADM-AC-F-019",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Page of 100 is accepted and holds at most 100 comparisons",
+    "preconditions": "There are 150 comparisons in the system. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "limit": 100,
+      "offset": 0,
+      "seeded_total": 150
+    },
+    "request": "GET /admin/comparisons?limit=100&offset=0",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Count the items and read the total."
+    ],
+    "expected": "The request is not refused. The list holds 100 comparisons. The total is 150.",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-019-02",
+    "ac": "ADM-AC-F-019",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Page size of 1 (lower limit) is accepted and holds one comparison",
+    "preconditions": "There are 150 comparisons in the system. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "limit": 1,
+      "offset": 0,
+      "seeded_total": 150
+    },
+    "request": "GET /admin/comparisons?limit=1&offset=0",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Count the items and read the total."
+    ],
+    "expected": "The request is not refused. The list holds 1 comparison. The total is 150.",
+    "requirement": [
+      "ADM-BR-03",
+      "ADM-BE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-020-01",
+    "ac": "ADM-AC-F-020",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Page size of 101 is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "limit": 101
+    },
+    "request": "GET /admin/comparisons?limit=101",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid comparison filters.\"",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-021-01",
+    "ac": "ADM-AC-F-021",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Page size of 0 is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "limit": 0
+    },
+    "request": "GET /admin/comparisons?limit=0",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid comparison filters.\"",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-022-01",
+    "ac": "ADM-AC-F-022",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "List without paging choices shows 25 comparisons from the start",
+    "preconditions": "There are 30 comparisons in the system. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_default_limit": 25,
+      "seeded_total": 30
+    },
+    "request": "GET /admin/comparisons (no limit or offset sent)",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with no paging choices.",
+      "Count the items and read the total."
+    ],
+    "expected": "The list holds the first 25 comparisons, newest first. The total is 30.",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BR-03"
+    ],
+    "blocked_by": [
+      "Q-08"
+    ]
+  },
+  {
+    "id": "ADM-TC-F-023-01",
+    "ac": "ADM-AC-F-023",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Page beyond the last record is empty but still reports the total",
+    "preconditions": "There are 30 comparisons in the system. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "offset": 30,
+      "seeded_total": 30
+    },
+    "request": "GET /admin/comparisons?offset=30",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with the offset set to 30.",
+      "Read the items and the total."
+    ],
+    "expected": "The list holds no comparisons. The total is 30.",
+    "requirement": [
+      "ADM-BE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-023-02",
+    "ac": "ADM-AC-F-023",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Negative offset is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "offset": -1
+    },
+    "request": "GET /admin/comparisons?offset=-1",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid comparison filters.\"",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-024-01",
+    "ac": "ADM-AC-F-024",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Owner filter of zero is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "userId": 0
+    },
+    "request": "GET /admin/comparisons?userId=0",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with the owner filter set to 0.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid comparison filters.\"",
+    "requirement": [
+      "ADM-BE-07",
+      "ADM-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-024-02",
+    "ac": "ADM-AC-F-024",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Owner filter that is not a whole number is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "userId": "abc"
+    },
+    "request": "GET /admin/comparisons?userId=abc",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the list request in the request field with the owner filter set to abc.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid comparison filters.\"",
+    "requirement": [
+      "ADM-BE-06",
+      "ADM-BE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-030-01",
+    "ac": "ADM-AC-F-030",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Administrator opens a completed comparison and sees everything recorded",
+    "preconditions": "Ana's comparison of acme.example (input type url) has status done, with 3 competitor results, a comparison table, a SWOT analysis and a summary. Processing was completed by the service identity on 2 December. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "id of Ana's acme.example comparison (recorded in the fixture)",
+      "owner_email": "ana@example.com",
+      "input_type": "url",
+      "input_value": "acme.example",
+      "status": "done",
+      "competitor_results": 3,
+      "processed_by_email": "env:TEST_SERVICE_IDENTITY_EMAIL",
+      "processed_on": "2 December"
+    },
+    "request": "GET /admin/comparisons/{comparisonId}",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field with Ana's comparison id.",
+      "Read every field in the response."
+    ],
+    "expected": "The detail shows the owner email ana@example.com, input type url, input value acme.example, provider, status done and created time. It also shows the progress step, the 3 competitor results, the comparison results, the SWOT results, the summary, the processed-by email (the service identity) and the processed time on 2 December.",
+    "requirement": [
+      "ADM-BE-09",
+      "ADM-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-031-01",
+    "ac": "ADM-AC-F-031",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Failed comparison shows the recorded error",
+    "preconditions": "Ben's comparison of globex.example has status failed with the error \"Vendor website could not be read.\". The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "id of Ben's globex.example comparison (recorded in the fixture)",
+      "expected_status": "failed",
+      "expected_error": "Vendor website could not be read."
+    },
+    "request": "GET /admin/comparisons/{comparisonId}",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field with Ben's comparison id.",
+      "Read the status and the error in the response."
+    ],
+    "expected": "The status shows \"failed\". The error \"Vendor website could not be read.\" is shown.",
+    "requirement": [
+      "ADM-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-032-01",
+    "ac": "ADM-AC-F-032",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Comparison with no processing record shows empty fields as not recorded",
+    "preconditions": "Cara's comparison of initech.example is still running and has no summary and no processing record. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "id of Cara's initech.example comparison (recorded in the fixture)"
+    },
+    "request": "GET /admin/comparisons/{comparisonId}",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field with Cara's comparison id.",
+      "Read the processed-by email, the processed-at time and the summary."
+    ],
+    "expected": "The processed-by email is shown as empty (null). The processed-at time is shown as empty (null). The summary is shown as empty (null).",
+    "requirement": [
+      "ADM-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-033-01",
+    "ac": "ADM-AC-F-033",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Unknown comparison number is refused",
+    "preconditions": "No comparison has the number 999999. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": 999999,
+      "expected_http_status": 404
+    },
+    "request": "GET /admin/comparisons/999999",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with HTTP status 404 and the message \"Comparison not found.\"",
+    "requirement": [
+      "ADM-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-034-01",
+    "ac": "ADM-AC-F-034",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Comparison number of zero is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "0",
+      "expected_http_status": 400
+    },
+    "request": "GET /admin/comparisons/0",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with HTTP status 400 and the message \"Invalid comparison id.\"",
+    "requirement": [
+      "ADM-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-034-02",
+    "ac": "ADM-AC-F-034",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Negative comparison number is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "-1",
+      "expected_http_status": 400
+    },
+    "request": "GET /admin/comparisons/-1",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with HTTP status 400 and the message \"Invalid comparison id.\"",
+    "requirement": [
+      "ADM-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-034-03",
+    "ac": "ADM-AC-F-034",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Comparison number that is not a number is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "abc",
+      "expected_http_status": 400
+    },
+    "request": "GET /admin/comparisons/abc",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with HTTP status 400 and the message \"Invalid comparison id.\"",
+    "requirement": [
+      "ADM-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-035-01",
+    "ac": "ADM-AC-F-035",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Opening a comparison does not change it",
+    "preconditions": "Ana's comparison of acme.example has status done and a recorded summary. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "id of Ana's acme.example comparison (recorded in the fixture)",
+      "expected_status": "done"
+    },
+    "request": "GET /admin/comparisons/{comparisonId} and GET /admin/comparisons",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the detail request in the request field and note the status and the summary.",
+      "Send the detail request again to open the comparison.",
+      "Send the list request in the request field and find Ana's acme.example comparison.",
+      "Compare the status and summary with the first reading."
+    ],
+    "expected": "The comparison still has status done and the same summary. The comparison list still shows the same record once.",
+    "requirement": [
+      "ADM-BR-02",
+      "ADM-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-040-01",
+    "ac": "ADM-AC-F-040",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Ledger lists AI actions newest first, showing the service identity and the member",
+    "preconditions": "An AI action was taken for Ana on 1 December by the service identity. An AI action was taken for Ben on 3 December by the service identity. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "actor_email": "env:TEST_SERVICE_IDENTITY_EMAIL",
+      "first_record_user_email": "ben@example.com",
+      "second_record_user_email": "ana@example.com"
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field.",
+      "Read the first and second records and their actor and member emails."
+    ],
+    "expected": "The first record is Ben's action and the second is Ana's. Each record shows the actor email as the service identity and the user-acted-for email as the member.",
+    "requirement": [
+      "ADM-BE-12",
+      "ADM-BE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-041-01",
+    "ac": "ADM-AC-F-041",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Ledger record shows the usage and timing details that were recorded",
+    "preconditions": "An AI comparison action for Ana used a provider and model, 1,200 input tokens, 300 output tokens, took 2,500 milliseconds, and fetched 4 pages with 1 failed. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "input_tokens": 1200,
+      "output_tokens": 300,
+      "duration_ms": 2500,
+      "pages_fetched": 4,
+      "pages_failed": 1,
+      "provider_and_model": "as recorded in the fixture"
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field.",
+      "Find Ana's record for the comparison action.",
+      "Read its usage and timing fields."
+    ],
+    "expected": "That record shows the provider and model that were recorded, 1200 input tokens, 300 output tokens, 2500 milliseconds, 4 pages fetched and 1 page failed.",
+    "requirement": [
+      "ADM-BE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-042-01",
+    "ac": "ADM-AC-F-042",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Failed AI action shows the failure and its error text",
+    "preconditions": "An AI action for Ana failed with the error \"Provider request timed out.\". The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_success": false,
+      "expected_error": "Provider request timed out."
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field.",
+      "Find Ana's failed record.",
+      "Read the success flag and the error."
+    ],
+    "expected": "That record shows success as false. It shows the error \"Provider request timed out.\".",
+    "requirement": [
+      "ADM-BE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-043-01",
+    "ac": "ADM-AC-F-043",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Ledger record with unrecorded details shows them as empty",
+    "preconditions": "An AI action for Ana has no provider, model, token counts or page counts recorded. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected": "provider, model, input tokens, output tokens, pages fetched and pages failed are null"
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field.",
+      "Find Ana's record for that action.",
+      "Read the provider, model, token and page fields."
+    ],
+    "expected": "That record shows the provider, model, input tokens, output tokens, pages fetched and pages failed as empty (null).",
+    "requirement": [
+      "ADM-BE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-044-01",
+    "ac": "ADM-AC-F-044",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Ledger shows 25 records per page by default",
+    "preconditions": "There are 30 AI actions in the ledger. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_default_limit": 25,
+      "seeded_total": 30
+    },
+    "request": "GET /admin/ai-activity (no limit or offset sent)",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field with no paging choices.",
+      "Count the records and read the total."
+    ],
+    "expected": "The ledger holds the 25 newest records. The total is 30.",
+    "requirement": [
+      "ADM-BE-12",
+      "ADM-BR-03"
+    ],
+    "blocked_by": [
+      "Q-08"
+    ]
+  },
+  {
+    "id": "ADM-TC-F-045-01",
+    "ac": "ADM-AC-F-045",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Ledger page size of 101 is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "limit": 101
+    },
+    "request": "GET /admin/ai-activity?limit=101",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid AI activity page.\"",
+    "requirement": [
+      "ADM-BE-12",
+      "ADM-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-045-02",
+    "ac": "ADM-AC-F-045",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Ledger page size of 0 is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "limit": 0
+    },
+    "request": "GET /admin/ai-activity?limit=0",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid AI activity page.\"",
+    "requirement": [
+      "ADM-BE-12",
+      "ADM-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-046-01",
+    "ac": "ADM-AC-F-046",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Viewing the ledger does not change any record",
+    "preconditions": "The ledger holds 30 AI actions. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "seeded_total": 30
+    },
+    "request": "GET /admin/ai-activity",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the ledger request in the request field and note the total and the records.",
+      "Send the ledger request again to view the ledger.",
+      "Compare the total and the records with the first reading."
+    ],
+    "expected": "The ledger still holds 30 AI actions. The records shown are unchanged from the first view.",
+    "requirement": [
+      "ADM-BE-14",
+      "ADM-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-050-01",
+    "ac": "ADM-AC-F-050",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Period defaults to all time",
+    "preconditions": "A vendor failure for shop.example was recorded 100 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "days_ago": 100,
+      "expected_site": "https://shop.example"
+    },
+    "request": "GET /admin/vendor-failures (no period sent)",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with no period.",
+      "Read the vendor list."
+    ],
+    "expected": "A vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-15",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-051-01",
+    "ac": "ADM-AC-F-051",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Unknown period is refused",
+    "preconditions": "The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "2d"
+    },
+    "request": "GET /admin/vendor-failures?period=2d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 2d.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Invalid vendor failure period.\"",
+    "requirement": [
+      "ADM-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-051-02",
+    "ac": "ADM-AC-F-051",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period all is accepted and gives the same list as no period",
+    "preconditions": "The same data as ADM-TC-F-050-01. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "all"
+    },
+    "request": "GET /admin/vendor-failures?period=all",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to all.",
+      "Read the vendor list."
+    ],
+    "expected": "The request is accepted and returns the same vendor list as the request without a period.",
+    "requirement": [
+      "ADM-BE-15",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-052-01",
+    "ac": "ADM-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period 7d keeps a failure recorded 6 days ago",
+    "preconditions": "A vendor failure for shop.example was recorded 6 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "7d",
+      "days_ago": 6,
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "expected": "listed"
+    },
+    "request": "GET /admin/vendor-failures?period=7d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 7d.",
+      "Read the vendor list."
+    ],
+    "expected": "A vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-16",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-052-02",
+    "ac": "ADM-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period 7d drops a failure recorded 8 days ago",
+    "preconditions": "A vendor failure for shop.example was recorded 8 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "7d",
+      "days_ago": 8,
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "expected": "not listed"
+    },
+    "request": "GET /admin/vendor-failures?period=7d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 7d.",
+      "Read the vendor list."
+    ],
+    "expected": "No vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-16",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-052-03",
+    "ac": "ADM-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period 30d keeps a failure recorded 29 days ago",
+    "preconditions": "A vendor failure for shop.example was recorded 29 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "30d",
+      "days_ago": 29,
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "expected": "listed"
+    },
+    "request": "GET /admin/vendor-failures?period=30d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 30d.",
+      "Read the vendor list."
+    ],
+    "expected": "A vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-16",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-052-04",
+    "ac": "ADM-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period 30d drops a failure recorded 31 days ago",
+    "preconditions": "A vendor failure for shop.example was recorded 31 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "30d",
+      "days_ago": 31,
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "expected": "not listed"
+    },
+    "request": "GET /admin/vendor-failures?period=30d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 30d.",
+      "Read the vendor list."
+    ],
+    "expected": "No vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-16",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-052-05",
+    "ac": "ADM-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period 90d keeps a failure recorded 89 days ago",
+    "preconditions": "A vendor failure for shop.example was recorded 89 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "90d",
+      "days_ago": 89,
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "expected": "listed"
+    },
+    "request": "GET /admin/vendor-failures?period=90d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 90d.",
+      "Read the vendor list."
+    ],
+    "expected": "A vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-16",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-052-06",
+    "ac": "ADM-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Period 90d drops a failure recorded 91 days ago",
+    "preconditions": "A vendor failure for shop.example was recorded 91 days ago in a scrape audit record with the error text below. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "90d",
+      "days_ago": 91,
+      "error_text": "Vendor website evidence unavailable or incomplete: Example Shop (https://shop.example) — page timed out",
+      "expected": "not listed"
+    },
+    "request": "GET /admin/vendor-failures?period=90d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 90d.",
+      "Read the vendor list."
+    ],
+    "expected": "No vendor with the site \"https://shop.example\" is listed.",
+    "requirement": [
+      "ADM-BE-16",
+      "ADM-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-053-01",
+    "ac": "ADM-AC-F-053",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Records that are not vendor failures are ignored",
+    "preconditions": "A scrape record for shop.example has the error \"Page could not be read: Example Shop (https://shop.example) — page timed out\", which does not begin with the vendor failure prefix. A non-scrape AI action has the error \"Provider request failed for https://shop.example\". No other vendor failure data exists. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_total": 0
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the vendor list and the total."
+    ],
+    "expected": "No vendor with the site \"https://shop.example\" is listed. The total is 0.",
+    "requirement": [
+      "ADM-BE-17",
+      "ADM-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-054-01",
+    "ac": "ADM-AC-F-054",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Entries without a valid site address are skipped and the rest still count",
+    "preconditions": "A scrape failure has the error text below: one entry names Mystery Store with no site address, and one names Acme Parts with the site https://acme.example/shop. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "error_text": "Vendor website evidence unavailable or incomplete: Mystery Store | Acme Parts (https://acme.example/shop)",
+      "expected_vendor": "Acme Parts",
+      "expected_site": "https://acme.example"
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the vendor list."
+    ],
+    "expected": "A vendor named \"Acme Parts\" is listed with the site \"https://acme.example\". \"Mystery Store\" is not listed.",
+    "requirement": [
+      "ADM-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-055-01",
+    "ac": "ADM-AC-F-055",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Missing failure reason is replaced with the standard text",
+    "preconditions": "A scrape failure has the error text below, which lists Acme Parts with no reason. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "error_text": "Vendor website evidence unavailable or incomplete: Acme Parts (https://acme.example)",
+      "expected_reason": "No page-level failure reason was recorded."
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Find Acme Parts in the vendor list.",
+      "Read its latest failure reason."
+    ],
+    "expected": "The latest failure reason for \"Acme Parts\" is \"No page-level failure reason was recorded.\"",
+    "requirement": [
+      "ADM-BE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-056-01",
+    "ac": "ADM-AC-F-056",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Www and http variants of one site are counted as one vendor",
+    "preconditions": "A scrape failure for Ana's comparison lists Acme Parts (http://www.Acme.example/a). A scrape failure for Ben's comparison lists Acme Parts (https://acme.example/b). The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "error_text_ana": "Vendor website evidence unavailable or incomplete: Acme Parts (http://www.Acme.example/a)",
+      "error_text_ben": "Vendor website evidence unavailable or incomplete: Acme Parts (https://acme.example/b)",
+      "expected_site": "https://acme.example",
+      "expected_affected_comparisons": 2
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Count the vendors with the site https://acme.example.",
+      "Read its affected comparison count."
+    ],
+    "expected": "One vendor is listed with the site \"https://acme.example\". It shows 2 affected comparisons.",
+    "requirement": [
+      "ADM-BE-18",
+      "ADM-BE-19",
+      "ADM-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-057-01",
+    "ac": "ADM-AC-F-057",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Same vendor failing twice in one comparison is counted once",
+    "preconditions": "Two scrape failures for Ana's comparison both list Acme Parts (https://acme.example). The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "error_text": "Vendor website evidence unavailable or incomplete: Acme Parts (https://acme.example)",
+      "expected_affected_comparisons": 1
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Find Acme Parts in the vendor list.",
+      "Read its affected comparison count."
+    ],
+    "expected": "\"Acme Parts\" shows 1 affected comparison.",
+    "requirement": [
+      "ADM-BE-19",
+      "ADM-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-058-01",
+    "ac": "ADM-AC-F-058",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Latest reason and time come from the most recent failure",
+    "preconditions": "A scrape failure on 1 December lists Acme Parts (https://acme.example) with the reason \"robots.txt disallows reading\". A scrape failure on 4 December lists Acme Parts (https://acme.example) with the reason \"page timed out\". The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "older_reason": "robots.txt disallows reading",
+      "older_date": "1 December",
+      "newer_reason": "page timed out",
+      "newer_date": "4 December"
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Find Acme Parts in the vendor list.",
+      "Read its latest failure reason and latest failure time."
+    ],
+    "expected": "The latest failure reason for \"Acme Parts\" is \"page timed out\". The latest failure time is 4 December.",
+    "requirement": [
+      "ADM-BE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-059-01",
+    "ac": "ADM-AC-F-059",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Vendors are ranked by affected comparisons, then latest failure",
+    "preconditions": "beta.example affects 3 comparisons with its latest failure on 2 December. alpha.example affects 3 comparisons with its latest failure on 4 December. gamma.example affects 1 comparison with its latest failure on 5 December. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_order": [
+        "alpha.example",
+        "beta.example",
+        "gamma.example"
+      ]
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the order of the vendors in the list."
+    ],
+    "expected": "The vendors are listed in this order: \"alpha.example\", then \"beta.example\", then \"gamma.example\".",
+    "requirement": [
+      "ADM-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-059-02",
+    "ac": "ADM-AC-F-059",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (API)",
+    "title": "Vendors with the same count and latest failure time are ordered by site name",
+    "preconditions": "charlie.example and delta.example each affect 2 comparisons, and both have their latest failure at the same time, 3 December. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "expected_order": [
+        "charlie.example",
+        "delta.example"
+      ]
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the order of these two vendors in the list."
+    ],
+    "expected": "charlie.example is listed before delta.example.",
+    "requirement": [
+      "ADM-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-060-01",
+    "ac": "ADM-AC-F-060",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Vendor list holds at most 100 sites while the total counts all of them",
+    "preconditions": "103 different vendor sites have recorded failures. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "seeded_vendor_sites": 103
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Count the vendors in the list and read the total."
+    ],
+    "expected": "The list holds 100 vendors. The total is 103.",
+    "requirement": [
+      "ADM-BE-20",
+      "ADM-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-061-01",
+    "ac": "ADM-AC-F-061",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "No recorded failures gives an empty summary",
+    "preconditions": "No scrape failure has been recorded. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the vendor list, the total and the alert."
+    ],
+    "expected": "The list holds no vendors. The total is 0. The alert is not triggered (the recent failure count is 0 and triggered is false).",
+    "requirement": [
+      "ADM-BE-20",
+      "ADM-BR-05",
+      "ADM-BE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-070-01",
+    "ac": "ADM-AC-F-070",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Four recent failure records do not trigger the alert",
+    "preconditions": "4 scrape failure records with vendor failures were recorded in the last 24 hours. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "recent_records": 4,
+      "expected_count": 4,
+      "expected_triggered": false
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the recent failure count and the alert."
+    ],
+    "expected": "The recent failure count is 4. The alert is not triggered.",
+    "requirement": [
+      "ADM-BE-21",
+      "ADM-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-071-01",
+    "ac": "ADM-AC-F-071",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Five recent failure records trigger the alert",
+    "preconditions": "5 scrape failure records with vendor failures were recorded in the last 24 hours. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "recent_records": 5,
+      "expected_count": 5,
+      "expected_triggered": true
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the recent failure count and the alert."
+    ],
+    "expected": "The recent failure count is 5. The alert is triggered.",
+    "requirement": [
+      "ADM-BE-21",
+      "ADM-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-072-01",
+    "ac": "ADM-AC-F-072",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Alert window is fixed at 24 hours and ignores the chosen period",
+    "preconditions": "6 scrape failure records with vendor failures were recorded 3 days ago. 4 scrape failure records with vendor failures were recorded 2 hours ago. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "period": "7d",
+      "expected_count": 4,
+      "expected_triggered": false,
+      "expected_window_hours": 24,
+      "expected_threshold": 5
+    },
+    "request": "GET /admin/vendor-failures?period=7d",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field with the period set to 7d.",
+      "Read the recent failure count, the alert, the window and the threshold."
+    ],
+    "expected": "The recent failure count is 4. The alert is not triggered. The alert reports a window of 24 hours and a threshold of 5.",
+    "requirement": [
+      "ADM-BE-21",
+      "ADM-BR-05"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "ADM-TC-F-073-01",
+    "ac": "ADM-AC-F-073",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Records older than 24 hours do not count toward the alert",
+    "preconditions": "5 scrape failure records with vendor failures were recorded 25 hours ago. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "records_age_hours": 25,
+      "expected_count": 0,
+      "expected_triggered": false
+    },
+    "request": "GET /admin/vendor-failures",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the vendor failure request in the request field.",
+      "Read the recent failure count and the alert."
+    ],
+    "expected": "The recent failure count is 0. The alert is not triggered.",
+    "requirement": [
+      "ADM-BE-21",
+      "ADM-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ADM-TC-F-080-01",
+    "ac": "ADM-AC-F-080",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Administrator downloads the report of a completed comparison",
+    "preconditions": "Ana's comparison of acme.example has status done. The admin test identity (env:TEST_ADMIN_EMAIL) has an approved account with the admin role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_ADMIN_EMAIL",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparisonId": "id of Ana's acme.example comparison (recorded in the fixture)"
+    },
+    "request": "GET /admin/comparisons/{comparisonId}/report.csv",
+    "steps": [
+      "Sign in as the admin test identity.",
+      "Send the CSV report request in the request field with Ana's comparison id.",
+      "Read the response."
+    ],
+    "expected": "The report is provided as a file for download.",
+    "requirement": [
+      "ADM-BE-22",
+      "ADM-BE-03"
+    ],
+    "blocked_by": [
+      "Q-05"
+    ]
+  },
+  {
+    "id": "ADM-TC-F-081-01",
+    "ac": "ADM-AC-F-081",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (API)",
+    "title": "Member is refused an administrator report download",
+    "preconditions": "The member test identity owns a completed comparison, whose id is recorded in the test data. The member test identity (env:TEST_MEMBER_EMAIL) has an approved account with the user role and is signed in.",
+    "test_data": {
+      "signed_in_as": "env:TEST_MEMBER_EMAIL",
+      "password": "env:TEST_MEMBER_PASSWORD",
+      "comparisonId": "id of the member's completed comparison (recorded in the fixture)",
+      "expected_message": "Administrator access required."
+    },
+    "request": "GET /admin/comparisons/{comparisonId}/report.csv",
+    "steps": [
+      "Sign in as the member test identity.",
+      "Send the CSV report request in the request field with the member's comparison id.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message \"Administrator access required.\"",
+    "requirement": [
+      "ADM-BE-22",
+      "ADM-BE-03"
+    ],
+    "blocked_by": []
+  }
+]

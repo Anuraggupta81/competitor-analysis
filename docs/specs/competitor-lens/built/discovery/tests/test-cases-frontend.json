@@ -1,0 +1,778 @@
+[
+  {
+    "id": "DSC-TC-U-001-01",
+    "ac": "DSC-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel appears in a finished comparison that has search sources",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Scroll through the comparison result and find the search sources panel."
+    ],
+    "expected": "A panel titled \"Competitor search sources\" is shown inside the comparison result.",
+    "requirement": [
+      "DSC-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-002-01",
+    "ac": "DSC-AC-U-002",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel is a labelled region whose heading matches its label",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Find the search sources panel in the comparison result.",
+      "Open the browser developer tools and view the accessibility tree at the panel."
+    ],
+    "expected": "The panel is announced as a region named \"Competitor search sources\". The heading inside the panel reads \"Competitor search sources\".",
+    "requirement": [
+      "DSC-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-003-01",
+    "ac": "DSC-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Source appears as a link with its title, an outgoing-link arrow and its address",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Look at the source list in the search sources panel.",
+      "Move the pointer over the link \"Pricing page\" and read the address shown at the bottom of the browser window."
+    ],
+    "expected": "The panel shows a link with the text \"Pricing page\". The link is marked with an outgoing-link arrow. The link leads to \"https://vendor.example/pricing\".",
+    "requirement": [
+      "DSC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-004-01",
+    "ac": "DSC-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Source link opens in a new tab and the new tab does not receive the comparison page address",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources (see test data). A page that shows the referrer address it receives is available (see open question OQ-T-03).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "referrer_check_page": "a page that displays the referrer it received (OQ-T-03)"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Select the link \"Pricing page\" in the search sources panel.",
+      "Look at the browser tab that opens.",
+      "On the new tab, check the referrer shown by the referrer check page."
+    ],
+    "expected": "The page opens in a new browser tab. The new tab does not receive the address of the comparison page (no referrer is sent).",
+    "requirement": [
+      "DSC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-005-01",
+    "ac": "DSC-AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Sources are listed in the order the search returned them",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has three search sources in the order below.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_sources_in_order": "First result | https://vendor.example/first; Second result | https://vendor.example/second; Third result | https://vendor.example/third"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Read the list of links in the search sources panel from top to bottom."
+    ],
+    "expected": "The links are listed in the order \"First result\", \"Second result\", \"Third result\".",
+    "requirement": [
+      "DSC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-006-01",
+    "ac": "DSC-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel shows the no-sources message when the comparison has no source links",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search grounding with no source links.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_sources": "none"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Look at the search sources panel in the comparison result."
+    ],
+    "expected": "The panel shows the message \"No source links were returned.\" No source links are shown in the panel.",
+    "requirement": [
+      "DSC-FE-06"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "DSC-TC-U-006-02",
+    "ac": "DSC-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "No-sources message after a page reload of a Gemini comparison (open question Q-01)",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search grounding with no source links after the page is reloaded (see open question Q-01).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_sources": "none after reload"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Reload the browser page.",
+      "Look at the search sources panel in the comparison result."
+    ],
+    "expected": "The panel shows the message \"No source links were returned.\" No source links are shown in the panel.",
+    "requirement": [
+      "DSC-FE-06"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "DSC-TC-U-007-01",
+    "ac": "DSC-AC-U-007",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Search queries line lists each query separated by a middle dot",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources and the two search queries below.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "search_queries": "vendor alternatives; vendor pricing"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Read the line below the source links in the search sources panel."
+    ],
+    "expected": "The panel shows the line \"Search queries: vendor alternatives · vendor pricing\".",
+    "requirement": [
+      "DSC-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-008-01",
+    "ac": "DSC-AC-U-008",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "DSC-SCR-01",
+    "title": "Search queries line is hidden when the comparison has no search queries",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources and no search queries.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "search_queries": "none"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Read the whole search sources panel."
+    ],
+    "expected": "The panel shows no line beginning \"Search queries\".",
+    "requirement": [
+      "DSC-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-009-01",
+    "ac": "DSC-AC-U-009",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel content appears in the fixed order for a Gemini comparison",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search sources, search queries and a suggestion block (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "search_queries": "vendor alternatives",
+      "suggestion_block": "present"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Read the search sources panel from top to bottom."
+    ],
+    "expected": "From top to bottom the panel shows: the heading \"Competitor search sources\", the source links, the line \"Search queries: vendor alternatives\", then the sub-heading \"Google Search Suggestions\" with its preview box.",
+    "requirement": [
+      "DSC-FE-04",
+      "DSC-FE-05",
+      "DSC-FE-07",
+      "DSC-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-010-01",
+    "ac": "DSC-AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Suggestion block shows under its sub-heading in a full-width preview box about 144 pixels tall",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search sources, search queries and a suggestion block (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block": "present",
+      "expected_height": "about 144 pixels (see OQ-T-02)"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Find the sub-heading \"Google Search Suggestions\" in the panel.",
+      "Look at the preview box directly below the sub-heading.",
+      "Measure the width and height of the preview box with the browser developer tools."
+    ],
+    "expected": "The sub-heading \"Google Search Suggestions\" is shown. A preview box is shown below the sub-heading and holds the suggestion block. The preview box is the full width of the panel. The preview box is about 144 pixels tall.",
+    "requirement": [
+      "DSC-FE-08"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "DSC-TC-U-011-01",
+    "ac": "DSC-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Script in the suggestion block does not run",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has a suggestion block that contains a script which would write the text SCRIPT-RAN on the page.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block_script": "document.body.append('SCRIPT-RAN')"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Wait until the comparison result has finished loading.",
+      "Look at the whole comparison page, including the preview box, for the text \"SCRIPT-RAN\"."
+    ],
+    "expected": "The text \"SCRIPT-RAN\" does not appear anywhere on the page or in the preview box.",
+    "requirement": [
+      "DSC-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-011-02",
+    "ac": "DSC-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Preview box does not receive the comparison page address",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has a suggestion block that contains a script which would write the comparison page address into the preview box.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block_script": "write the address of the page that contains the preview box",
+      "page_address": "the address shown in the browser address bar on the comparison page"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Wait until the comparison result has finished loading.",
+      "Look at the preview box and the rest of the comparison page for any web address."
+    ],
+    "expected": "No address of the comparison page is shown in the preview box or elsewhere on the page.",
+    "requirement": [
+      "DSC-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-011-03",
+    "ac": "DSC-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Preview box cannot open pop-ups, submit forms or use device features",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has a suggestion block that contains a link which tries to open a new window, a form with a submit button, and a request for camera access.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block_contents": "link that opens a new window; form with a Submit button; camera access request"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Select the link inside the preview box.",
+      "Select the submit button of the form inside the preview box.",
+      "Watch for any new browser window and any browser permission prompt for the camera."
+    ],
+    "expected": "No pop-up window or new browser tab opens. The form is not submitted and the comparison page does not reload. No browser permission prompt for the camera appears.",
+    "requirement": [
+      "DSC-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-012-01",
+    "ac": "DSC-AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Image in the suggestion block does not appear on the page and shows no alert",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has a suggestion block that contains an image which fails to load and has an error handler that shows \"alert\".",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block_contents": "image that fails to load, with an error handler that shows an alert"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Wait until the comparison result has finished loading.",
+      "Look for any browser alert dialog.",
+      "Look at the comparison page outside the preview box for the image."
+    ],
+    "expected": "No image from the suggestion block appears on the comparison page. No alert is shown.",
+    "requirement": [
+      "DSC-FE-08",
+      "DSC-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-012-02",
+    "ac": "DSC-AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Suggestion text is not shown as page text outside the preview box",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has a suggestion block whose text is \"Suggestion text fixture\".",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block_text": "Suggestion text fixture"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Wait until the comparison result has finished loading.",
+      "Look at the comparison page outside the preview box for the text \"Suggestion text fixture\"."
+    ],
+    "expected": "The text \"Suggestion text fixture\" is not shown as page text outside the preview box.",
+    "requirement": [
+      "DSC-FE-08",
+      "DSC-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-013-01",
+    "ac": "DSC-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Source title containing markup is shown as plain text",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has a search source whose title is written below.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "<b>Bold</b> pricing | https://vendor.example/bold"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Read the link in the search sources panel."
+    ],
+    "expected": "The link text reads exactly \"<b>Bold</b> pricing\", including the angle brackets. No part of the title is shown in bold.",
+    "requirement": [
+      "DSC-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-014-01",
+    "ac": "DSC-AC-U-014",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "No panel and no placeholder appear when the comparison has no search grounding",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has no search grounding.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_grounding": "none"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Read the whole comparison result, including the area below the comparison details."
+    ],
+    "expected": "The comparison result shows no panel titled \"Competitor search sources\". No placeholder for the panel is shown.",
+    "requirement": [
+      "DSC-FE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-015-01",
+    "ac": "DSC-AC-U-015",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel appears below the progress steps while the analysis is still running",
+    "preconditions": "The test user is an approved user and can sign in. A comparison owned by the test user is still running, has found its competitors and has search sources.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "comparison_status": "running"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the running comparison from the dashboard list.",
+      "Read the comparison result from top to bottom."
+    ],
+    "expected": "The progress steps are shown first. The search sources panel is shown below the progress steps.",
+    "requirement": [
+      "DSC-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-016-01",
+    "ac": "DSC-AC-U-016",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel stays visible for a failed comparison, with the failure notice below it",
+    "preconditions": "The test user is an approved user and can sign in. A comparison owned by the test user failed after discovery and has search sources.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "comparison_status": "failed"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the failed comparison from the dashboard list.",
+      "Read the comparison result from top to bottom."
+    ],
+    "expected": "The search sources panel is shown. The failure notice is shown below the panel.",
+    "requirement": [
+      "DSC-FE-03"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "DSC-TC-U-017-01",
+    "ac": "DSC-AC-U-017",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Loading view replaces the panel while comparison details load",
+    "preconditions": "The test user is an approved user and can sign in. The comparison details request is slowed down in the browser developer tools so that details are still loading.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "network": "details request slowed down"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Look at the comparison result while the details are still loading."
+    ],
+    "expected": "The comparison result shows the loading view \"Loading comparison details\". The search sources panel is not shown.",
+    "requirement": [
+      "DSC-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-018-01",
+    "ac": "DSC-AC-U-018",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Error message replaces the panel when comparison details cannot load",
+    "preconditions": "The test user is an approved user and can sign in. The comparison details request is made to fail in the browser developer tools.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "network": "details request blocked"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Look at the comparison result."
+    ],
+    "expected": "The comparison result shows the message \"This comparison could not load.\" The search sources panel is not shown.",
+    "requirement": [
+      "DSC-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-019-01",
+    "ac": "DSC-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Panel has no buttons or text fields, and its only links are the source links",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search sources, search queries and a suggestion block (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "search_queries": "vendor alternatives",
+      "suggestion_block": "present"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Look at the search sources panel for any button.",
+      "Look at the search sources panel for any text box.",
+      "Press Tab from the start of the page and note every stop inside the panel."
+    ],
+    "expected": "The panel contains no buttons. The panel contains no text fields. The only links in the panel are the source links.",
+    "requirement": [
+      "DSC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-020-01",
+    "ac": "DSC-AC-U-020",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "DSC-SCR-01",
+    "title": "At phone width long source links wrap onto new lines and the panel does not scroll sideways",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has five source titles of 60 or more characters each. The browser window is 375 pixels wide (see open question OQ-T-05).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_sources": "five long titles, each 60 or more characters",
+      "window_width": "375 pixels"
+    },
+    "steps": [
+      "Set the browser window to 375 pixels wide.",
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Read the five source links in the search sources panel.",
+      "Try to scroll the panel sideways."
+    ],
+    "expected": "Each of the five source links is fully readable. The links wrap onto new lines inside the panel. The panel does not scroll sideways.",
+    "requirement": [
+      "DSC-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-021-01",
+    "ac": "DSC-AC-U-021",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "DSC-SCR-01",
+    "title": "At phone width the suggestion preview box keeps the width of the panel",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search sources, search queries and a suggestion block (see test data). The browser window is 375 pixels wide (see open question OQ-T-05).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block": "present",
+      "window_width": "375 pixels"
+    },
+    "steps": [
+      "Set the browser window to 375 pixels wide.",
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Look at the preview box below the \"Google Search Suggestions\" sub-heading.",
+      "Check whether the preview box reaches past the edge of the panel."
+    ],
+    "expected": "The preview box fills the width of the panel. The preview box does not extend past the panel edge.",
+    "requirement": [
+      "DSC-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-022-01",
+    "ac": "DSC-AC-U-022",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Keyboard user reaches every source link in order and opens one with Enter",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has the three search sources in the order below.",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_sources_in_order": "First result | https://vendor.example/first; Second result | https://vendor.example/second; Third result | https://vendor.example/third"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Click an empty area of the page, then press Tab repeatedly and note each source link that receives focus.",
+      "When the link \"Second result\" has focus, press Enter."
+    ],
+    "expected": "Each source link receives focus in the order the links appear: \"First result\", \"Second result\", \"Third result\". Pressing Enter on the focused \"Second result\" link opens it in a new tab.",
+    "requirement": [
+      "DSC-FE-05",
+      "DSC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-023-01",
+    "ac": "DSC-AC-U-023",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Focused source link shows a visible focus outline (open question Q-02)",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Press Tab until the link \"Pricing page\" has keyboard focus.",
+      "Look at the link while it has focus."
+    ],
+    "expected": "A focus outline is visible around the link \"Pricing page\". The outline is the browser's default focus outline, because the panel sets none of its own.",
+    "requirement": [
+      "DSC-FE-05"
+    ],
+    "blocked_by": [
+      "Q-02"
+    ]
+  },
+  {
+    "id": "DSC-TC-U-024-01",
+    "ac": "DSC-AC-U-024",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Suggestion preview box is announced by its title",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search sources, search queries and a suggestion block (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "suggestion_block": "present"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Open the browser developer tools and view the accessibility tree at the preview box below \"Google Search Suggestions\"."
+    ],
+    "expected": "The preview box is announced by the title \"Google Search Suggestions\".",
+    "requirement": [
+      "DSC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-025-01",
+    "ac": "DSC-AC-U-025",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Decorative icons are not read out by screen readers",
+    "preconditions": "The test user is an approved user and can sign in. A finished comparison owned by the test user has search sources (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "search_queries": "vendor alternatives"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished comparison from the dashboard list.",
+      "Open the browser developer tools and view the accessibility tree at the search sources panel.",
+      "Check the search icon in the panel heading and the arrow after the \"Pricing page\" link."
+    ],
+    "expected": "The search icon is not read out. The outgoing-link arrow is not read out.",
+    "requirement": [
+      "DSC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "DSC-TC-U-026-01",
+    "ac": "DSC-AC-U-026",
+    "type": "ui",
+    "priority": "High",
+    "screen": "DSC-SCR-01",
+    "title": "Automated accessibility check of the panel finds no WCAG 2.2 AA violations",
+    "preconditions": "The test user is an approved user and can sign in. A finished Gemini comparison owned by the test user has search sources, search queries and a suggestion block (see test data).",
+    "test_data": {
+      "email": "env:TEST_USER_EMAIL",
+      "password": "env:TEST_USER_PASSWORD",
+      "search_source": "Pricing page | https://vendor.example/pricing",
+      "suggestion_block": "present",
+      "check_scope": "search sources panel, excluding the contents of the preview box (see OQ-T-01)"
+    },
+    "steps": [
+      "Sign in with the email and password in the test data.",
+      "Open the finished Gemini comparison from the dashboard list.",
+      "Run the project's automated accessibility check on the search sources panel, excluding the contents of the preview box.",
+      "Read the check results."
+    ],
+    "expected": "The check reports no violations against the WCAG 2.2 AA rules for the panel, outside the contents of the preview box.",
+    "requirement": [
+      "DSC-FE-10"
+    ],
+    "blocked_by": []
+  }
+]

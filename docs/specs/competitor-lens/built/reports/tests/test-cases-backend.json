@@ -1,0 +1,1520 @@
+[
+  {
+    "id": "RPT-TC-F-001-01",
+    "ac": "RPT-AC-F-001",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner downloads the CSV report of a finished comparison",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "expected_file_name": "competitor-lens-comparison-71.csv"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Check that the response is a file download and not an error message.",
+      "Check that the file name is the expected file name in test data."
+    ],
+    "expected": "The request returns a download named competitor-lens-comparison-71.csv with content type text/csv, and no error is returned.",
+    "requirement": [
+      "RPT-BE-01",
+      "RPT-BE-09",
+      "RPT-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-002-01",
+    "ac": "RPT-AC-F-002",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner downloads the PDF report of a finished comparison",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "expected_file_name": "competitor-lens-comparison-71.pdf"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Check that the response is a file download and not an error message.",
+      "Check that the file name is the expected file name in test data.",
+      "Open the saved file in a PDF reader or extract its text."
+    ],
+    "expected": "The request returns a download named competitor-lens-comparison-71.pdf with content type application/pdf. The file opens as a PDF document with no error.",
+    "requirement": [
+      "RPT-BE-02",
+      "RPT-BE-09",
+      "RPT-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-003-01",
+    "ac": "RPT-AC-F-003",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV header block and executive summary",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The comparison has no summary claims. Saved summary: \"Acme leads with workflow depth.\"",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "saved_summary": "Acme leads with workflow depth."
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Check the first rows of the file.",
+      "Find the row whose first cell is \"Comparison ID\".",
+      "Find the row whose first cell is \"Competitors\".",
+      "Find the row whose first cell is \"Executive summary\"."
+    ],
+    "expected": "The first rows contain the cells \"Report\" and \"Competitor Lens comparison\". A row reads \"Comparison ID\" and \"71\". A row reads \"Competitors\" and \"2\". A row starting \"Executive summary\" contains the saved summary text \"Acme leads with workflow depth.\"",
+    "requirement": [
+      "RPT-BE-10",
+      "RPT-BE-15",
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-004-01",
+    "ac": "RPT-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV comparison table lists each product with its evidence source and status",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Acme Analytics has the pricing source \"https://acme.example/pricing\" and the evidence status \"verified\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "products": "Acme Analytics, Rival One, Rival Two"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the section \"Comparison table\"."
+    ],
+    "expected": "The \"Comparison table\" section has 3 product rows: Acme Analytics, Rival One and Rival Two. The Acme Analytics row lists \"https://acme.example/pricing\" as an evidence source and shows the evidence status \"Complete: verified\".",
+    "requirement": [
+      "RPT-BE-10",
+      "RPT-BE-12",
+      "RPT-BE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-005-01",
+    "ac": "RPT-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV feature matrix shows covered features with their sources",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The feature \"Workflow automation\" is covered by Acme Analytics with the source \"https://acme.example/features\". Rival One does not cover \"Workflow automation\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "feature": "Workflow automation"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the section \"Feature matrix\"."
+    ],
+    "expected": "The \"Feature matrix\" section lists \"Workflow automation\". The Acme Analytics cell reads \"Yes [Sources: https://acme.example/features]\". The Rival One cell reads \"No\".",
+    "requirement": [
+      "RPT-BE-10",
+      "RPT-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-006-01",
+    "ac": "RPT-AC-F-006",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV SWOT section lists each finding with the competitor name",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. SWOT findings are saved for Rival One and for the overall comparison.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "competitor": "Rival One"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the section \"SWOT\".",
+      "Find the section \"Overall comparison\"."
+    ],
+    "expected": "The \"SWOT\" section lists each finding under \"Strengths\", \"Weaknesses\", \"Opportunities\" or \"Threats\". Each finding is labelled with the competitor name \"Rival One\". The \"Overall comparison\" section lists the overall findings.",
+    "requirement": [
+      "RPT-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-006-02",
+    "ac": "RPT-AC-F-006",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV sections appear in the agreed order",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Note the order in which the section names first appear, reading from the top of the file."
+    ],
+    "expected": "The sections appear in this order: report header block, \"Executive summary\", \"Comparison table\", \"Feature matrix\", \"SWOT\", \"Overall comparison\".",
+    "requirement": [
+      "RPT-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-007-01",
+    "ac": "RPT-AC-F-007",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "PDF sections appear in the agreed order",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Read the first line of text.",
+      "Note the order of the section headings."
+    ],
+    "expected": "The first line reads \"COMPETITOR LENS - COMPARISON REPORT\". The header lines follow the title. The section headings appear in this order: \"EXECUTIVE SUMMARY\", \"COMPARISON TABLE\", \"FEATURE MATRIX\", \"SWOT ANALYSIS\", \"OVERALL COMPARISON\".",
+    "requirement": [
+      "RPT-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-008-01",
+    "ac": "RPT-AC-F-008",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "PDF keeps each vendor's evidence sources in that vendor's section",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Acme Analytics has the evidence source \"https://acme.example/pricing\". Rival One has the evidence source \"https://rival-1.example/pricing\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Acme Analytics\" section and the \"Rival One\" section."
+    ],
+    "expected": "The line \"Evidence source: https://acme.example/pricing\" appears in the \"Acme Analytics\" section. The line \"Evidence source: https://rival-1.example/pricing\" appears in the \"Rival One\" section.",
+    "requirement": [
+      "RPT-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-009-01",
+    "ac": "RPT-AC-F-009",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF shows the verified status for Acme Analytics",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Acme Analytics has the evidence status \"verified\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "vendor": "Acme Analytics"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Acme Analytics\" section."
+    ],
+    "expected": "The \"Acme Analytics\" section shows \"Evidence status: Complete: verified\".",
+    "requirement": [
+      "RPT-BE-13",
+      "RPT-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-009-02",
+    "ac": "RPT-AC-F-009",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF shows the incomplete status for Rival One",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Rival One has the evidence status \"incomplete\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "vendor": "Rival One"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Rival One\" section."
+    ],
+    "expected": "The \"Rival One\" section shows \"Evidence status: Partial: incomplete\".",
+    "requirement": [
+      "RPT-BE-13",
+      "RPT-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-009-03",
+    "ac": "RPT-AC-F-009",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF shows the unverified status for Rival Two",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Rival Two has the evidence status \"unverified\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "vendor": "Rival Two"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Rival Two\" section."
+    ],
+    "expected": "The \"Rival Two\" section shows \"Evidence status: No readable evidence: unverified\".",
+    "requirement": [
+      "RPT-BE-13",
+      "RPT-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-010-01",
+    "ac": "RPT-AC-F-010",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV shows \"Not recorded\" when a vendor has no evidence status",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Rival One has no evidence status saved.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "vendor": "Rival One"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the \"Rival One\" row in the \"Comparison table\" section."
+    ],
+    "expected": "The \"Rival One\" row in the CSV shows \"Not recorded\" as its evidence status.",
+    "requirement": [
+      "RPT-BE-13",
+      "RPT-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-010-02",
+    "ac": "RPT-AC-F-010",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF shows \"Not recorded\" when a vendor has no evidence status",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Rival One has no evidence status saved.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "vendor": "Rival One"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Rival One\" section."
+    ],
+    "expected": "The \"Rival One\" section of the PDF shows \"Evidence status: Not recorded\".",
+    "requirement": [
+      "RPT-BE-13",
+      "RPT-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-011-01",
+    "ac": "RPT-AC-F-011",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF shows \"None saved\" when a vendor has no evidence sources",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Rival Two has no evidence sources saved.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "vendor": "Rival Two"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Rival Two\" section."
+    ],
+    "expected": "The \"Rival Two\" section shows \"Evidence sources: None saved\".",
+    "requirement": [
+      "RPT-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-012-01",
+    "ac": "RPT-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV executive summary is a claims table with supporting sources",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The summary claim \"Acme has broader workflow coverage.\" is supported by \"https://acme.example/features\", whose page title is \"Workflow features\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the \"Executive summary\" section."
+    ],
+    "expected": "The \"Executive summary\" section is a table with the columns \"Claim\", \"Supporting vendor\", \"Source page title\" and \"Source URL\". A row reads \"Acme has broader workflow coverage.\", \"Acme Analytics\", \"Workflow features\", \"https://acme.example/features\".",
+    "requirement": [
+      "RPT-BE-14",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-013-01",
+    "ac": "RPT-AC-F-013",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "PDF executive summary shows each claim and its source",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The summary claim \"Acme has broader workflow coverage.\" is supported by \"https://acme.example/features\", whose page title is \"Workflow features\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"EXECUTIVE SUMMARY\" section."
+    ],
+    "expected": "The executive summary shows \"Claim: Acme has broader workflow coverage.\" and directly under it \"Source: Acme Analytics - Workflow features - https://acme.example/features\".",
+    "requirement": [
+      "RPT-BE-14",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-014-01",
+    "ac": "RPT-AC-F-014",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV leaves the source cells empty for a claim with no sources",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The summary claim \"The vendors' support response times were not stated.\" has no sources.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the row whose claim is \"The vendors' support response times were not stated.\"."
+    ],
+    "expected": "The row for that claim shows the claim text, and its \"Supporting vendor\", \"Source page title\" and \"Source URL\" cells are empty.",
+    "requirement": [
+      "RPT-BE-14",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-014-02",
+    "ac": "RPT-AC-F-014",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF shows an unsupported claim with no Source line",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The summary claim \"The vendors' support response times were not stated.\" has no sources.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the claim in the executive summary."
+    ],
+    "expected": "The PDF shows \"Claim: The vendors' support response times were not stated.\" and no line beginning \"Source:\" appears under it.",
+    "requirement": [
+      "RPT-BE-14",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-015-01",
+    "ac": "RPT-AC-F-015",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Executive summary shows the saved summary text when there are no claims",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. Saved summary: \"Acme leads with workflow depth.\". The comparison has no summary claims.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "saved_summary": "Acme leads with workflow depth."
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"EXECUTIVE SUMMARY\" section."
+    ],
+    "expected": "The executive summary section reads \"Acme leads with workflow depth.\".",
+    "requirement": [
+      "RPT-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-016-01",
+    "ac": "RPT-AC-F-016",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Executive summary shows the fallback sentence when there is no text and no claims",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The comparison has no summary text and no summary claims.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the \"Executive summary\" section."
+    ],
+    "expected": "The executive summary section reads \"No executive summary is available.\".",
+    "requirement": [
+      "RPT-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-017-01",
+    "ac": "RPT-AC-F-017",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV shows the pricing tier with its source",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The \"Team\" tier of Acme Analytics is priced at \"$1/month\" with the price unit \"Per user\" and the source \"https://acme.example/pricing\". The key feature \"Shared workflows\" of Acme Analytics has the source \"https://acme.example/features\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the pricing row for the \"Team\" tier of Acme Analytics."
+    ],
+    "expected": "The CSV shows \"Team: $1/month (Per user) [Sources: https://acme.example/pricing]\".",
+    "requirement": [
+      "RPT-BE-12",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-017-02",
+    "ac": "RPT-AC-F-017",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV shows the key feature with its source",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The \"Team\" tier of Acme Analytics is priced at \"$1/month\" with the price unit \"Per user\" and the source \"https://acme.example/pricing\". The key feature \"Shared workflows\" of Acme Analytics has the source \"https://acme.example/features\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor.",
+      "Find the key feature \"Shared workflows\"."
+    ],
+    "expected": "The CSV shows \"Shared workflows [Sources: https://acme.example/features]\".",
+    "requirement": [
+      "RPT-BE-12",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-017-03",
+    "ac": "RPT-AC-F-017",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "PDF shows the pricing tier with its source",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The \"Team\" tier of Acme Analytics is priced at \"$1/month\" with the price unit \"Per user\" and the source \"https://acme.example/pricing\". The key feature \"Shared workflows\" of Acme Analytics has the source \"https://acme.example/features\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the \"Team\" tier of Acme Analytics."
+    ],
+    "expected": "The PDF shows \"Team: $1/month [Sources: https://acme.example/pricing]\".",
+    "requirement": [
+      "RPT-BE-12",
+      "RPT-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-018-01",
+    "ac": "RPT-AC-F-018",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV competitor count is the number the comparison used",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. The comparison used 4 competitors (5 products reviewed). Stored competitor count is 4.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "stored_count": "4"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor."
+    ],
+    "expected": "The CSV shows \"Competitors\" and \"4\".",
+    "requirement": [
+      "RPT-BE-15",
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-018-02",
+    "ac": "RPT-AC-F-018",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "PDF header line shows the competitor count and products reviewed",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. The comparison used 4 competitors (5 products reviewed). Stored competitor count is 4.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "stored_count": "4"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Read the header lines below the title."
+    ],
+    "expected": "The PDF header line reads \"4 competitors - 5 products reviewed\".",
+    "requirement": [
+      "RPT-BE-15",
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-019-01",
+    "ac": "RPT-AC-F-019",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV competitor count falls back to the saved competitor list",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. No competitor count is stored. The saved competitor list has 2 competitors.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "saved_list_count": "2"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor."
+    ],
+    "expected": "The CSV shows \"Competitors\" and \"2\".",
+    "requirement": [
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-020-01",
+    "ac": "RPT-AC-F-020",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV competitor count falls back to the product list",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. No competitor count is stored and there is no saved competitor list. The feature matrix lists 3 products.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "matrix_products": "3"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor."
+    ],
+    "expected": "The CSV shows \"Competitors\" and \"2\".",
+    "requirement": [
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-020-02",
+    "ac": "RPT-AC-F-020",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV competitor count is zero when the product list has one product",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. No competitor count is stored and there is no saved competitor list. The feature matrix lists 1 products.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "matrix_products": "1"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor."
+    ],
+    "expected": "The CSV shows \"Competitors\" and \"0\".",
+    "requirement": [
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-020-03",
+    "ac": "RPT-AC-F-020",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV competitor count is never below zero when the product list is empty",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. No competitor count is stored and there is no saved competitor list. The feature matrix lists 0 products.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "matrix_products": "0"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a spreadsheet or text editor."
+    ],
+    "expected": "The CSV shows \"Competitors\" and \"0\", not a negative number.",
+    "requirement": [
+      "RPT-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-021-01",
+    "ac": "RPT-AC-F-021",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "CSV stores a formula-like summary as text",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The saved summary is =HYPERLINK(\"https://example.invalid\",\"Open\").",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "saved_summary": "=HYPERLINK(\"https://example.invalid\",\"Open\")"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file as plain text, not in a spreadsheet.",
+      "Find the summary cell in the \"Executive summary\" section."
+    ],
+    "expected": "The summary cell begins with an apostrophe before the equals sign, and the double quote marks inside the text are doubled, so the cell reads as text. In a spreadsheet it shows =HYPERLINK(\"https://example.invalid\",\"Open\") and does not create a link.",
+    "requirement": [
+      "RPT-BE-16",
+      "RPT-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-021-02",
+    "ac": "RPT-AC-F-021",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "CSV protects a summary that starts with a minus sign",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The saved summary is \"-5% price gap versus Rival One.\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "saved_summary": "-5% price gap versus Rival One."
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file as plain text, not in a spreadsheet.",
+      "Find the summary cell in the \"Executive summary\" section."
+    ],
+    "expected": "The summary cell begins with an apostrophe before the minus sign, so a spreadsheet shows the text.",
+    "requirement": [
+      "RPT-BE-16",
+      "RPT-BR-07"
+    ],
+    "blocked_by": [
+      "Q-07"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-022-01",
+    "ac": "RPT-AC-F-022",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF replaces typographic characters with plain characters",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The saved summary is \"Acme’s pricing — café tiers\", containing a curly apostrophe, an em dash and the letter é.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Find the summary text in the \"EXECUTIVE SUMMARY\" section."
+    ],
+    "expected": "The curly apostrophe appears as a straight apostrophe, the em dash appears as \"-\", and the letter é appears as \"e?\".",
+    "requirement": [
+      "RPT-BE-17",
+      "RPT-BR-10"
+    ],
+    "blocked_by": [
+      "Q-09"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-022-02",
+    "ac": "RPT-AC-F-022",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF wraps long lines at 92 characters",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The saved summary is \"Acme’s pricing — café tiers\", containing a curly apostrophe, an em dash and the letter é.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Count the characters in each line of text in the PDF."
+    ],
+    "expected": "No line of text in the PDF is longer than 92 characters.",
+    "requirement": [
+      "RPT-BE-17",
+      "RPT-BR-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-023-01",
+    "ac": "RPT-AC-F-023",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "PDF continues onto new pages after 50 lines",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The report text runs to 120 lines.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "report_lines": "120"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Count the pages in the PDF.",
+      "Count the lines of text on the first page."
+    ],
+    "expected": "The PDF has 3 pages. The first page holds 50 lines of text.",
+    "requirement": [
+      "RPT-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-024-01",
+    "ac": "RPT-AC-F-024",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "A second download shows the changed summary",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The saved summary is \"Acme leads with workflow depth.\".",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "first_summary": "Acme leads with workflow depth.",
+      "changed_summary": "Acme leads on price."
+    },
+    "request": "GET /comparisons/71/report.csv (sent twice)",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field and save the file as first file.",
+      "Change the saved summary of comparison 71 to \"Acme leads on price.\" (see open questions for the method).",
+      "Send the same request again and save the file as second file.",
+      "Open both files and find the executive summary in each."
+    ],
+    "expected": "The first file shows \"Acme leads with workflow depth.\". The second file shows \"Acme leads on price.\" and does not show \"Acme leads with workflow depth.\".",
+    "requirement": [
+      "RPT-BE-18",
+      "RPT-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-025-01",
+    "ac": "RPT-AC-F-025",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Downloading a report does not use the daily comparison allowance",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. The user has used the full daily comparison allowance (10 by default) in the last 24 hours.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "daily_allowance": "10",
+      "allowance_used_before": "10"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Save the downloaded file.",
+      "Open the saved file in a PDF reader or extract its text.",
+      "Try to start a new comparison from the app (the start route is not part of this report spec)."
+    ],
+    "expected": "The PDF is returned as a download named competitor-lens-comparison-71.pdf. Starting a new comparison is still refused. The number of comparisons counted against the allowance is still 10, the same as before the download.",
+    "requirement": [
+      "RPT-BR-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-026-01",
+    "ac": "RPT-AC-F-026",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner downloads the fifth most recent comparison",
+    "preconditions": "sam@example.com is an approved user (not an administrator) and has six finished comparisons. Comparisons are ranked by creation time, newest first. Comparison 71 is the fifth most recent.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71",
+      "expected_file_name": "competitor-lens-comparison-71.csv"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Check that the response is a file download and not an error message."
+    ],
+    "expected": "The request returns the CSV report as a download named competitor-lens-comparison-71.csv.",
+    "requirement": [
+      "RPT-BE-01",
+      "RPT-BR-02"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-027-01",
+    "ac": "RPT-AC-F-027",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused a CSV of the sixth most recent comparison",
+    "preconditions": "sam@example.com is an approved user (not an administrator) and has six finished comparisons. Comparisons are ranked by creation time, newest first. Comparison 60 is the sixth most recent.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "60"
+    },
+    "request": "GET /comparisons/60/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Comparison not found.\" No file is returned.",
+    "requirement": [
+      "RPT-BE-06",
+      "RPT-BR-02",
+      "RPT-BR-03"
+    ],
+    "blocked_by": [
+      "Q-03",
+      "Q-04"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-027-02",
+    "ac": "RPT-AC-F-027",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused a PDF of the sixth most recent comparison",
+    "preconditions": "sam@example.com is an approved user (not an administrator) and has six finished comparisons. Comparisons are ranked by creation time, newest first. Comparison 60 is the sixth most recent.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "60"
+    },
+    "request": "GET /comparisons/60/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Comparison not found.\" No file is returned.",
+    "requirement": [
+      "RPT-BE-06",
+      "RPT-BR-02",
+      "RPT-BR-03"
+    ],
+    "blocked_by": [
+      "Q-03",
+      "Q-04"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-028-01",
+    "ac": "RPT-AC-F-028",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused a PDF of another user's comparison",
+    "preconditions": "sam@example.com is an approved user. Comparison 81 belongs to other@example.com and is finished.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "81"
+    },
+    "request": "GET /comparisons/81/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Comparison not found.\" No file is returned.",
+    "requirement": [
+      "RPT-BE-06",
+      "RPT-BR-03"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-029-01",
+    "ac": "RPT-AC-F-029",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused a comparison that does not exist",
+    "preconditions": "sam@example.com is an approved user. No comparison with ID 999999 exists.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "999999"
+    },
+    "request": "GET /comparisons/999999/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Comparison not found.\".",
+    "requirement": [
+      "RPT-BE-06",
+      "RPT-BR-03"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-030-01",
+    "ac": "RPT-AC-F-030",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused a request whose comparison number is not a number",
+    "preconditions": "sam@example.com is an approved user.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "abc"
+    },
+    "request": "GET /comparisons/abc/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Comparison not found.\".",
+    "requirement": [
+      "RPT-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-031-01",
+    "ac": "RPT-AC-F-031",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Administrator downloads another user's CSV with the same rows the owner gets",
+    "preconditions": "sam@example.com is an approved user (not an administrator). Comparison 71 belongs to sam@example.com, has status done, has comparison data and SWOT data, and is among that user's five most recent comparisons. Subject: Acme Analytics. Competitors: Rival One and Rival Two. Stored competitor count is 2. admin@example.com is an approved administrator.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "admin_user": "admin@example.com",
+      "comparison_id": "71",
+      "expected_file_name": "competitor-lens-comparison-71.csv"
+    },
+    "request": "GET /admin/comparisons/71/report.csv (as administrator); GET /comparisons/71/report.csv (as owner)",
+    "steps": [
+      "Sign in as sam@example.com (test data user). Send GET /comparisons/71/report.csv and save the file as owner file.",
+      "Sign out, then sign in as the administrator in test data.",
+      "Send GET /admin/comparisons/71/report.csv and save the file as admin file.",
+      "Compare the owner file and the admin file line by line."
+    ],
+    "expected": "The admin download is a file named competitor-lens-comparison-71.csv. Its rows are identical to the rows in the owner file, with no differences.",
+    "requirement": [
+      "RPT-BE-03",
+      "RPT-BR-04",
+      "RPT-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-032-01",
+    "ac": "RPT-AC-F-032",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Administrator downloads the PDF of a comparison outside the owner's five-item window",
+    "preconditions": "admin@example.com is an approved administrator. Comparison 60 belongs to sam@example.com, is finished, and is that user's sixth most recent comparison.",
+    "test_data": {
+      "user": "admin@example.com",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparison_id": "60",
+      "expected_file_name": "competitor-lens-comparison-60.pdf"
+    },
+    "request": "GET /admin/comparisons/60/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Check that the response is a file download and not an error message.",
+      "Check that the file name is the expected file name in test data."
+    ],
+    "expected": "The request returns a download named competitor-lens-comparison-60.pdf with content type application/pdf.",
+    "requirement": [
+      "RPT-BE-04",
+      "RPT-BR-04",
+      "RPT-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-033-01",
+    "ac": "RPT-AC-F-033",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Non-administrator is refused the administrator download route",
+    "preconditions": "sam@example.com is an approved user who is not an administrator. Comparison 71 belongs to sam@example.com and is finished.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /admin/comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Administrator access required.\" No file is returned.",
+    "requirement": [
+      "RPT-BE-05",
+      "RPT-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-034-01",
+    "ac": "RPT-AC-F-034",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Visitor who is not signed in is refused the CSV download",
+    "preconditions": "Nobody is signed in. Comparison 71 exists.",
+    "test_data": {
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv (no session)",
+    "steps": [
+      "Do not sign in. Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"Sign in required.\".",
+    "requirement": [
+      "RPT-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-035-01",
+    "ac": "RPT-AC-F-035",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Pending user is refused every report download",
+    "preconditions": "pending@example.com has signed in but is waiting for approval. Comparison 71 exists.",
+    "test_data": {
+      "user": "pending@example.com",
+      "password": "env:TEST_PENDING_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the reason given in the response."
+    ],
+    "expected": "The download is refused with the reason \"pending\" and no file is returned.",
+    "requirement": [
+      "RPT-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-036-01",
+    "ac": "RPT-AC-F-036",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Blocked user is refused every report download",
+    "preconditions": "blocked@example.com has been blocked by an administrator. Comparison 71 exists.",
+    "test_data": {
+      "user": "blocked@example.com",
+      "password": "env:TEST_BLOCKED_PASSWORD",
+      "comparison_id": "71"
+    },
+    "request": "GET /comparisons/71/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the reason given in the response."
+    ],
+    "expected": "The download is refused with the reason \"blocked\" and no file is returned.",
+    "requirement": [
+      "RPT-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-037-01",
+    "ac": "RPT-AC-F-037",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused the report of a comparison that is still running",
+    "preconditions": "sam@example.com is an approved user. Comparison 72 belongs to sam@example.com and is still running.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "72"
+    },
+    "request": "GET /comparisons/72/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"The report is available after the comparison is complete.\" No file is returned.",
+    "requirement": [
+      "RPT-BE-07",
+      "RPT-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-038-01",
+    "ac": "RPT-AC-F-038",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused the PDF of a comparison that failed",
+    "preconditions": "sam@example.com is an approved user. Comparison 73 belongs to sam@example.com and has failed.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "73"
+    },
+    "request": "GET /comparisons/73/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"The report is available after the comparison is complete.\".",
+    "requirement": [
+      "RPT-BE-07",
+      "RPT-BR-01"
+    ],
+    "blocked_by": [
+      "Q-02"
+    ]
+  },
+  {
+    "id": "RPT-TC-F-039-01",
+    "ac": "RPT-AC-F-039",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Administrator is refused the report of a comparison that is still running",
+    "preconditions": "admin@example.com is an approved administrator. Comparison 72 belongs to sam@example.com and is still running.",
+    "test_data": {
+      "user": "admin@example.com",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparison_id": "72"
+    },
+    "request": "GET /admin/comparisons/72/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"The report is available after the comparison is complete.\".",
+    "requirement": [
+      "RPT-BE-07",
+      "RPT-BR-01",
+      "RPT-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-040-01",
+    "ac": "RPT-AC-F-040",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Owner is refused a finished comparison that is missing its comparison data",
+    "preconditions": "sam@example.com is an approved user. Comparison 74 belongs to sam@example.com, has status done, and has no comparison data.",
+    "test_data": {
+      "user": "sam@example.com",
+      "password": "env:TEST_USER_PASSWORD",
+      "comparison_id": "74"
+    },
+    "request": "GET /comparisons/74/report.pdf",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"The completed comparison is missing report data.\" No file is returned.",
+    "requirement": [
+      "RPT-BE-08",
+      "RPT-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-F-041-01",
+    "ac": "RPT-AC-F-041",
+    "type": "functional",
+    "priority": "High",
+    "screen": "n/a (backend)",
+    "title": "Administrator is refused a finished comparison that is missing its SWOT data",
+    "preconditions": "admin@example.com is an approved administrator. Comparison 75 belongs to sam@example.com, has status done, and has no SWOT data.",
+    "test_data": {
+      "user": "admin@example.com",
+      "password": "env:TEST_ADMIN_PASSWORD",
+      "comparison_id": "75"
+    },
+    "request": "GET /admin/comparisons/75/report.csv",
+    "steps": [
+      "Sign in as the user in test data.",
+      "Send the request shown in the request field.",
+      "Read the message shown in the response."
+    ],
+    "expected": "The download is refused with the message \"The completed comparison is missing report data.\".",
+    "requirement": [
+      "RPT-BE-08",
+      "RPT-BR-01",
+      "RPT-BR-04"
+    ],
+    "blocked_by": []
+  }
+]

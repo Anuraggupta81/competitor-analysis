@@ -1,0 +1,2205 @@
+[
+  {
+    "id": "AUTH-TC-F-001-01",
+    "ac": "AUTH-AC-F-001",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-in status reports configured when all settings are present",
+    "preconditions": "The Google client ID, the Google client secret and the session secret are all set and not blank. No one is signed in.",
+    "test_data": {
+      "client_id": "test-client-id",
+      "client_secret": "env:TEST_GOOGLE_CLIENT_SECRET",
+      "session_secret": "env:TEST_SESSION_SECRET"
+    },
+    "request": "GET /api/auth/status (no session cookie)",
+    "steps": [
+      "Ask the sign-in status endpoint whether Google sign-in is available, without signing in.",
+      "Read the answer.",
+      "Search the whole answer for the client ID, the client secret and the session secret values from the test data."
+    ],
+    "expected": "The answer says sign-in is configured. The message is \"Sign in with your Google account.\" The answer includes the login start path /auth/google. None of the client ID, client secret or session secret values appear in the answer.",
+    "requirement": [
+      "AUTH-BE-01",
+      "AUTH-BE-02",
+      "AUTH-BR-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-002-01",
+    "ac": "AUTH-AC-F-002",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-in status reports not configured when the client secret is blank spaces",
+    "preconditions": "The Google client ID and the session secret are set and not blank. The Google client secret is set to spaces only.",
+    "test_data": {
+      "client_id": "test-client-id",
+      "client_secret": "   (three spaces)",
+      "session_secret": "env:TEST_SESSION_SECRET"
+    },
+    "request": "GET /api/auth/status",
+    "steps": [
+      "Ask the sign-in status endpoint whether Google sign-in is available.",
+      "Read the answer."
+    ],
+    "expected": "The answer says sign-in is not configured. The message is \"Google sign-in is not configured yet\".",
+    "requirement": [
+      "AUTH-BE-01",
+      "AUTH-BE-02",
+      "AUTH-BR-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-002-02",
+    "ac": "AUTH-AC-F-002",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Sign-in status reports not configured when the client ID is blank spaces",
+    "preconditions": "The Google client secret and the session secret are set and not blank. The Google client ID is set to spaces only.",
+    "test_data": {
+      "client_id": "   (three spaces)",
+      "client_secret": "env:TEST_GOOGLE_CLIENT_SECRET",
+      "session_secret": "env:TEST_SESSION_SECRET"
+    },
+    "request": "GET /api/auth/status",
+    "steps": [
+      "Ask the sign-in status endpoint whether Google sign-in is available.",
+      "Read the answer."
+    ],
+    "expected": "The answer says sign-in is not configured. The message is \"Google sign-in is not configured yet\".",
+    "requirement": [
+      "AUTH-BE-02",
+      "AUTH-BR-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-003-01",
+    "ac": "AUTH-AC-F-003",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-in status reports not configured when the session secret is missing",
+    "preconditions": "The Google client ID and the Google client secret are set and not blank. The session secret is not set.",
+    "test_data": {
+      "client_id": "test-client-id",
+      "client_secret": "env:TEST_GOOGLE_CLIENT_SECRET",
+      "session_secret": "(not set)"
+    },
+    "request": "GET /api/auth/status",
+    "steps": [
+      "Ask the sign-in status endpoint whether Google sign-in is available.",
+      "Read the answer.",
+      "Search the answer for the client ID and client secret values."
+    ],
+    "expected": "The answer says sign-in is not configured. No credential value appears in the answer.",
+    "requirement": [
+      "AUTH-BE-02",
+      "AUTH-BE-24",
+      "AUTH-BR-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-003-02",
+    "ac": "AUTH-AC-F-003",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Sign-in status reports not configured when the session secret is spaces only",
+    "preconditions": "The Google client ID and the Google client secret are set and not blank. The session secret is set to spaces only.",
+    "test_data": {
+      "client_id": "test-client-id",
+      "client_secret": "env:TEST_GOOGLE_CLIENT_SECRET",
+      "session_secret": "   (three spaces)"
+    },
+    "request": "GET /api/auth/status",
+    "steps": [
+      "Ask the sign-in status endpoint whether Google sign-in is available.",
+      "Read the answer."
+    ],
+    "expected": "The answer says sign-in is not configured.",
+    "requirement": [
+      "AUTH-BE-02",
+      "AUTH-BR-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-004-01",
+    "ac": "AUTH-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Starting sign-in while not configured returns the visitor to the sign-in page",
+    "preconditions": "Google sign-in is not configured: the Google client secret is not set. No one is signed in.",
+    "test_data": {
+      "client_id": "test-client-id",
+      "client_secret": "(not set)",
+      "session_secret": "env:TEST_SESSION_SECRET"
+    },
+    "request": "GET /auth/google",
+    "steps": [
+      "Open the Google sign-in start address in a browser.",
+      "Note the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code not_configured. The sign-in page shows \"Sign-in unavailable\" (page text is checked against the frontend mockup). The browser is not sent to Google.",
+    "requirement": [
+      "AUTH-BE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-004-02",
+    "ac": "AUTH-AC-F-004",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Callback while not configured returns the visitor to the sign-in page and the server keeps running",
+    "preconditions": "Google sign-in is not configured: the Google client ID is not set. The server is running.",
+    "test_data": {
+      "client_id": "(not set)",
+      "client_secret": "env:TEST_GOOGLE_CLIENT_SECRET",
+      "session_secret": "env:TEST_SESSION_SECRET",
+      "callback_state": "test-state-001",
+      "callback_code": "test-code-001"
+    },
+    "request": "GET /auth/google/callback?state=test-state-001&code=test-code-001, then GET /api/auth/status",
+    "steps": [
+      "Open the Google return address with the state and code from the test data.",
+      "Note the address the browser is sent to.",
+      "Ask the sign-in status endpoint whether Google sign-in is available."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code not_configured. The status endpoint still answers and says sign-in is not configured. The server did not stop.",
+    "requirement": [
+      "AUTH-BE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-005-01",
+    "ac": "AUTH-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Visitor is sent to Google with a fresh one-time sign-in attempt",
+    "preconditions": "Google sign-in is configured. The visitor opens the site over a secure connection (see open question Q-10 on how secure is detected behind a proxy). No one is signed in.",
+    "test_data": {
+      "host": "competitor-lens.example.com",
+      "scopes_expected": "openid, email, profile",
+      "prompt_expected": "select_account",
+      "pkce_method_expected": "S256"
+    },
+    "request": "GET /auth/google over HTTPS",
+    "steps": [
+      "Open the Google sign-in start address over a secure connection.",
+      "Note the address the browser is sent to.",
+      "Check the request to Google for the scopes, the account chooser setting and the PKCE method.",
+      "Check that the visitor's session now holds a one-time sign-in attempt."
+    ],
+    "expected": "The browser is sent to Google's sign-in page. The request asks for the openid, email and profile scopes, so the basic profile and the email address. Google is asked to show the account chooser (prompt select_account). The request uses PKCE with method S256. A state value, a PKCE verifier and a nonce are stored for this visitor, and the session is regenerated at start.",
+    "requirement": [
+      "AUTH-BE-04",
+      "AUTH-BE-05"
+    ],
+    "blocked_by": [
+      "Q-10"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-005-02",
+    "ac": "AUTH-AC-F-005",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Each sign-in start creates a new state and nonce",
+    "preconditions": "Google sign-in is configured. The visitor opens the site over a secure connection.",
+    "test_data": {
+      "host": "competitor-lens.example.com"
+    },
+    "request": "GET /auth/google (twice, in the same browser session, then in a new browser session)",
+    "steps": [
+      "Open the Google sign-in start address over a secure connection. Note the state and nonce sent to Google.",
+      "Open the Google sign-in start address again in the same browser. Note the state and nonce sent to Google.",
+      "Compare the two values."
+    ],
+    "expected": "The state and the nonce are different on the second start from those of the first start. Each start sends a new random state.",
+    "requirement": [
+      "AUTH-BE-04"
+    ],
+    "blocked_by": [
+      "Q-10"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-006-01",
+    "ac": "AUTH-AC-F-006",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-in start is refused over an insecure connection",
+    "preconditions": "Google sign-in is configured. The visitor reaches the site without a secure connection (plain HTTP, as the server detects it, see Q-10).",
+    "test_data": {
+      "scheme": "http",
+      "host": "competitor-lens.example.com"
+    },
+    "request": "GET /auth/google over plain HTTP",
+    "steps": [
+      "Open the Google sign-in start address over plain HTTP.",
+      "Read the response."
+    ],
+    "expected": "The browser is not sent to Google. The response is a plain-text 400 response with the message \"Google sign-in requires HTTPS.\"",
+    "requirement": [
+      "AUTH-BE-05"
+    ],
+    "blocked_by": [
+      "Q-10"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-007-01",
+    "ac": "AUTH-AC-F-007",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Return address is built from the site address the visitor used",
+    "preconditions": "Google sign-in is configured. The visitor opens the site over a secure connection at the host below.",
+    "test_data": {
+      "host": "competitor-lens.example.com",
+      "expected_redirect_uri": "https://competitor-lens.example.com/auth/google/callback"
+    },
+    "request": "GET /auth/google with Host: competitor-lens.example.com",
+    "steps": [
+      "Open the Google sign-in start address using the site address in the test data.",
+      "Check the return address (redirect URI) in the request sent to Google."
+    ],
+    "expected": "The return address sent to Google is \"https://competitor-lens.example.com/auth/google/callback\".",
+    "requirement": [
+      "AUTH-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-008-01",
+    "ac": "AUTH-AC-F-008",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-in start is refused when the site address contains a character that is not allowed",
+    "preconditions": "Google sign-in is configured. The request carries a host name containing an underscore, which is not an allowed character.",
+    "test_data": {
+      "host": "competitor_lens.example.com"
+    },
+    "request": "GET /auth/google with Host: competitor_lens.example.com",
+    "steps": [
+      "Open the Google sign-in start address with the host from the test data.",
+      "Read the response."
+    ],
+    "expected": "The sign-in does not start. The browser is not sent to Google. The response is an error. The requirements do not state the status code or body for this refusal (see the open questions in test-cases-backend.md).",
+    "requirement": [
+      "AUTH-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-009-01",
+    "ac": "AUTH-AC-F-009",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Return within ten minutes of starting is accepted",
+    "preconditions": "A visitor started Google sign-in and the test clock has moved on so that 9 minutes and 59 seconds have passed since the start. The Google double returns a valid identity for the code.",
+    "test_data": {
+      "elapsed_since_start": "9 minutes 59 seconds",
+      "callback_code": "test-code-valid-001"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&code=test-code-valid-001",
+    "steps": [
+      "Start Google sign-in in a browser and note the state value sent to Google.",
+      "Move the test clock forward to 9 minutes 59 seconds after the start.",
+      "Open the Google return address with the matching state and the valid code from the test data.",
+      "Check whether the code exchange with Google took place."
+    ],
+    "expected": "The sign-in continues to identity checks: the code is exchanged with Google using the stored PKCE verifier and return address, and the visitor is not refused as invalid_state.",
+    "requirement": [
+      "AUTH-BE-07",
+      "AUTH-BE-08",
+      "AUTH-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-010-01",
+    "ac": "AUTH-AC-F-010",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Return exactly ten minutes after starting is still accepted",
+    "preconditions": "A visitor started Google sign-in and the test clock is exactly 10 minutes after the start. The Google double returns a valid identity for the code.",
+    "test_data": {
+      "elapsed_since_start": "10 minutes 0 seconds",
+      "callback_code": "test-code-valid-001"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&code=test-code-valid-001",
+    "steps": [
+      "Start Google sign-in in a browser and note the state value sent to Google.",
+      "Move the test clock forward to exactly 10 minutes after the start.",
+      "Open the Google return address with the matching state and the valid code from the test data."
+    ],
+    "expected": "The sign-in continues to identity checks: the code is exchanged with Google and the visitor is not refused as invalid_state.",
+    "requirement": [
+      "AUTH-BE-08",
+      "AUTH-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-011-01",
+    "ac": "AUTH-AC-F-011",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Return after more than ten minutes is refused",
+    "preconditions": "A visitor started Google sign-in and the test clock is 10 minutes and 1 second after the start. The Google double is set up to return a valid identity, so that a call to it can be detected.",
+    "test_data": {
+      "elapsed_since_start": "10 minutes 1 second",
+      "callback_code": "test-code-valid-001"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&code=test-code-valid-001",
+    "steps": [
+      "Start Google sign-in in a browser and note the state value sent to Google.",
+      "Move the test clock forward to 10 minutes and 1 second after the start.",
+      "Open the Google return address with the matching state and the valid code from the test data.",
+      "Read the address the browser is sent to.",
+      "Check whether a code exchange request was sent to Google.",
+      "Check the accounts table for any new or changed person."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code invalid_state. The page shows \"Sign-in session expired\". No code exchange request is sent to Google. No account is created or changed.",
+    "requirement": [
+      "AUTH-BE-07",
+      "AUTH-BE-08",
+      "AUTH-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-012-01",
+    "ac": "AUTH-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Return with a state that does not match the attempt is refused",
+    "preconditions": "A visitor started Google sign-in in one browser tab and the state value from that start is known.",
+    "test_data": {
+      "stored_state": "<state from start>",
+      "returned_state": "test-state-different-001",
+      "callback_code": "test-code-valid-001"
+    },
+    "request": "GET /auth/google/callback?state=test-state-different-001&code=test-code-valid-001",
+    "steps": [
+      "Start Google sign-in in a browser tab.",
+      "Open the Google return address with a state value that differs from the stored one and the code from the test data.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code invalid_state. The page shows \"Sign-in session expired\".",
+    "requirement": [
+      "AUTH-BE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-013-01",
+    "ac": "AUTH-AC-F-013",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Return with no attempt in progress is refused",
+    "preconditions": "The browser has no sign-in attempt stored: Google sign-in has not been started in this browser.",
+    "test_data": {
+      "returned_state": "test-state-001",
+      "callback_code": "test-code-valid-001"
+    },
+    "request": "GET /auth/google/callback?state=test-state-001&code=test-code-valid-001 with no prior start",
+    "steps": [
+      "In a new browser with no earlier sign-in start, open the Google return address with the state and code from the test data.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code invalid_state. The page shows \"Sign-in session expired\".",
+    "requirement": [
+      "AUTH-BE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-014-01",
+    "ac": "AUTH-AC-F-014",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Reusing a return link a second time is refused",
+    "preconditions": "A visitor has started Google sign-in and completed a return from Google successfully in this browser. The Google double returns a valid identity for the code.",
+    "test_data": {
+      "callback_code": "test-code-valid-001"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&code=test-code-valid-001 (sent twice)",
+    "steps": [
+      "Complete a successful Google sign-in in a browser.",
+      "Open the same Google return address again in the same browser.",
+      "Read the address the browser is sent to.",
+      "Check whether a second code exchange request was sent to Google."
+    ],
+    "expected": "The second return is redirected to the sign-in page with the error code invalid_state. The page shows \"Sign-in session expired\". No second code exchange request is sent to Google.",
+    "requirement": [
+      "AUTH-BE-07",
+      "AUTH-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-015-01",
+    "ac": "AUTH-AC-F-015",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Google reports an error on return",
+    "preconditions": "A visitor started Google sign-in in this browser, so a valid state is stored.",
+    "test_data": {
+      "returned_state": "<state from start>",
+      "error_parameter": "access_denied"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&error=access_denied",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Open the Google return address with the matching state and the error value from the test data, and no code.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code oauth_failed. The page shows \"Google sign-in did not complete\".",
+    "requirement": [
+      "AUTH-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-015-02",
+    "ac": "AUTH-AC-F-015",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Return with no code is refused",
+    "preconditions": "A visitor started Google sign-in in this browser, so a valid state is stored.",
+    "test_data": {
+      "returned_state": "<state from start>",
+      "code": "(none)"
+    },
+    "request": "GET /auth/google/callback?state=<state from start> (no code, no error)",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Open the Google return address with the matching state and no code.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code oauth_failed. The page shows \"Google sign-in did not complete\".",
+    "requirement": [
+      "AUTH-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-016-01",
+    "ac": "AUTH-AC-F-016",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Failed code exchange is reported as a failed sign-in",
+    "preconditions": "A visitor started Google sign-in and returns with a valid state and a code. The Google double answers the code exchange with a response that has no identity token.",
+    "test_data": {
+      "returned_state": "<state from start>",
+      "callback_code": "test-code-no-id-token"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&code=test-code-no-id-token",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Open the Google return address with the matching state and the code from the test data.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code oauth_failed. The page shows \"Google sign-in did not complete\".",
+    "requirement": [
+      "AUTH-BE-10",
+      "AUTH-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-017-01",
+    "ac": "AUTH-AC-F-017",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Google account with an unverified email is refused and no account is created",
+    "preconditions": "A Google account exists whose email is not verified by Google. No person record exists for this email. The Google double returns this identity.",
+    "test_data": {
+      "sub": "google-sub-unverified-001",
+      "email": "unverified.person@example.com",
+      "email_verified": "false"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the unverified account from the test data.",
+      "Read the address the browser is sent to.",
+      "Search the accounts table for the email from the test data."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code oauth_failed. The page shows \"Google sign-in did not complete\". No account is created for unverified.person@example.com.",
+    "requirement": [
+      "AUTH-BE-11",
+      "AUTH-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-018-01",
+    "ac": "AUTH-AC-F-018",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Identity issued for a different sign-in attempt is refused",
+    "preconditions": "A visitor started Google sign-in and holds a stored nonce from that start. The Google double returns an identity whose nonce is different from the stored nonce.",
+    "test_data": {
+      "returned_nonce": "test-nonce-other-001"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete the return with an identity whose nonce is the value from the test data.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code oauth_failed. The page shows \"Google sign-in did not complete\".",
+    "requirement": [
+      "AUTH-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-019-01",
+    "ac": "AUTH-AC-F-019",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Identity issued for another application is refused",
+    "preconditions": "Google sign-in is configured with the client ID in the test data. The Google double returns an identity token whose audience is a different application.",
+    "test_data": {
+      "configured_client_id": "test-client-id",
+      "token_audience": "other-client-id.example.invalid"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete the return with an identity token whose audience is the value from the test data.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code oauth_failed. The page shows \"Google sign-in did not complete\".",
+    "requirement": [
+      "AUTH-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-020-01",
+    "ac": "AUTH-AC-F-020",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "The AI service address cannot sign in",
+    "preconditions": "The AI service identity address is configured as ai-service@example.invalid. A person record count is taken before the test.",
+    "test_data": {
+      "service_email": "ai-service@example.invalid",
+      "sub": "google-sub-service-001"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Count the person records in the accounts table.",
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the Google account from the test data.",
+      "Read the address the browser is sent to.",
+      "Count the person records again."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code service_account. The page shows \"Service accounts cannot sign in\". The person record count is unchanged and no person record for the service address is created or changed.",
+    "requirement": [
+      "AUTH-BE-12",
+      "AUTH-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-021-01",
+    "ac": "AUTH-AC-F-021",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Service address is matched regardless of capital letters",
+    "preconditions": "The AI service identity address is configured in lower case as ai-service@example.invalid.",
+    "test_data": {
+      "service_email_configured": "ai-service@example.invalid",
+      "google_email": "AI-Service@Example.invalid",
+      "sub": "google-sub-service-002"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the Google account whose email is the google_email value from the test data.",
+      "Read the address the browser is sent to.",
+      "Search the accounts table for the service address in any letter case."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code service_account. The page shows \"Service accounts cannot sign in\". No person record is created for this address.",
+    "requirement": [
+      "AUTH-BE-12",
+      "AUTH-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-022-01",
+    "ac": "AUTH-AC-F-022",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "A stored service identity cannot sign in through its Google account",
+    "preconditions": "A stored service identity row (is_service_account true) is linked to the Google subject in the test data.",
+    "test_data": {
+      "sub": "google-sub-stored-svc-001",
+      "stored_email": "svc-linked@example.invalid",
+      "stored_is_service_account": "true",
+      "stored_role": "service"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Make sure the stored service identity row exists with the values in the test data.",
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the Google account whose subject is the sub value from the test data.",
+      "Read the address the browser is sent to.",
+      "Check the stored service identity row."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code service_account. The page shows \"Service accounts cannot sign in\". The stored service identity row is unchanged.",
+    "requirement": [
+      "AUTH-BE-13",
+      "AUTH-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-022-02",
+    "ac": "AUTH-AC-F-022",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "A stored row with the service role cannot sign in even without the service flag",
+    "preconditions": "A stored row linked to the Google subject in the test data has the role service but the service flag is false.",
+    "test_data": {
+      "sub": "google-sub-stored-svc-002",
+      "stored_email": "svc-role-only@example.invalid",
+      "stored_is_service_account": "false",
+      "stored_role": "service"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Make sure the stored row exists with the values in the test data.",
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the Google account whose subject is the sub value from the test data.",
+      "Read the address the browser is sent to."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code service_account. The page shows \"Service accounts cannot sign in\".",
+    "requirement": [
+      "AUTH-BE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-023-01",
+    "ac": "AUTH-AC-F-023",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Email that already belongs to another person blocks sign-in",
+    "preconditions": "Stored person A has the Google subject google-sub-a-001 and the email sam@example.com. Stored person B has the Google subject google-sub-b-001 and the email pat@example.com.",
+    "test_data": {
+      "person_a_sub": "google-sub-a-001",
+      "person_a_email": "sam@example.com",
+      "person_b_sub": "google-sub-b-001",
+      "person_b_email": "pat@example.com",
+      "returned_email_for_b": "sam@example.com"
+    },
+    "request": "GET /auth/google/callback with a valid state and code for the subject of person B",
+    "steps": [
+      "Record the display name, email, role, status and last login time of persons A and B.",
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the Google account whose subject is person B's subject, now returning the email from the test data.",
+      "Read the address the browser is sent to.",
+      "Check the details of persons A and B."
+    ],
+    "expected": "The browser is redirected to the sign-in page with the error code email_conflict. The page shows \"Email already linked\". The details of person A and person B are unchanged.",
+    "requirement": [
+      "AUTH-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-024-01",
+    "ac": "AUTH-AC-F-024",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "First-time sign-in creates a pending person",
+    "preconditions": "No person record exists for new.person@example.com. The Google double returns a verified identity for this account.",
+    "test_data": {
+      "email": "new.person@example.com",
+      "sub": "google-sub-new-001",
+      "email_verified": "true"
+    },
+    "request": "GET /auth/google/callback with a valid state and code, then GET /api/auth/me",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Search the accounts table for the email from the test data.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "A person record is created with the email new.person@example.com, the role user and the status pending, and the Google subject is stored. The current-user answer says \"Your account is awaiting administrator approval.\" and the person cannot use the workspace.",
+    "requirement": [
+      "AUTH-BE-15",
+      "AUTH-BE-16",
+      "AUTH-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-025-01",
+    "ac": "AUTH-AC-F-025",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Email is stored in lower case",
+    "preconditions": "No person record exists for this email. The Google double returns a verified identity with the mixed-case email.",
+    "test_data": {
+      "google_email": "Sam.Lee@Example.com",
+      "sub": "google-sub-case-001"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored email address of the new person."
+    ],
+    "expected": "The stored email address is \"sam.lee@example.com\".",
+    "requirement": [
+      "AUTH-BE-15",
+      "AUTH-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-026-01",
+    "ac": "AUTH-AC-F-026",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Missing display name falls back to the email address",
+    "preconditions": "No person record exists for this email. The Google double returns a verified identity with no display name.",
+    "test_data": {
+      "google_email": "casey@example.com",
+      "google_name": "(none)",
+      "sub": "google-sub-noname-001"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored display name of the new person."
+    ],
+    "expected": "The stored display name is \"casey@example.com\".",
+    "requirement": [
+      "AUTH-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-027-01",
+    "ac": "AUTH-AC-F-027",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Returning person has name, picture and last sign-in time refreshed",
+    "preconditions": "An approved person exists with the email sam.lee@example.com, the display name \"Sam\", no picture and an earlier last login time. The Google profile now shows the name and picture below.",
+    "test_data": {
+      "email": "sam.lee@example.com",
+      "stored_display_name": "Sam",
+      "stored_picture": "(none)",
+      "google_name": "Sam Lee",
+      "google_picture": "https://example.invalid/pictures/sam-lee.png"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Record the approved person's last login time.",
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored display name, picture, last login time and status of the person."
+    ],
+    "expected": "The stored display name is \"Sam Lee\". The stored picture is https://example.invalid/pictures/sam-lee.png. The last login time is the time of this sign-in. The status is still \"approved\".",
+    "requirement": [
+      "AUTH-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-028-01",
+    "ac": "AUTH-AC-F-028",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Pending person on the administrator list is promoted at sign-in",
+    "preconditions": "ADMIN_EMAILS contains Admin.User@Example.com. A pending person exists with the email admin.user@example.com.",
+    "test_data": {
+      "ADMIN_EMAILS": "Admin.User@Example.com",
+      "person_email": "admin.user@example.com",
+      "person_status_before": "pending",
+      "person_role_before": "user"
+    },
+    "request": "GET /auth/google/callback with a valid state and code, then GET /api/auth/me",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored role and status of the person.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "The stored role is \"admin\" and the stored status is \"approved\". The current-user answer says \"Your account is approved.\" and the person can use the workspace.",
+    "requirement": [
+      "AUTH-BE-17",
+      "AUTH-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-029-01",
+    "ac": "AUTH-AC-F-029",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Similar but different address is not promoted",
+    "preconditions": "ADMIN_EMAILS contains admin@example.com. No person record exists for admin@example.com.au.",
+    "test_data": {
+      "ADMIN_EMAILS": "admin@example.com",
+      "person_email": "admin@example.com.au"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored role and status of the person."
+    ],
+    "expected": "The stored role is \"user\" and the stored status is \"pending\".",
+    "requirement": [
+      "AUTH-BE-17",
+      "AUTH-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-029-02",
+    "ac": "AUTH-AC-F-029",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Exact address on the administrator list is promoted",
+    "preconditions": "ADMIN_EMAILS contains admin@example.com. No person record exists for admin@example.com.",
+    "test_data": {
+      "ADMIN_EMAILS": "admin@example.com",
+      "person_email": "admin@example.com"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored role and status of the person."
+    ],
+    "expected": "The stored role is \"admin\" and the stored status is \"approved\".",
+    "requirement": [
+      "AUTH-BE-17",
+      "AUTH-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-030-01",
+    "ac": "AUTH-AC-F-030",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Approved non-admin keeps their role and status at sign-in",
+    "preconditions": "An approved person exists with the email approved.user@example.com and the role user. The email is not on ADMIN_EMAILS.",
+    "test_data": {
+      "ADMIN_EMAILS": "admin@example.com",
+      "person_email": "approved.user@example.com",
+      "person_role_before": "user",
+      "person_status_before": "approved"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored role and status of the person."
+    ],
+    "expected": "The stored role is still \"user\" and the stored status is still \"approved\".",
+    "requirement": [
+      "AUTH-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-031-01",
+    "ac": "AUTH-AC-F-031",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Blocked person on the administrator list is approved at their next sign-in",
+    "preconditions": "ADMIN_EMAILS contains blocked.admin@example.com. A blocked person exists with that email.",
+    "test_data": {
+      "ADMIN_EMAILS": "blocked.admin@example.com",
+      "person_email": "blocked.admin@example.com",
+      "person_status_before": "blocked",
+      "person_role_before": "user"
+    },
+    "request": "GET /auth/google/callback with a valid state and code, then GET /api/auth/me",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored role and status of the person.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "The stored role is \"admin\" and the stored status is \"approved\". The current-user answer says \"Your account is approved.\"",
+    "requirement": [
+      "AUTH-BE-17",
+      "AUTH-BR-03"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-031-02",
+    "ac": "AUTH-AC-F-031",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Blocked person who is not on the administrator list stays blocked at sign-in",
+    "preconditions": "A blocked person exists with the email blocked.user@example.com. The email is not on ADMIN_EMAILS.",
+    "test_data": {
+      "ADMIN_EMAILS": "admin@example.com",
+      "person_email": "blocked.user@example.com",
+      "person_status_before": "blocked",
+      "person_role_before": "user"
+    },
+    "request": "GET /auth/google/callback with a valid state and code, then GET /api/auth/me",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the stored role and status of the person.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "The stored role is still \"user\" and the stored status is still \"blocked\". The current-user answer says \"Your account is blocked. Contact your administrator.\" and the person cannot use the workspace.",
+    "requirement": [
+      "AUTH-BE-17",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": [
+      "Q-08"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-032-01",
+    "ac": "AUTH-AC-F-032",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "First sign-in gives the person an active attribution to the AI service identity",
+    "preconditions": "A person exists with the email attribution.new@example.com and has no AI actor mapping. The AI service identity is configured as ai-service@example.invalid.",
+    "test_data": {
+      "person_email": "attribution.new@example.com",
+      "service_identity": "ai-service@example.invalid",
+      "expected_assignment_source": "system:google_login"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Count the AI actor mapping rows for the person.",
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "List the AI actor mapping rows for the person."
+    ],
+    "expected": "Exactly one active mapping row links the person to the AI service identity. Its assignment source is \"system:google_login\".",
+    "requirement": [
+      "AUTH-BE-18",
+      "AUTH-BR-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-033-01",
+    "ac": "AUTH-AC-F-033",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Later sign-ins do not add another attribution while one is active",
+    "preconditions": "A person exists with the email attribution.repeat@example.com and already has one active AI actor mapping to the AI service identity.",
+    "test_data": {
+      "person_email": "attribution.repeat@example.com"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Count the AI actor mapping rows for the person.",
+      "Complete Google sign-in again with the account from the test data.",
+      "Count the AI actor mapping rows for the person again."
+    ],
+    "expected": "The number of AI actor mapping rows for the person is unchanged.",
+    "requirement": [
+      "AUTH-BE-18",
+      "AUTH-BR-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-033-02",
+    "ac": "AUTH-AC-F-033",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Sign-in adds an active attribution when the person has only inactive ones",
+    "preconditions": "A person exists with the email attribution.inactive@example.com. Their only AI actor mapping row is inactive and points to an older AI address.",
+    "test_data": {
+      "person_email": "attribution.inactive@example.com",
+      "service_identity": "ai-service@example.invalid"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Complete Google sign-in with the account from the test data.",
+      "List the AI actor mapping rows for the person."
+    ],
+    "expected": "A new active mapping row to the AI service identity is added with the assignment source \"system:google_login\". The earlier inactive row is kept.",
+    "requirement": [
+      "AUTH-BE-18",
+      "AUTH-BR-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-034-01",
+    "ac": "AUTH-AC-F-034",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Startup moves an old active attribution to the AI service identity without deleting it",
+    "preconditions": "A human person exists with the email startup.person@example.com and has one active AI actor mapping to the older address old-ai@example.invalid. The AI service identity is configured as ai-service@example.invalid.",
+    "test_data": {
+      "person_email": "startup.person@example.com",
+      "old_ai_address": "old-ai@example.invalid",
+      "service_identity": "ai-service@example.invalid"
+    },
+    "request": "Server start (startup step)",
+    "steps": [
+      "Count the AI actor mapping rows for the person.",
+      "Start the server.",
+      "List the AI actor mapping rows for the person."
+    ],
+    "expected": "The mapping to old-ai@example.invalid is marked inactive. That row is still in the history. A new active mapping to ai-service@example.invalid is added for the same person. The number of rows is one more than before.",
+    "requirement": [
+      "AUTH-BE-34",
+      "AUTH-BR-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-034-02",
+    "ac": "AUTH-AC-F-034",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "A second startup does not add another attribution",
+    "preconditions": "AUTH-TC-F-034-01 has been run. The person has one active mapping to ai-service@example.invalid.",
+    "test_data": {
+      "person_email": "startup.person@example.com"
+    },
+    "request": "Server start (second time)",
+    "steps": [
+      "Count the AI actor mapping rows for the person.",
+      "Restart the server.",
+      "Count the AI actor mapping rows for the person again."
+    ],
+    "expected": "The number of AI actor mapping rows is unchanged, and exactly one of them is active.",
+    "requirement": [
+      "AUTH-BE-34"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-035-01",
+    "ac": "AUTH-AC-F-035",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Startup creates the AI service identity when it is missing",
+    "preconditions": "No account exists for the AI service identity address ai-service@example.invalid.",
+    "test_data": {
+      "service_identity": "ai-service@example.invalid"
+    },
+    "request": "Server start",
+    "steps": [
+      "Confirm that no account exists for the service identity address.",
+      "Start the server.",
+      "Read the account for the service identity address."
+    ],
+    "expected": "An account is created with the name \"AI Service\", the role \"service\", the status \"approved\", and the service flag set to true.",
+    "requirement": [
+      "AUTH-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-036-01",
+    "ac": "AUTH-AC-F-036",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Repeated startups do not duplicate the AI service identity",
+    "preconditions": "The AI service identity account already exists for ai-service@example.invalid.",
+    "test_data": {
+      "service_identity": "ai-service@example.invalid"
+    },
+    "request": "Server start (again)",
+    "steps": [
+      "Start the server again.",
+      "Count the accounts with the AI service identity address, in any letter case."
+    ],
+    "expected": "There is still exactly one account for the AI service identity address.",
+    "requirement": [
+      "AUTH-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-036-02",
+    "ac": "AUTH-AC-F-036",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Startup corrects an existing service identity account to the standard values",
+    "preconditions": "An account exists for ai-service@example.invalid with the name \"Old Name\", the role user and the status pending.",
+    "test_data": {
+      "service_identity": "ai-service@example.invalid",
+      "stored_name": "Old Name",
+      "stored_role": "user",
+      "stored_status": "pending"
+    },
+    "request": "Server start",
+    "steps": [
+      "Start the server.",
+      "Read the account for the service identity address."
+    ],
+    "expected": "The account has the name \"AI Service\", the role \"service\", the status \"approved\" and the service flag set to true. There is still only one account for the address.",
+    "requirement": [
+      "AUTH-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-037-01",
+    "ac": "AUTH-AC-F-037",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Startup refuses when the AI service address belongs to a human account",
+    "preconditions": "A human account exists with the email ai-service@example.invalid, with the role user and the status approved.",
+    "test_data": {
+      "service_identity": "ai-service@example.invalid",
+      "human_role_before": "user",
+      "human_status_before": "approved"
+    },
+    "request": "Server start",
+    "steps": [
+      "Start the server.",
+      "Read the message the server reports and the reason it stopped.",
+      "Read the human account for the address."
+    ],
+    "expected": "Startup stops with the message \"AI service email conflicts with a human account. Configure a dedicated service email.\" The human account is not converted: its role is still \"user\", its status is still \"approved\" and it is not a service identity.",
+    "requirement": [
+      "AUTH-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-038-01",
+    "ac": "AUTH-AC-F-038",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Successful sign-in starts a session and sends the person to the workspace address",
+    "preconditions": "A person with a verified identity completes Google sign-in. The person is approved so the workspace is reachable.",
+    "test_data": {
+      "email": "workspace.person@example.com",
+      "sub": "google-sub-workspace-001",
+      "expected_redirect": "/"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Start Google sign-in in a browser.",
+      "Complete Google sign-in with the account from the test data.",
+      "Read the address the browser is sent to.",
+      "Check the session record in the database for this browser."
+    ],
+    "expected": "The browser is redirected to \"/\" (the workspace address). The session belongs only to that person: its data holds the person's internal user ID and no other person's ID. The session is kept in the database.",
+    "requirement": [
+      "AUTH-BE-19",
+      "AUTH-BE-21",
+      "AUTH-BE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-038-02",
+    "ac": "AUTH-AC-F-038",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Session cookie has the required attributes after sign-in",
+    "preconditions": "A person completes Google sign-in successfully.",
+    "test_data": {
+      "email": "workspace.person@example.com",
+      "sub": "google-sub-workspace-001"
+    },
+    "request": "GET /auth/google/callback with a valid state and code",
+    "steps": [
+      "Complete Google sign-in in a browser.",
+      "Read the session cookie set in the response."
+    ],
+    "expected": "The session cookie name starts with the __Host- prefix. It is HTTP-only, Secure, SameSite=Lax, path \"/\", and has no domain attribute.",
+    "requirement": [
+      "AUTH-BE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-039-01",
+    "ac": "AUTH-AC-F-039",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Session is still valid six days and twenty-three hours after sign-in",
+    "preconditions": "The server runs in the test environment. An approved test identity approved@example.invalid exists. A session was started for it at time T0 through the test sign-in route. The test clock can be moved.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET",
+      "elapsed_since_sign_in": "6 days 23 hours"
+    },
+    "request": "POST /api/__test/auth/session (to start), then GET /api/auth/me",
+    "steps": [
+      "Start a session for the approved test identity through the test sign-in route.",
+      "Move the test clock forward 6 days and 23 hours.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "The current-user answer shows the approved test identity as signed in (user is not null), and canAccess is true because the status is approved.",
+    "requirement": [
+      "AUTH-BE-23",
+      "AUTH-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-040-01",
+    "ac": "AUTH-AC-F-040",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Session has ended seven days after sign-in",
+    "preconditions": "The server runs in the test environment. An approved test identity approved@example.invalid exists. A session was started for it at time T0 through the test sign-in route.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET",
+      "elapsed_since_sign_in": "7 days 0 seconds"
+    },
+    "request": "POST /api/__test/auth/session (to start), then GET /api/auth/me",
+    "steps": [
+      "Start a session for the approved test identity through the test sign-in route.",
+      "Move the test clock forward exactly 7 days.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "The current-user answer shows no one as signed in (user is null).",
+    "requirement": [
+      "AUTH-BE-21",
+      "AUTH-BE-23",
+      "AUTH-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-040-02",
+    "ac": "AUTH-AC-F-040",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Session is ended one second after seven days",
+    "preconditions": "As AUTH-TC-F-040-01, with the approved test identity signed in at time T0.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET",
+      "elapsed_since_sign_in": "7 days 1 second"
+    },
+    "request": "POST /api/__test/auth/session (to start), then GET /api/auth/me",
+    "steps": [
+      "Start a session for the approved test identity through the test sign-in route.",
+      "Move the test clock forward 7 days and 1 second.",
+      "Ask the current-user endpoint who is signed in."
+    ],
+    "expected": "The current-user answer shows no one as signed in (user is null).",
+    "requirement": [
+      "AUTH-BR-09",
+      "AUTH-BE-23"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-041-01",
+    "ac": "AUTH-AC-F-041",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Session with no person behind it is treated as not signed in",
+    "preconditions": "A session exists for a person record. That person record is then removed from the database.",
+    "test_data": {
+      "test_email": "removed.person@example.invalid"
+    },
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Sign a person in so that a session refers to their record.",
+      "Remove the person record from the database.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The current-user answer shows no one as signed in (user is null). The request does not fail with a server error.",
+    "requirement": [
+      "AUTH-BE-21",
+      "AUTH-BE-26"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-042-01",
+    "ac": "AUTH-AC-F-042",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Session that refers to the AI service identity is treated as not signed in",
+    "preconditions": "A session refers to the stored AI service identity account, whose service flag is true.",
+    "test_data": {
+      "service_identity": "ai-service@example.invalid",
+      "stored_is_service_account": "true"
+    },
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Create a session that refers to the AI service identity account.",
+      "Ask the current-user endpoint who is signed in, with that browser."
+    ],
+    "expected": "The current-user answer shows no one as signed in (user is null).",
+    "requirement": [
+      "AUTH-BE-26",
+      "AUTH-BR-05",
+      "AUTH-BR-04"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-042-02",
+    "ac": "AUTH-AC-F-042",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Session is not signed in when the stored email matches the AI service address",
+    "preconditions": "A stored person row has the email ai-service@example.invalid, the service flag false and the role user. A session refers to that row.",
+    "test_data": {
+      "service_identity": "ai-service@example.invalid",
+      "stored_is_service_account": "false",
+      "stored_role": "user"
+    },
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Create a session that refers to the stored row.",
+      "Ask the current-user endpoint who is signed in, with that browser."
+    ],
+    "expected": "The current-user answer shows no one as signed in (user is null).",
+    "requirement": [
+      "AUTH-BE-26",
+      "AUTH-BR-05"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-043-01",
+    "ac": "AUTH-AC-F-043",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Without a session secret no session is remembered",
+    "preconditions": "An approved person is signed in in a browser, so the browser holds a session cookie. The session secret is then removed from the configuration.",
+    "test_data": {
+      "email": "approved.user@example.com",
+      "session_secret": "(removed)"
+    },
+    "request": "GET /api/auth/me with the existing session cookie",
+    "steps": [
+      "Sign in an approved person in a browser.",
+      "Remove the session secret and restart the server with the remaining settings.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The current-user answer shows no one as signed in (user is null).",
+    "requirement": [
+      "AUTH-BE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-044-01",
+    "ac": "AUTH-AC-F-044",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Anonymous visitor is told to sign in",
+    "preconditions": "No one is signed in: the browser sends no session cookie.",
+    "test_data": {},
+    "request": "GET /api/auth/me (no session cookie)",
+    "steps": [
+      "Ask the current-user endpoint who is signed in, without any session."
+    ],
+    "expected": "No person is returned (user is null). canAccess is false. The message is \"Sign in to continue.\"",
+    "requirement": [
+      "AUTH-BE-25",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-045-01",
+    "ac": "AUTH-AC-F-045",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Pending person cannot use the workspace",
+    "preconditions": "A pending person is signed in: email new.person@example.com, status pending.",
+    "test_data": {
+      "email": "new.person@example.com",
+      "status": "pending"
+    },
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Ask the current-user endpoint who is signed in, as the pending person."
+    ],
+    "expected": "The profile of the pending person is returned. canAccess is false. The message is \"Your account is awaiting administrator approval.\"",
+    "requirement": [
+      "AUTH-BE-25",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-046-01",
+    "ac": "AUTH-AC-F-046",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Blocked person cannot use the workspace",
+    "preconditions": "A blocked person is signed in: email blocked.user@example.com, status blocked.",
+    "test_data": {
+      "email": "blocked.user@example.com",
+      "status": "blocked"
+    },
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Ask the current-user endpoint who is signed in, as the blocked person."
+    ],
+    "expected": "The profile of the blocked person is returned. canAccess is false. The message is \"Your account is blocked. Contact your administrator.\"",
+    "requirement": [
+      "AUTH-BE-25",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-047-01",
+    "ac": "AUTH-AC-F-047",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Approved person can use the workspace",
+    "preconditions": "An approved person is signed in: email approved.user@example.com, status approved.",
+    "test_data": {
+      "email": "approved.user@example.com",
+      "status": "approved"
+    },
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Ask the current-user endpoint who is signed in, as the approved person."
+    ],
+    "expected": "The profile of the approved person is returned. canAccess is true. The message is \"Your account is approved.\"",
+    "requirement": [
+      "AUTH-BE-25",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-048-01",
+    "ac": "AUTH-AC-F-048",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Administrator status change takes effect on the next request",
+    "preconditions": "An approved person is signed in. An administrator then changes that person's status to blocked in the database (the administrator action itself is outside this area).",
+    "test_data": {
+      "email": "approved.user@example.com",
+      "status_before": "approved",
+      "status_after": "blocked"
+    },
+    "request": "GET /api/auth/me with the session cookie, after the status change",
+    "steps": [
+      "Sign in an approved person in a browser.",
+      "Change the person's status to blocked.",
+      "Ask the current-user endpoint who is signed in, with the same browser, as the person's next request."
+    ],
+    "expected": "The request is judged with the status blocked: canAccess is false and the message is \"Your account is blocked. Contact your administrator.\"",
+    "requirement": [
+      "AUTH-BE-26",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-048-02",
+    "ac": "AUTH-AC-F-048",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Blocked status takes effect at the next guarded request",
+    "preconditions": "As AUTH-TC-F-048-01, after the status is changed to blocked. A protected route that uses the approved guard is available (see open question O-1).",
+    "test_data": {
+      "status_after": "blocked"
+    },
+    "request": "A protected route that uses the approved guard, with the session cookie",
+    "steps": [
+      "Sign in an approved person in a browser.",
+      "Change the person's status to blocked.",
+      "Make a request to a protected route with the same browser."
+    ],
+    "expected": "The request is refused with status 403 and the body \"blocked\".",
+    "requirement": [
+      "AUTH-BE-26",
+      "AUTH-BE-28"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-049-01",
+    "ac": "AUTH-AC-F-049",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Request that needs sign-in is refused for a visitor who is not signed in",
+    "preconditions": "No one is signed in: the browser sends no session cookie. A protected route that uses the signed-in guard is available (see open question O-1).",
+    "test_data": {},
+    "request": "A protected route that uses the signed-in guard, with no session cookie",
+    "steps": [
+      "Make a request to a protected route without signing in."
+    ],
+    "expected": "The request is refused with status 401 and the response says \"Sign in required.\"",
+    "requirement": [
+      "AUTH-BE-27"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-050-01",
+    "ac": "AUTH-AC-F-050",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Request that needs approval is refused for a pending person",
+    "preconditions": "A pending person is signed in: email new.person@example.com, status pending. A protected route that uses the approved guard is available (see open question O-1).",
+    "test_data": {
+      "email": "new.person@example.com",
+      "status": "pending"
+    },
+    "request": "A protected route that uses the approved guard, with the session cookie",
+    "steps": [
+      "Make a request to a protected route as the pending person."
+    ],
+    "expected": "The request is refused with status 403 and the response body is \"pending\".",
+    "requirement": [
+      "AUTH-BE-28",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-051-01",
+    "ac": "AUTH-AC-F-051",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Request that needs approval is refused for a blocked person",
+    "preconditions": "A blocked person is signed in: email blocked.user@example.com, status blocked. A protected route that uses the approved guard is available (see open question O-1).",
+    "test_data": {
+      "email": "blocked.user@example.com",
+      "status": "blocked"
+    },
+    "request": "A protected route that uses the approved guard, with the session cookie",
+    "steps": [
+      "Make a request to a protected route as the blocked person."
+    ],
+    "expected": "The request is refused with status 403 and the response body is \"blocked\".",
+    "requirement": [
+      "AUTH-BE-28",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-052-01",
+    "ac": "AUTH-AC-F-052",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Approved person who is not an administrator is refused an administrator request",
+    "preconditions": "An approved person with the role user is signed in. A protected route that uses the administrator guard is available (see open question O-1).",
+    "test_data": {
+      "email": "approved.user@example.com",
+      "role": "user",
+      "status": "approved"
+    },
+    "request": "A protected route that uses the administrator guard, with the session cookie",
+    "steps": [
+      "Make a request to an administrator route as the approved non-admin person."
+    ],
+    "expected": "The request is refused with status 403 and the response says \"Administrator access required.\"",
+    "requirement": [
+      "AUTH-BE-29",
+      "AUTH-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-052-02",
+    "ac": "AUTH-AC-F-052",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Approval is checked before administrator status",
+    "preconditions": "A signed-in person with the role admin and the status pending. A protected route that uses the approved guard and then the administrator guard is available (see open question O-1).",
+    "test_data": {
+      "role": "admin",
+      "status": "pending"
+    },
+    "request": "A protected route that uses the approved guard and then the administrator guard, with the session cookie",
+    "steps": [
+      "Make a request to the administrator route as the pending administrator."
+    ],
+    "expected": "The request is refused with status 403 and the response body is \"pending\". The response does not say \"Administrator access required.\"",
+    "requirement": [
+      "AUTH-BE-28",
+      "AUTH-BE-29"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-053-01",
+    "ac": "AUTH-AC-F-053",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Approved administrator is allowed through an administrator request",
+    "preconditions": "An approved person with the role admin is signed in. A protected route that uses the administrator guard is available (see open question O-1).",
+    "test_data": {
+      "role": "admin",
+      "status": "approved"
+    },
+    "request": "A protected route that uses the administrator guard, with the session cookie",
+    "steps": [
+      "Make a request to an administrator route as the approved administrator."
+    ],
+    "expected": "The guard lets the request through: the route's own response is returned, and the guard does not refuse it.",
+    "requirement": [
+      "AUTH-BE-29",
+      "AUTH-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-054-01",
+    "ac": "AUTH-AC-F-054",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Signed-in person signs out",
+    "preconditions": "A person is signed in in a browser. The sign-out request comes from the same site as the browser's origin.",
+    "test_data": {
+      "origin": "https://competitor-lens.example.com"
+    },
+    "request": "POST /api/auth/logout with Origin: https://competitor-lens.example.com and the session cookie",
+    "steps": [
+      "Sign in a person in a browser.",
+      "Sign out from the same site.",
+      "Read the sign-out answer.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The sign-out answer is { success: true }. The browser's session cookie is cleared with the same attributes as the sign-in cookie. The current-user answer shows no one as signed in (user is null).",
+    "requirement": [
+      "AUTH-BE-31",
+      "AUTH-BE-30"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-055-01",
+    "ac": "AUTH-AC-F-055",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Session record is kept and marked as expired on sign-out",
+    "preconditions": "A person is signed in and the session row exists in the sessions table.",
+    "test_data": {
+      "origin": "https://competitor-lens.example.com"
+    },
+    "request": "POST /api/auth/logout with the session cookie",
+    "steps": [
+      "Note the session row for the browser in the sessions table.",
+      "Sign out from the same site.",
+      "Read the session row again."
+    ],
+    "expected": "The session row is still in the database. Its expiry time is set to the Unix epoch (1970-01-01 00:00:00 UTC), which marks it as expired.",
+    "requirement": [
+      "AUTH-BE-31",
+      "AUTH-BE-21"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "AUTH-TC-F-056-01",
+    "ac": "AUTH-AC-F-056",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-out without an active session still reports success",
+    "preconditions": "No one is signed in in this browser: no session cookie is sent.",
+    "test_data": {
+      "origin": "https://competitor-lens.example.com"
+    },
+    "request": "POST /api/auth/logout with no session cookie",
+    "steps": [
+      "Sign out from the same site in a browser that is not signed in.",
+      "Read the sign-out answer."
+    ],
+    "expected": "The sign-out answer is { success: true }.",
+    "requirement": [
+      "AUTH-BE-31"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-057-01",
+    "ac": "AUTH-AC-F-057",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-out from another site is refused and the person stays signed in",
+    "preconditions": "A person is signed in in a browser.",
+    "test_data": {
+      "origin": "https://evil.example.invalid",
+      "site_origin": "https://competitor-lens.example.com"
+    },
+    "request": "POST /api/auth/logout with Origin: https://evil.example.invalid and the session cookie",
+    "steps": [
+      "Sign in a person in a browser.",
+      "Send a sign-out request whose origin is the different site in the test data.",
+      "Read the answer.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The request is refused with status 403 and the response says \"Cross-site request refused\". The current-user answer still shows the person as signed in.",
+    "requirement": [
+      "AUTH-BE-30",
+      "AUTH-BR-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-057-02",
+    "ac": "AUTH-AC-F-057",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Sign-out with a cross-site fetch marker and no origin is refused",
+    "preconditions": "A person is signed in in a browser. The request carries no Origin header.",
+    "test_data": {
+      "fetch_site": "cross-site"
+    },
+    "request": "POST /api/auth/logout with Sec-Fetch-Site: cross-site and no Origin header, and the session cookie",
+    "steps": [
+      "Send a sign-out request with the cross-site fetch marker from the test data and no origin.",
+      "Read the answer.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The request is refused with status 403 and the response says \"Cross-site request refused\". The person is still signed in.",
+    "requirement": [
+      "AUTH-BE-30",
+      "AUTH-BR-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-058-01",
+    "ac": "AUTH-AC-F-058",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-out from the same site is accepted",
+    "preconditions": "A person is signed in in a browser.",
+    "test_data": {
+      "origin": "https://competitor-lens.example.com",
+      "site_origin": "https://competitor-lens.example.com"
+    },
+    "request": "POST /api/auth/logout with Origin: https://competitor-lens.example.com and the session cookie",
+    "steps": [
+      "Sign in a person in a browser.",
+      "Send a sign-out request whose origin is the same as the site origin in the test data.",
+      "Read the answer."
+    ],
+    "expected": "The sign-out answer is { success: true }.",
+    "requirement": [
+      "AUTH-BE-30",
+      "AUTH-BR-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-058-02",
+    "ac": "AUTH-AC-F-058",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Sign-out with neither origin nor fetch marker is accepted",
+    "preconditions": "A person is signed in in a browser. The request carries neither an Origin header nor a fetch-site header.",
+    "test_data": {},
+    "request": "POST /api/auth/logout with no Origin and no Sec-Fetch-Site header, and the session cookie",
+    "steps": [
+      "Send a sign-out request with neither header.",
+      "Read the answer."
+    ],
+    "expected": "The sign-out answer is { success: true }.",
+    "requirement": [
+      "AUTH-BE-30"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-059-01",
+    "ac": "AUTH-AC-F-059",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Failed sign-in is logged by stage without the Google code or tokens",
+    "preconditions": "A visitor's Google sign-in fails at the identity check: the Google double returns an identity that is refused. The server log is readable.",
+    "test_data": {
+      "callback_code": "test-code-secret-value-059",
+      "query_text": "state=<state from start>&code=test-code-secret-value-059"
+    },
+    "request": "GET /auth/google/callback?state=<state from start>&code=test-code-secret-value-059",
+    "steps": [
+      "Note the current end of the server log.",
+      "Start Google sign-in in a browser.",
+      "Complete the return with the code from the test data, so that the identity check fails.",
+      "Read the new lines in the server log."
+    ],
+    "expected": "The log entry says that sign-in was refused or failed and names the stage (the identity check). The log does not contain the Google code test-code-secret-value-059, any token value, or the query text of the return address.",
+    "requirement": [
+      "AUTH-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-060-01",
+    "ac": "AUTH-AC-F-060",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Sign-in availability answer is marked as not to be stored",
+    "preconditions": "No one is signed in.",
+    "test_data": {},
+    "request": "GET /api/auth/status",
+    "steps": [
+      "Ask the sign-in status endpoint whether Google sign-in is available.",
+      "Read the response headers."
+    ],
+    "expected": "The response carries the header Cache-Control: no-store.",
+    "requirement": [
+      "AUTH-BE-32"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-060-02",
+    "ac": "AUTH-AC-F-060",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Current-user answer is marked as not to be stored",
+    "preconditions": "A person is signed in.",
+    "test_data": {},
+    "request": "GET /api/auth/me with the session cookie",
+    "steps": [
+      "Ask the current-user endpoint who is signed in.",
+      "Read the response headers."
+    ],
+    "expected": "The response carries the header Cache-Control: no-store.",
+    "requirement": [
+      "AUTH-BE-32"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-061-01",
+    "ac": "AUTH-AC-F-061",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Start page does not pass the address of the page the visitor came from",
+    "preconditions": "Google sign-in is configured. The visitor opens the site over a secure connection.",
+    "test_data": {},
+    "request": "GET /auth/google",
+    "steps": [
+      "Open the Google sign-in start address.",
+      "Read the response headers."
+    ],
+    "expected": "The response carries the header Referrer-Policy: no-referrer.",
+    "requirement": [
+      "AUTH-BE-32"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-061-02",
+    "ac": "AUTH-AC-F-061",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Return page does not pass the address of the page the visitor came from",
+    "preconditions": "A visitor has started Google sign-in in this browser.",
+    "test_data": {},
+    "request": "GET /auth/google/callback with a state and code",
+    "steps": [
+      "Open the Google return address with a state and code.",
+      "Read the response headers."
+    ],
+    "expected": "The response carries the header Referrer-Policy: no-referrer.",
+    "requirement": [
+      "AUTH-BE-32"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-062-01",
+    "ac": "AUTH-AC-F-062",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in is not available outside the test environment",
+    "preconditions": "The server is not running in the test environment (the environment is not test). A test secret value is set.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET"
+    },
+    "request": "POST /api/__test/auth/session with the test secret header",
+    "steps": [
+      "Send a test sign-in request for the approved test identity with the correct test secret.",
+      "Read the response.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The test sign-in route is not mounted, so no test sign-in is offered and no session is created. The response is a not-found response (the route does not exist). The current-user answer shows no one as signed in.",
+    "requirement": [
+      "AUTH-BE-35"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-062-02",
+    "ac": "AUTH-AC-F-062",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in is not available when the test secret is empty",
+    "preconditions": "The server runs in the test environment, but the test secret is empty.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "test_secret": "(empty)"
+    },
+    "request": "POST /api/__test/auth/session",
+    "steps": [
+      "Send a test sign-in request for the approved test identity.",
+      "Read the response."
+    ],
+    "expected": "The test sign-in route is not mounted: no test sign-in is offered and no session is created. The response is a not-found response.",
+    "requirement": [
+      "AUTH-BE-35"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-063-01",
+    "ac": "AUTH-AC-F-063",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in with the wrong test secret is refused",
+    "preconditions": "The server runs in the test environment with the test secret set.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "wrong_test_secret": "test-wrong-secret-001"
+    },
+    "request": "POST /api/__test/auth/session with the wrong test secret header",
+    "steps": [
+      "Send a test sign-in request for the approved test identity with the wrong secret from the test data.",
+      "Read the response."
+    ],
+    "expected": "The request is refused and the response says \"Test authorization failed.\" No session is created.",
+    "requirement": [
+      "AUTH-BE-35"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-064-01",
+    "ac": "AUTH-AC-F-064",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in needs a test address on the example.invalid domain",
+    "preconditions": "The server runs in the test environment with the correct test secret.",
+    "test_data": {
+      "test_email": "tester@example.com",
+      "test_secret": "env:TEST_AUTH_SECRET"
+    },
+    "request": "POST /api/__test/auth/session with the correct test secret and the test email",
+    "steps": [
+      "Send a test sign-in request with the address from the test data and the correct secret.",
+      "Read the response."
+    ],
+    "expected": "The request is refused and the response says \"A seeded example.invalid test email is required.\" No session is created.",
+    "requirement": [
+      "AUTH-BE-35"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-065-01",
+    "ac": "AUTH-AC-F-065",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in for a pending test identity is refused",
+    "preconditions": "The server runs in the test environment. A pending test identity with the address pending@example.invalid exists.",
+    "test_data": {
+      "test_email": "pending@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET"
+    },
+    "request": "POST /api/__test/auth/session with the correct test secret and the test email",
+    "steps": [
+      "Send a test sign-in request with the address from the test data and the correct secret.",
+      "Read the response."
+    ],
+    "expected": "The request is refused and the response says \"Approved test user not found.\" No session is created.",
+    "requirement": [
+      "AUTH-BE-35",
+      "AUTH-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-065-02",
+    "ac": "AUTH-AC-F-065",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in for a blocked test identity is refused",
+    "preconditions": "The server runs in the test environment. A blocked test identity with the address blocked@example.invalid exists.",
+    "test_data": {
+      "test_email": "blocked@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET"
+    },
+    "request": "POST /api/__test/auth/session with the correct test secret and the test email",
+    "steps": [
+      "Send a test sign-in request with the address from the test data and the correct secret.",
+      "Read the response."
+    ],
+    "expected": "The request is refused and the response says \"Approved test user not found.\" No session is created.",
+    "requirement": [
+      "AUTH-BE-35"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-065-03",
+    "ac": "AUTH-AC-F-065",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in for an approved service identity is refused",
+    "preconditions": "The server runs in the test environment. An approved test row with the address service.test@example.invalid exists and has the service flag true.",
+    "test_data": {
+      "test_email": "service.test@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET"
+    },
+    "request": "POST /api/__test/auth/session with the correct test secret and the test email",
+    "steps": [
+      "Send a test sign-in request with the address from the test data and the correct secret.",
+      "Read the response."
+    ],
+    "expected": "The request is refused. No session is created. The requirements do not state the exact response text for this refusal (see open question O-5).",
+    "requirement": [
+      "AUTH-BE-35",
+      "AUTH-BE-26"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-F-066-01",
+    "ac": "AUTH-AC-F-066",
+    "type": "functional",
+    "priority": "High",
+    "screen": "N/A (backend)",
+    "title": "Test sign-in for an approved test identity starts a session",
+    "preconditions": "The server runs in the test environment. An approved test identity with the address approved@example.invalid exists.",
+    "test_data": {
+      "test_email": "approved@example.invalid",
+      "test_secret": "env:TEST_AUTH_SECRET"
+    },
+    "request": "POST /api/__test/auth/session with the correct test secret and the test email, then GET /api/auth/me",
+    "steps": [
+      "Send a test sign-in request with the address from the test data and the correct secret.",
+      "Read the response.",
+      "Ask the current-user endpoint who is signed in, with the same browser."
+    ],
+    "expected": "The sign-in is reported as created: the status is 201 and the body is { success: true }. The session belongs to the approved test identity, so the current-user answer shows that identity.",
+    "requirement": [
+      "AUTH-BE-35",
+      "AUTH-BE-19"
+    ],
+    "blocked_by": []
+  }
+]

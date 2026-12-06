@@ -1,0 +1,422 @@
+[
+  {
+    "id": "PLN-TC-F-001-01",
+    "ac": "PLN-AC-F-001",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Setup reports restricted login and permissions in place (Planned – to confirm)",
+    "preconditions": "A disposable PostgreSQL database stands in for a production database. It has no app_runtime role. The owner connection string is set in the environment.",
+    "test_data": {"owner_database_url": "env:TEST_DATABASE_URL", "restricted_role_name": "app_runtime", "database_state": "no app_runtime role"},
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs (owner URL from env:TEST_DATABASE_URL; production procedure to be confirmed, see Q-02)",
+    "steps": [
+      "Connect to the disposable database as the owner and confirm that the app_runtime role does not exist. Record the result.",
+      "Run the request command with the owner database URL set in the environment. Do not print the credential output.",
+      "Read the command output and record the message it prints."
+    ],
+    "expected": "The setup reports that the restricted login (app_runtime) and its permissions are in place, showing the message 'Restricted app_runtime role provisioned', and no credential value is displayed.",
+    "requirement": ["PLN-BE-01"],
+    "blocked_by": ["Q-02"]
+  },
+  {
+    "id": "PLN-TC-F-001-02",
+    "ac": "PLN-AC-F-001",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Published API starts only after setup completes (Planned – to confirm)",
+    "preconditions": "PLN-TC-F-001-01 has passed. The app_runtime role exists in the disposable database.",
+    "test_data": {"restricted_database_url": "env:TEST_APP_DATABASE_URL"},
+    "request": "Start the published API in the test deployment (platform start action; no command)",
+    "steps": [
+      "Record the time at which the setup in PLN-TC-F-001-01 reported completion.",
+      "Start the published API in the test deployment.",
+      "Record the time at which the published API started."
+    ],
+    "expected": "The published API starts, and the start time recorded in step 3 is later than the setup completion time recorded in step 1.",
+    "requirement": ["PLN-BE-01"],
+    "blocked_by": ["Q-02"]
+  },
+  {
+    "id": "PLN-TC-F-002-01",
+    "ac": "PLN-AC-F-002",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Published API does not start before restricted login is set up (Planned – to confirm)",
+    "preconditions": "A disposable database with no app_runtime role exists. The published API is deployed to the test deployment.",
+    "test_data": {"database_state": "no app_runtime role", "restricted_database_url": "env:TEST_APP_DATABASE_URL"},
+    "request": "Start the published API in the test deployment (platform start action; no command)",
+    "steps": [
+      "Confirm in the disposable database that the app_runtime role does not exist.",
+      "Attempt to start the published API in the test deployment.",
+      "Observe whether the published API starts.",
+      "Record the text or status the release owner sees that refers to database setup."
+    ],
+    "expected": "The published API does not start, and the release owner sees that the database setup is still needed. The AC does not give the wording, so the text recorded in step 4 is the actual result.",
+    "requirement": ["PLN-BE-01"],
+    "blocked_by": ["Q-02"]
+  },
+  {
+    "id": "PLN-TC-F-002-02",
+    "ac": "PLN-AC-F-002",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Published API starts after setup is run on the same database (Planned – to confirm)",
+    "preconditions": "PLN-TC-F-002-01 has been run and the published API did not start. The disposable database still has no app_runtime role.",
+    "test_data": {"owner_database_url": "env:TEST_DATABASE_URL", "restricted_database_url": "env:TEST_APP_DATABASE_URL"},
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs, then start the published API in the test deployment",
+    "steps": [
+      "Run the request command with the owner database URL set in the environment.",
+      "Confirm the command reports that the restricted login is provisioned.",
+      "Start the published API in the test deployment.",
+      "Observe whether the published API starts."
+    ],
+    "expected": "After the setup reports the restricted login in place, the published API starts.",
+    "requirement": ["PLN-BE-01"],
+    "blocked_by": ["Q-02"]
+  },
+  {
+    "id": "PLN-TC-F-003-01",
+    "ac": "PLN-AC-F-003",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Publish shows schema differences for review before applying (Planned – to confirm)",
+    "preconditions": "A schema change is ready for production in the test deployment. The change adds one nullable column to a table used only by this test in the disposable database.",
+    "test_data": {"change": "add one nullable test column to a test-only table", "database_url": "env:TEST_DATABASE_URL"},
+    "request": "Managed Publish schema-diff process in the platform (no shell command)",
+    "steps": [
+      "Record the current table and column list of the disposable database.",
+      "Start the publish of the test app from the platform.",
+      "Observe the publish process before confirming the schema change.",
+      "Record whether the schema differences are shown for review."
+    ],
+    "expected": "The publish process shows the schema differences (the added test column) for review. The database structure is unchanged at the moment the differences are shown.",
+    "requirement": ["PLN-BE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-003-02",
+    "ac": "PLN-AC-F-003",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Schema change not applied when review is not completed (Planned – to confirm)",
+    "preconditions": "PLN-TC-F-003-01 is run up to the point where the schema differences are shown. The table and column list recorded in that case is available for comparison.",
+    "test_data": {"database_url": "env:TEST_DATABASE_URL"},
+    "request": "Managed Publish schema-diff process in the platform (no shell command)",
+    "steps": [
+      "Start the publish of the test app from the platform as in PLN-TC-F-003-01.",
+      "When the schema differences are shown, leave the review without approving it.",
+      "Record the table and column list of the disposable database.",
+      "Compare the list with the list recorded in PLN-TC-F-003-01."
+    ],
+    "expected": "The schema change is not applied: the table and column list matches the list recorded before the publish.",
+    "requirement": ["PLN-BE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-004-01",
+    "ac": "PLN-AC-F-004",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Restart leaves database structure unchanged (Planned – to confirm)",
+    "preconditions": "The disposable database structure matches the deployed code. No schema change is pending.",
+    "test_data": {"owner_database_url": "env:TEST_DATABASE_URL", "snapshot_names": "snapshot-before, snapshot-after"},
+    "request": "pg_dump --schema-only against the disposable database (owner URL from env:TEST_DATABASE_URL); restart with the platform restart action for the published API",
+    "steps": [
+      "Take a schema-only snapshot of the disposable database and save it as snapshot-before.",
+      "Restart the published API in the test deployment.",
+      "Wait until the published API reports that it has started.",
+      "Take a second schema-only snapshot and save it as snapshot-after.",
+      "Compare snapshot-after with snapshot-before."
+    ],
+    "expected": "snapshot-after is identical to snapshot-before, so the structure of the database is unchanged by the restart.",
+    "requirement": ["PLN-BE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-004-02",
+    "ac": "PLN-AC-F-004",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Restart with a pending schema change leaves structure unchanged (Planned – to confirm)",
+    "preconditions": "The test deployment holds a schema change in its code that has not been applied to the disposable database.",
+    "test_data": {"owner_database_url": "env:TEST_DATABASE_URL", "snapshot_names": "snapshot-before, snapshot-after"},
+    "request": "pg_dump --schema-only against the disposable database (owner URL from env:TEST_DATABASE_URL); restart with the platform restart action for the published API",
+    "steps": [
+      "Take a schema-only snapshot of the disposable database and save it as snapshot-before.",
+      "Restart the published API in the test deployment.",
+      "Wait until the published API reports that it has started.",
+      "Take a second schema-only snapshot and save it as snapshot-after.",
+      "Compare snapshot-after with snapshot-before."
+    ],
+    "expected": "snapshot-after is identical to snapshot-before, so the pending schema change is not applied when the published API starts.",
+    "requirement": ["PLN-BE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-005-01",
+    "ac": "PLN-AC-F-005",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Access-rule change is migrated, applied to development, re-provisioned and tested (Planned – to confirm)",
+    "preconditions": "The development database exists and the app_runtime role is provisioned in it. The developer has changed one row-level access rule for one of the six protected user-data tables in a disposable development workspace.",
+    "test_data": {"development_database_url": "env:TEST_DATABASE_URL", "restricted_database_url": "env:TEST_APP_DATABASE_URL", "changed_table": "one of the six protected user-data tables"},
+    "request": "Generate migration SQL (command not documented, see open questions); pnpm --filter @workspace/db run push; pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs; pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs (APP_DATABASE_URL set to env:TEST_APP_DATABASE_URL)",
+    "steps": [
+      "Generate the migration SQL for the access-rule change and confirm that a migration file is written.",
+      "Run pnpm --filter @workspace/db run push to apply the schema to the development database. Record the result.",
+      "Run pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs to set up the restricted login again. Record the message it prints.",
+      "Run pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs with APP_DATABASE_URL set to the restricted login. Record each check result.",
+      "Confirm that every data-isolation check passes before the change is marked for release."
+    ],
+    "expected": "The change is captured in a migration file, the development database has the change applied, the provisioning step reports the restricted app_runtime role as provisioned, and the data-isolation suite runs and all checks pass before the change is released.",
+    "requirement": ["PLN-BE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-006-01",
+    "ac": "PLN-AC-F-006",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Change not released when one data-isolation check fails (Planned – to confirm)",
+    "preconditions": "A developer has changed a row-level access rule in the disposable development database so that exactly one data-isolation check fails.",
+    "test_data": {"restricted_database_url": "env:TEST_APP_DATABASE_URL", "expected_failing_checks": "1"},
+    "request": "pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs (APP_DATABASE_URL set to env:TEST_APP_DATABASE_URL)",
+    "steps": [
+      "Run the migration, push and provisioning steps from PLN-TC-F-005-01 for the changed rule.",
+      "Run pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs with APP_DATABASE_URL set to the restricted login.",
+      "Read the suite output and record which check failed.",
+      "Do not release the change."
+    ],
+    "expected": "The data-isolation suite reports one failing check, the developer sees which check failed, and the change is not released.",
+    "requirement": ["PLN-BE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-006-02",
+    "ac": "PLN-AC-F-006",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Change may be released when every data-isolation check passes (Planned – to confirm)",
+    "preconditions": "A developer has changed a row-level access rule in the disposable development database and every data-isolation check passes.",
+    "test_data": {"restricted_database_url": "env:TEST_APP_DATABASE_URL", "expected_failing_checks": "0"},
+    "request": "pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs (APP_DATABASE_URL set to env:TEST_APP_DATABASE_URL)",
+    "steps": [
+      "Run the migration, push and provisioning steps from PLN-TC-F-005-01 for the changed rule.",
+      "Run pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs with APP_DATABASE_URL set to the restricted login.",
+      "Confirm that no check is reported as failing.",
+      "Record whether the change can proceed to release."
+    ],
+    "expected": "All data-isolation checks pass, and the change proceeds to release.",
+    "requirement": ["PLN-BE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-007-01",
+    "ac": "PLN-AC-F-007",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Running app uses a new secret after restart (Planned – to confirm)",
+    "preconditions": "The running app in the test workspace uses an older value of GEMINI_API_KEY. The owner has saved a new value for GEMINI_API_KEY in the app's Secrets settings.",
+    "test_data": {"secret_key": "GEMINI_API_KEY", "new_value": "env:TEST_NEW_GEMINI_API_KEY"},
+    "request": "Save the secret in the Secrets settings; restart the running app with the platform restart action",
+    "steps": [
+      "Confirm the new value for GEMINI_API_KEY is saved in the app's Secrets settings. Do not display the value.",
+      "Restart the running app.",
+      "Wait until the running app is running again.",
+      "Make a request that uses GEMINI_API_KEY and record the result."
+    ],
+    "expected": "The running app uses the new value of GEMINI_API_KEY after the restart, and no change to the code was needed.",
+    "requirement": ["PLN-BE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-007-02",
+    "ac": "PLN-AC-F-007",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "New secret takes effect with no code change (Planned – to confirm)",
+    "preconditions": "The running app is in the test workspace. The owner is about to save a new value for GEMINI_API_KEY.",
+    "test_data": {"secret_key": "GEMINI_API_KEY", "new_value": "env:TEST_NEW_GEMINI_API_KEY"},
+    "request": "git rev-parse HEAD and git status --porcelain, before and after; Secrets save and platform restart",
+    "steps": [
+      "Run git rev-parse HEAD and git status --porcelain and record the output.",
+      "Save the new value for GEMINI_API_KEY and restart the running app.",
+      "Run git rev-parse HEAD and git status --porcelain again and record the output.",
+      "Compare the two results."
+    ],
+    "expected": "The commit and working tree state are identical before and after the secret change, so no code change was made.",
+    "requirement": ["PLN-BE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-008-01",
+    "ac": "PLN-AC-F-008",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Published app uses updated secrets after republish (Planned – to confirm)",
+    "preconditions": "The published app is running in the test deployment with an older deployment secret value for GEMINI_API_KEY. The owner has updated that deployment secret.",
+    "test_data": {"secret_key": "GEMINI_API_KEY", "new_value": "env:TEST_NEW_GEMINI_API_KEY"},
+    "request": "Update the deployment secret; republish the published app with the platform publish action",
+    "steps": [
+      "Republish the published app in the test deployment.",
+      "Wait until the republish completes.",
+      "Make a request to the published app that uses GEMINI_API_KEY and record the result."
+    ],
+    "expected": "The published app uses the updated value of GEMINI_API_KEY after it is republished.",
+    "requirement": ["PLN-BE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-008-02",
+    "ac": "PLN-AC-F-008",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Published app keeps prior secret values before republish (Planned – to confirm)",
+    "preconditions": "The published app is running in the test deployment with an older deployment secret value for GEMINI_API_KEY. The owner has updated that deployment secret but has not republished.",
+    "test_data": {"secret_key": "GEMINI_API_KEY", "new_value": "env:TEST_NEW_GEMINI_API_KEY"},
+    "request": "Update the deployment secret only (no republish); request to the published app",
+    "steps": [
+      "Confirm the deployment secret holds the new value and that no republish has been run.",
+      "Make a request to the published app that uses GEMINI_API_KEY and record the result.",
+      "Record whether the published app reflects the new value."
+    ],
+    "expected": "Before the republish, the published app still uses the previous value of GEMINI_API_KEY.",
+    "requirement": ["PLN-BE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-009-01",
+    "ac": "PLN-AC-F-009",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Google sign-in completes with exact development return address (Planned – to confirm)",
+    "preconditions": "The test Google OAuth client (Web application) has the authorized redirect URI equal to the development origin plus /auth/google/callback. GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in the test workspace.",
+    "test_data": {"development_origin": "env:TEST_DEV_ORIGIN", "callback_path": "/auth/google/callback", "google_client_id": "env:GOOGLE_CLIENT_ID", "google_client_secret": "env:GOOGLE_CLIENT_SECRET"},
+    "request": "n/a (browser sign-in; Google returns the visitor to GET /auth/google/callback)",
+    "steps": [
+      "Open the app at the development origin in a top-level browser tab.",
+      "Select the Google sign-in action on the login page.",
+      "Complete Google sign-in with a test Google account.",
+      "Observe whether Google returns the browser to the app.",
+      "Confirm that the visitor is signed in to the app."
+    ],
+    "expected": "Google returns the visitor to the app at the development origin's /auth/google/callback, and sign-in completes with the visitor signed in.",
+    "requirement": ["PLN-BE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-010-01",
+    "ac": "PLN-AC-F-010",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Sign-in does not complete when registered return address has a trailing slash (Planned – to confirm)",
+    "preconditions": "The test Google OAuth client has the authorized redirect URI set to the development origin plus /auth/google/callback/ (one extra trailing slash). The app's address is the development origin plus /auth/google/callback.",
+    "test_data": {"development_origin": "env:TEST_DEV_ORIGIN", "registered_redirect_uri": "env:TEST_DEV_ORIGIN plus /auth/google/callback/", "difference": "one trailing slash"},
+    "request": "n/a (browser sign-in; Google returns the visitor to GET /auth/google/callback)",
+    "steps": [
+      "Open the app at the development origin in a top-level browser tab.",
+      "Select the Google sign-in action on the login page.",
+      "Complete Google sign-in with a test Google account.",
+      "Observe whether sign-in completes."
+    ],
+    "expected": "Sign-in does not complete, and the visitor is not signed in to the app.",
+    "requirement": ["PLN-BE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-010-02",
+    "ac": "PLN-AC-F-010",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Sign-in does not complete when registered return address uses http (Planned – to confirm)",
+    "preconditions": "The test Google OAuth client has the authorized redirect URI set to the development callback with http in place of https (one character difference). The app's address uses https.",
+    "test_data": {"development_origin": "env:TEST_DEV_ORIGIN", "registered_redirect_uri": "the same callback URI with http in place of https", "difference": "one character (the letter s)"},
+    "request": "n/a (browser sign-in; Google returns the visitor to GET /auth/google/callback)",
+    "steps": [
+      "Open the app at the development origin in a top-level browser tab.",
+      "Select the Google sign-in action on the login page.",
+      "Complete Google sign-in with a test Google account.",
+      "Observe whether sign-in completes."
+    ],
+    "expected": "Sign-in does not complete, and the visitor is not signed in to the app.",
+    "requirement": ["PLN-BE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-011-01",
+    "ac": "PLN-AC-F-011",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Sign-in completes on published address when it is registered (Planned – to confirm)",
+    "preconditions": "The test Google OAuth client has both the development and the published callback URIs registered. The app is published in the test deployment at env:TEST_PUBLISHED_ORIGIN.",
+    "test_data": {"published_origin": "env:TEST_PUBLISHED_ORIGIN", "callback_path": "/auth/google/callback"},
+    "request": "n/a (browser sign-in; Google returns the visitor to GET /auth/google/callback)",
+    "steps": [
+      "Open the published app at the published origin in a top-level browser tab.",
+      "Select the Google sign-in action on the login page.",
+      "Complete Google sign-in with a test Google account.",
+      "Observe whether Google returns the browser to the published app and whether the visitor is signed in."
+    ],
+    "expected": "Google returns the visitor to the published origin's /auth/google/callback, and sign-in completes on the published address.",
+    "requirement": ["PLN-BE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-011-02",
+    "ac": "PLN-AC-F-011",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "Published sign-in works without development address registered (Planned – to confirm)",
+    "preconditions": "The test Google OAuth client has only the published callback URI registered. The development callback URI has been removed from the test client. The app is published at env:TEST_PUBLISHED_ORIGIN.",
+    "test_data": {"published_origin": "env:TEST_PUBLISHED_ORIGIN", "callback_path": "/auth/google/callback", "development_redirect_uri": "not registered"},
+    "request": "n/a (browser sign-in; Google returns the visitor to GET /auth/google/callback)",
+    "steps": [
+      "Confirm in the Google OAuth client settings that the development callback URI is not registered.",
+      "Open the published app at the published origin in a top-level browser tab.",
+      "Select the Google sign-in action on the login page.",
+      "Complete Google sign-in with a test Google account.",
+      "Observe whether sign-in completes."
+    ],
+    "expected": "Sign-in completes on the published address although the development address is not registered.",
+    "requirement": ["PLN-BE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "PLN-TC-F-012-01",
+    "ac": "PLN-AC-F-012",
+    "type": "functional",
+    "priority": "Not set",
+    "screen": "n/a",
+    "title": "API path not shown in platform preview (Planned – to confirm)",
+    "preconditions": "The app is running in the platform preview in the test workspace. The preview path /api is set in artifacts/api-server/.replit-artifact/artifact.toml.",
+    "test_data": {"preview_path": "/api", "config_file": "artifacts/api-server/.replit-artifact/artifact.toml"},
+    "request": "n/a (browser request to the platform preview address with /api appended)",
+    "steps": [
+      "Open the app in the platform preview.",
+      "Open the part of the preview address reserved for the API by adding /api to the preview address.",
+      "Observe what the preview shows."
+    ],
+    "expected": "The API part of the address is not shown in the preview.",
+    "requirement": ["PLN-BE-06"],
+    "blocked_by": ["Q-04"]
+  }
+]
