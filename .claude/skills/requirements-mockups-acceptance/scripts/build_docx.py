@@ -153,6 +153,24 @@ def convert(md_path, docx_path):
             add_table(doc, rows)
             continue
 
+        image = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
+        if image:
+            img_path = os.path.join(os.path.dirname(os.path.abspath(md_path)),
+                                    image.group(2))
+            if os.path.isfile(img_path):
+                doc.add_picture(img_path, width=Inches(5.5))
+                doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                if image.group(1):
+                    cap = doc.add_paragraph()
+                    cap_run = cap.add_run(image.group(1))
+                    cap_run.italic = True
+                    cap_run.font.size = Pt(9)
+                    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            else:
+                add_code(doc, f"[missing image: {image.group(2)}]")
+            i += 1
+            continue
+
         heading = re.match(r"^(#{1,6})\s+(.*)$", stripped)
         if heading:
             level = len(heading.group(1))
