@@ -138,6 +138,76 @@ test("mock comparison and SWOT schemas retain the subject plus exactly N alterna
   assert.equal(swot.competitors.length, 3);
 });
 
+test("SWOT results keep canonical competitor identities and align recognized reordered entries", async () => {
+  const base = new MockAnalysisProvider(0);
+  const found = await findCompetitors(base, "url", "https://notion.so", 2);
+  const products = [found.subject, ...found.competitors];
+  const compared = await compareProducts(base, products, {}, 2);
+  const original = await base.swot(found.subject, compared.products, 2);
+  const provider: AnalysisProvider = {
+    name: "mock",
+    model: "test",
+    findCompetitors: (...args) => base.findCompetitors(...args),
+    compare: (products, pageText, count) => base.compare(products, pageText, count),
+    async swot() {
+      return {
+        ...original,
+        competitors: [...original.competitors].reverse(),
+      };
+    },
+  };
+
+  const result = await createSwot(provider, found.subject, compared.products, 2);
+  assert.deepEqual(
+    result.competitors.map(({ productName, officialUrl }) => ({ productName, officialUrl })),
+    found.competitors.map(({ name, officialUrl }) => ({ productName: name, officialUrl })),
+  );
+  assert.deepEqual(
+    result.competitors.map(({ relativeToSubject }) => relativeToSubject),
+    original.competitors.map(({ relativeToSubject }) => relativeToSubject),
+  );
+});
+
+test("comparison results align provider products and feature columns to canonical subject-first inputs", async () => {
+  const base = new MockAnalysisProvider(0);
+  const found = await findCompetitors(base, "url", "https://notion.so", 2);
+  const products = [found.subject, ...found.competitors];
+  const sourceUrlsByUrl = Object.fromEntries(products.map((product) => [
+    product.officialUrl,
+    [product.officialUrl],
+  ]));
+  const baseline = await compareProducts(base, products, {}, 2, sourceUrlsByUrl);
+  const providerResult = await base.compare(products, {}, 2);
+  providerResult.products.reverse();
+  providerResult.products.forEach((comparison, index) => {
+    comparison.product.name = `Provider label ${index + 1}`;
+  });
+  providerResult.featureMatrix.productNames.reverse();
+  providerResult.featureMatrix.features.forEach((feature) => {
+    feature.coverage.reverse();
+    feature.sourceUrls.reverse();
+  });
+  const provider: AnalysisProvider = {
+    name: "mock",
+    model: "test",
+    findCompetitors: (...args) => base.findCompetitors(...args),
+    async compare() { return providerResult; },
+    swot: (...args) => base.swot(...args),
+  };
+
+  const aligned = await compareProducts(provider, products, {}, 2, sourceUrlsByUrl);
+  assert.deepEqual(aligned.products.map(({ product }) => product), products);
+  assert.deepEqual(aligned.featureMatrix.productNames, products.map(({ name }) => name));
+  assert.deepEqual(
+    aligned.featureMatrix.features.map(({ coverage }) => coverage),
+    baseline.featureMatrix.features.map(({ coverage }) => coverage),
+  );
+  assert.deepEqual(
+    aligned.products.map(({ marketPosition }) => marketPosition.text),
+    baseline.products.map(({ marketPosition }) => marketPosition.text),
+  );
+});
+
 test("comparison citations are limited to the matching product's saved pages", async () => {
   const base = new MockAnalysisProvider(0);
   const products: Product[] = [
@@ -562,12 +632,13 @@ test("unverified vendor claims are removed from comparison results", async () =>
   assert.ok(comparison.featureMatrix.features.every((feature) => feature.coverage[1] === false));
 });
 
-test("comparison and SWOT validation reject market-share claims", async () => {
+test("comparison and SWOT remove market-share claims without failing the analysis", async () => {
   const base = new MockAnalysisProvider(0);
   const found = await findCompetitors(base, "url", "https://notion.so", 1);
   const products = [found.subject, ...found.competitors];
   const comparison = await base.compare(products, {}, 1);
-  comparison.executiveSummary = "This product has a 42% market share.";
+  comparison.executiveSummary = "The product serves small teams. It has a 42% market share. Its interface is simple.";
+  comparison.products[1]!.marketPosition.text = "The product serves growing teams; its market share is 42%.";
   const comparisonProvider: AnalysisProvider = {
     name: "mock",
     model: "test",
@@ -575,22 +646,25 @@ test("comparison and SWOT validation reject market-share claims", async () => {
     async compare() { return comparison; },
     swot: (...args) => base.swot(...args),
   };
-  await assert.rejects(
-    () => compareProducts(comparisonProvider, products, {}, 1),
-    /Market-share estimates are not allowed/,
-  );
+  const sourceUrlsByUrl = Object.fromEntries(products.map((product) => [
+    product.officialUrl,
+    [product.officialUrl],
+  ]));
+  const sanitizedComparison = await compareProducts(comparisonProvider, products, {}, 1, sourceUrlsByUrl);
+  assert.equal(sanitizedComparison.executiveSummary, "The product serves small teams. Its interface is simple.");
+  assert.equal(sanitizedComparison.products[1]?.marketPosition.text, "The product serves growing teams");
+  assert.doesNotMatch(JSON.stringify(sanitizedComparison), /market[\s-]*share|share of (?:the )?market/i);
 
   const swot = await base.swot(found.subject, comparison.products, 1);
   swot.overall.threats = ["A growing share of the market could change the category."];
   const swotProvider: AnalysisProvider = {
     ...comparisonProvider,
-    async compare() { return comparison; },
+    async compare() { return sanitizedComparison; },
     async swot() { return swot; },
   };
-  await assert.rejects(
-    () => createSwot(swotProvider, found.subject, comparison.products, 1),
-    /Market-share estimates are not allowed in SWOT results/,
-  );
+  const sanitizedSwot = await createSwot(swotProvider, found.subject, sanitizedComparison.products, 1);
+  assert.deepEqual(sanitizedSwot.overall.threats, ["Not stated on fetched vendor pages"]);
+  assert.doesNotMatch(JSON.stringify(sanitizedSwot), /market[\s-]*share|share of (?:the )?market/i);
 });
 
 test("website evidence cache returns fresh entries and refreshes expired entries", async () => {

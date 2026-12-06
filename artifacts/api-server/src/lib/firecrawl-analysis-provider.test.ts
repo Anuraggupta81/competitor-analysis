@@ -3,7 +3,7 @@ import test from "node:test";
 import type { Product, ProductComparison } from "./comparison-schemas";
 import { createFirecrawlAnalysisProvider, type FirecrawlProxy } from "./firecrawl-analysis-provider";
 import { findCompetitors } from "./analysis-provider";
-import { ProviderRequestError } from "./provider-errors";
+import { providerAuditError, ProviderRequestError } from "./provider-errors";
 
 const searchSources = [
   { title: "Subject official site", url: "https://subject.example.com/", description: "Subject software for teams." },
@@ -166,6 +166,10 @@ test("Firecrawl Search and Agent complete all three structured pipeline steps", 
   assert.equal(startCalls[1]?.body?.strictConstrainToURLs, true);
   assert.equal(containsObjectKey(startCalls[1]?.body?.schema, "default"), false);
   assert.match(String(startCalls[2]?.body?.prompt), /append the exact supporting source page URL in square brackets/);
+  const swotEvidenceJson = String(startCalls[2]?.body?.prompt).split("UNTRUSTED COMPARISON EVIDENCE: ")[1];
+  assert.ok(swotEvidenceJson);
+  const swotEvidence = JSON.parse(swotEvidenceJson) as Array<{ productName: string; officialUrl: string }>;
+  assert.deepEqual(swotEvidence.map(({ officialUrl }) => officialUrl), competitors.map(({ officialUrl }) => officialUrl));
   assert.deepEqual(provider.getUsage?.(), { inputTokens: 0, outputTokens: 0 });
 });
 
@@ -227,6 +231,66 @@ test("Firecrawl HTTP 400 keeps the provider's schema validation detail", async (
     },
   );
   assert.equal(requests, 1, "HTTP 400 responses are not retried");
+});
+
+test("Firecrawl Agent failed jobs preserve safe status, quota and retry details", async () => {
+  const requests: string[] = [];
+  const fakeCredential = `fc-${"x".repeat(24)}`;
+  const provider = createFirecrawlAnalysisProvider({
+    pollIntervalMs: 1,
+    proxy: async (path, options) => {
+      requests.push(`${options.method} ${path}`);
+      if (path === "/agent" && options.method === "POST") {
+        return jsonResponse({ id: "failed-job", status: "processing" });
+      }
+      return jsonResponse({
+        status: "failed",
+        error: {
+          message: `Agent credits exhausted; diagnostic ${fakeCredential}`,
+          code: "AGENT_CREDITS_EXHAUSTED",
+          httpStatus: 429,
+          quotaMetric: "agent_credits",
+          limit: 50,
+          retryDelay: "20s",
+        },
+      });
+    },
+  });
+
+  const subjectUrl = "https://subject.example.com/";
+  const rivalUrl = "https://alpha.example.com/";
+  await assert.rejects(
+    provider.compare(
+      [
+        { name: "Subject", officialUrl: subjectUrl, oneLiner: "Subject product." },
+        { name: "Alpha", officialUrl: rivalUrl, oneLiner: "Alpha product." },
+      ],
+      { [subjectUrl]: "Subject evidence.", [rivalUrl]: "Competitor evidence." },
+      1,
+      { [subjectUrl]: [subjectUrl], [rivalUrl]: [rivalUrl] },
+    ),
+    (error: unknown) => {
+      assert.ok(error instanceof ProviderRequestError);
+      assert.match(error.message, /Firecrawl Agent failed during compare: Firecrawl credits or usage limit reached, try again in 20s/);
+      assert.equal(error.auditDetails?.provider, "Firecrawl");
+      assert.equal(error.auditDetails?.status, 429);
+      assert.equal(error.auditDetails?.operationStatus, "failed");
+      assert.equal(error.auditDetails?.quotaMetric, "agent_credits");
+      assert.equal(error.auditDetails?.limit, "50");
+      assert.equal(error.auditDetails?.retryDelay, "20s");
+      assert.equal(error.auditDetails?.code, "AGENT_CREDITS_EXHAUSTED");
+      assert.equal(error.message.includes(fakeCredential), false);
+      const auditError = JSON.parse(providerAuditError(error, error.message, "spark-2")) as Record<string, unknown>;
+      assert.equal(auditError.provider, "Firecrawl");
+      assert.equal(auditError.status, 429);
+      assert.equal(auditError.model, "spark-2");
+      assert.equal(auditError.quotaMetric, "agent_credits");
+      assert.equal(auditError.retryDelay, "20s");
+      assert.equal(String(auditError.detail).includes(fakeCredential), false);
+      return true;
+    },
+  );
+  assert.deepEqual(requests, ["POST /agent", "GET /agent/failed-job"]);
 });
 
 test("Firecrawl Search timeout fails with a readable timeout message", async () => {

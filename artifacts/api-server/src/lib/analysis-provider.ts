@@ -19,6 +19,111 @@ export type SearchProviderName = "tavily" | "gemini" | "firecrawl";
 export type ProviderUsage = { inputTokens: number; outputTokens: number };
 export type { TavilySearchEvidence } from "./tavily-search-provider";
 export const MOCK_MODEL = "mock-competitor-lens-v1";
+const MARKET_SHARE_TEXT = /\bmarket[\s-]*share\b|\bshare of (?:the )?market\b/i;
+const IDENTITY_FIELDS = new Set([
+  "name",
+  "productName",
+  "productNames",
+  "officialUrl",
+  "url",
+  "sourceUrls",
+  "searchEvidenceUrls",
+]);
+
+type SanitizedProviderValue = { value: unknown; removedMarketShareText: boolean };
+
+function sanitizeMarketShareText(value: unknown, fieldName = ""): SanitizedProviderValue {
+  if (typeof value === "string") {
+    if (IDENTITY_FIELDS.has(fieldName) || !MARKET_SHARE_TEXT.test(value)) {
+      return { value, removedMarketShareText: false };
+    }
+
+    const safeSentences = value
+      .split(/(?<=[.!?;])\s+|\r?\n+/u)
+      .filter((sentence) => !MARKET_SHARE_TEXT.test(sentence))
+      .join(" ")
+      .trim()
+      .replace(/[;,]\s*$/u, "")
+      .trim();
+    return {
+      value: safeSentences || "Not stated on fetched vendor pages",
+      removedMarketShareText: true,
+    };
+  }
+
+  if (Array.isArray(value)) {
+    const sanitized = value.map((item) => sanitizeMarketShareText(item, fieldName));
+    return {
+      value: sanitized.map((item) => item.value),
+      removedMarketShareText: sanitized.some((item) => item.removedMarketShareText),
+    };
+  }
+
+  if (value !== null && typeof value === "object") {
+    const sanitized = Object.entries(value).map(([key, child]) => [
+      key,
+      sanitizeMarketShareText(child, key),
+    ] as const);
+    return {
+      value: Object.fromEntries(sanitized.map(([key, result]) => [key, result.value])),
+      removedMarketShareText: sanitized.some(([, result]) => result.removedMarketShareText),
+    };
+  }
+
+  return { value, removedMarketShareText: false };
+}
+
+function containsMarketShareText(value: unknown, fieldName = ""): boolean {
+  if (typeof value === "string") {
+    return !IDENTITY_FIELDS.has(fieldName) && MARKET_SHARE_TEXT.test(value);
+  }
+  if (Array.isArray(value)) {
+    return value.some((item) => containsMarketShareText(item, fieldName));
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.entries(value).some(([key, child]) => containsMarketShareText(child, key));
+  }
+  return false;
+}
+
+type ProductIdentity = Pick<Product, "name" | "officialUrl">;
+
+function normalizedProductHost(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return url.toLowerCase();
+  }
+}
+
+function normalizedProductName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function orderByProductIdentity(
+  received: ProductIdentity[],
+  expected: Product[],
+): number[] | undefined {
+  if (received.length !== expected.length) return undefined;
+  const used = new Set<number>();
+  const order: number[] = [];
+  for (const product of expected) {
+    const host = normalizedProductHost(product.officialUrl);
+    const name = normalizedProductName(product.name);
+    let index = received.findIndex((item, candidate) =>
+      !used.has(candidate) && normalizedProductHost(item.officialUrl) === host,
+    );
+    if (index < 0) {
+      index = received.findIndex((item, candidate) =>
+        !used.has(candidate) && normalizedProductName(item.name) === name,
+      );
+    }
+    if (index < 0) return undefined;
+    used.add(index);
+    order.push(index);
+  }
+  return order;
+}
 
 export interface AnalysisProvider {
   readonly name: ProviderName;
@@ -107,7 +212,11 @@ async function validateWithSingleRetry<T>(
   let lastIssue: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      return schema.parse(await invoke());
+      const sanitized = sanitizeMarketShareText(await invoke());
+      if (sanitized.removedMarketShareText) {
+        logger.warn({ provider: name }, "Removed market-share statements from provider output");
+      }
+      return schema.parse(sanitized.value);
     } catch (error) {
       if (!isRetryableProviderOutputError(error)) throw error;
       lastIssue = error;
@@ -168,7 +277,7 @@ export async function findCompetitors(
       }
       seenHosts.add(host);
     });
-    if (/market[\s-]*share|share of (?:the )?market/i.test(JSON.stringify(result))) {
+    if (containsMarketShareText(result)) {
       ctx.addIssue({ code: "custom", path: ["competitors"], message: "Market-share content is not allowed in competitor results." });
     }
   });
@@ -184,23 +293,23 @@ export async function compareProducts(
   evidenceStatusByUrl: Record<string, "verified" | "incomplete" | "unverified"> = {},
   evidenceNoteByUrl: Record<string, string> = {},
 ): Promise<ComparisonResult> {
-  const expectedProducts = products.map((product) => product.name);
   const expectedUrls = products.map((product) => product.officialUrl);
   const schema = comparisonResultSchema(count).superRefine((result, ctx) => {
-    const resultNames = result.products.map((product) => product.product.name);
-    const resultUrls = result.products.map((product) => product.product.officialUrl);
-    if (resultNames.some((name, index) => name !== expectedProducts[index]) ||
-        resultUrls.some((url, index) => url !== expectedUrls[index])) {
-      ctx.addIssue({ code: "custom", path: ["products"], message: "Every product must appear once in subject-first order." });
+    if (!orderByProductIdentity(
+      result.products.map(({ product }) => product),
+      products,
+    )) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["products"],
+        message: "Every product must match one supplied product exactly once.",
+      });
     }
-    if (result.featureMatrix.productNames.some((name, index) => name !== expectedProducts[index])) {
-      ctx.addIssue({ code: "custom", path: ["featureMatrix", "productNames"], message: "Feature matrix columns must match the compared products in order." });
-    }
-    if (/market[\s-]*share|share of (?:the )?market/i.test(JSON.stringify(result))) {
+    if (containsMarketShareText(result)) {
       ctx.addIssue({ code: "custom", path: ["products"], message: "Market-share estimates are not allowed in comparison results." });
     }
   });
-  const result = await validateWithSingleRetry(
+  const providerResult = await validateWithSingleRetry(
     provider.name,
     () => provider.compare(
       products.map(({ name, officialUrl, oneLiner }) => ({ name, officialUrl, oneLiner })),
@@ -210,6 +319,26 @@ export async function compareProducts(
     ),
     schema,
   );
+  const productOrder = orderByProductIdentity(
+    providerResult.products.map(({ product }) => product),
+    products,
+  )!;
+  const result: ComparisonResult = {
+    ...providerResult,
+    products: productOrder.map((providerIndex, expectedIndex) => ({
+      ...providerResult.products[providerIndex]!,
+      product: products[expectedIndex]!,
+    })),
+    featureMatrix: {
+      ...providerResult.featureMatrix,
+      productNames: products.map(({ name }) => name),
+      features: providerResult.featureMatrix.features.map((feature) => ({
+        ...feature,
+        coverage: productOrder.map((providerIndex) => feature.coverage[providerIndex]!),
+        sourceUrls: productOrder.map((providerIndex) => feature.sourceUrls[providerIndex]!),
+      })),
+    },
+  };
   const unavailableProductUrls = new Set<string>();
   const citationsFor = (urls: string[], productUrl: string): string[] => {
     const allowed = new Set(sourceUrlsByUrl[productUrl] ?? []);
@@ -303,15 +432,32 @@ export async function createSwot(
   count: number,
 ): Promise<SwotResult> {
   const expected = comparisons.filter((comparison) => comparison.product.officialUrl !== subject.officialUrl);
+  if (expected.length !== count) {
+    throw new Error("SWOT input must contain exactly the requested number of competitors.");
+  }
   const schema = swotResultSchema(count).superRefine((result, ctx) => {
-    if (result.competitors.some((competitor, index) =>
-      competitor.productName !== expected[index]?.product.name ||
-      competitor.officialUrl !== expected[index]?.product.officialUrl)) {
-      ctx.addIssue({ code: "custom", path: ["competitors"], message: "SWOT entries must match each competitor exactly once." });
-    }
-    if (/market[\s-]*share|share of (?:the )?market/i.test(JSON.stringify(result))) {
+    if (containsMarketShareText(result)) {
       ctx.addIssue({ code: "custom", path: ["competitors"], message: "Market-share estimates are not allowed in SWOT results." });
     }
   });
-  return validateWithSingleRetry(provider.name, () => provider.swot(subject, comparisons, count), schema);
+  const result = await validateWithSingleRetry(
+    provider.name,
+    () => provider.swot(subject, comparisons, count),
+    schema,
+  );
+
+  const providerOrder = orderByProductIdentity(
+    result.competitors.map(({ productName, officialUrl }) => ({ name: productName, officialUrl })),
+    expected.map(({ product }) => product),
+  ) ?? expected.map((_, index) => index);
+  const entriesInExpectedOrder = providerOrder.map((providerIndex) => result.competitors[providerIndex]!);
+
+  return {
+    ...result,
+    competitors: entriesInExpectedOrder.map((entry, index) => ({
+      ...entry,
+      productName: expected[index]!.product.name,
+      officialUrl: expected[index]!.product.officialUrl,
+    })),
+  };
 }

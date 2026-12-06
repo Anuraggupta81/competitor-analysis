@@ -8,6 +8,7 @@ export type ProviderErrorAuditDetails = {
   quotaId?: string;
   limit?: string;
   retryDelay?: string;
+  operationStatus?: string;
   model: string;
   detail?: string;
 };
@@ -64,6 +65,48 @@ function stringsByKey(value: unknown, wanted: Set<string>, found: Map<string, st
   }
 }
 
+function firstStringByKey(value: unknown, wanted: Set<string>): string | undefined {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = firstStringByKey(item, wanted);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  const record = recordOf(value);
+  if (!record) return undefined;
+  for (const [key, child] of Object.entries(record)) {
+    const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (wanted.has(normalized) && typeof child === "string" && child.trim()) {
+      return child.trim();
+    }
+    const found = firstStringByKey(child, wanted);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+function firstNumberByKey(value: unknown, wanted: Set<string>): number | undefined {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = firstNumberByKey(item, wanted);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  const record = recordOf(value);
+  if (!record) return undefined;
+  for (const [key, child] of Object.entries(record)) {
+    const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (wanted.has(normalized) && typeof child === "number" && Number.isInteger(child)) {
+      return child;
+    }
+    const found = firstNumberByKey(child, wanted);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
 function headerRetryDelay(headers?: Headers): string | undefined {
   const value = headers?.get("retry-after")?.trim();
   if (!value) return undefined;
@@ -88,7 +131,7 @@ export function createProviderHttpError(
   const values = new Map<string, string>();
   stringsByKey(parsed, new Set([
     "code", "status", "quotametric", "quotaid", "quotavalue", "limit",
-    "quotalimit", "limitvalue", "retrydelay",
+    "quotalimit", "limitvalue", "retrydelay", "retryafter",
   ]), values);
   const root = recordOf(parsed);
   const providerError = recordOf(root?.error);
@@ -100,14 +143,18 @@ export function createProviderHttpError(
   const detail = typeof rawDetail === "string"
     ? sanitize(rawDetail)
     : rawDetail === undefined ? undefined : sanitize(JSON.stringify(rawDetail));
-  const retryDelay = values.get("retrydelay") ?? headerRetryDelay(headers);
+  const retryDelay = values.get("retrydelay") ?? values.get("retryafter") ?? headerRetryDelay(headers);
+  const statusText = values.get("status");
+  const code = values.get("code") ?? (
+    statusText && !/^(?:\d+|failed|completed|processing|queued)$/i.test(statusText)
+      ? statusText
+      : undefined
+  );
   const auditDetails: ProviderErrorAuditDetails = {
     provider,
     status,
     model,
-    ...(values.get("code") ?? values.get("status")
-      ? { code: values.get("code") ?? values.get("status") }
-      : {}),
+    ...(code ? { code } : {}),
     ...(values.get("quotametric") ? { quotaMetric: values.get("quotametric") } : {}),
     ...(values.get("quotaid") ? { quotaId: values.get("quotaid") } : {}),
     ...(values.get("quotavalue") ?? values.get("limit") ?? values.get("quotalimit") ?? values.get("limitvalue")
@@ -147,6 +194,50 @@ export function createProviderHttpError(
   }
 
   return new ProviderRequestError(message, { auditDetails });
+}
+
+export function createProviderOperationFailure(
+  provider: ProviderNameForErrors,
+  model: string,
+  response: unknown,
+  fallback: string,
+): ProviderRequestError {
+  const values = new Map<string, string>();
+  stringsByKey(response, new Set([
+    "code", "quotametric", "quotaid", "quotavalue", "limit", "quotalimit",
+    "limitvalue", "retrydelay", "retryafter",
+  ]), values);
+  const status = firstNumberByKey(response, new Set(["httpstatus", "statuscode", "responsecode", "status"]));
+  const detailValue = firstStringByKey(response, new Set(["message", "reason", "detail", "details", "error_description"]));
+  const detail = detailValue ? sanitize(detailValue) : undefined;
+  const operationStatus = firstStringByKey(response, new Set(["status"]));
+  const retryDelay = values.get("retrydelay") ?? values.get("retryafter");
+
+  if (status !== undefined && status >= 400 && status <= 599) {
+    const httpError = createProviderHttpError(provider, status, model, JSON.stringify(response));
+    const auditDetails: ProviderErrorAuditDetails = {
+      ...(httpError.auditDetails ?? { provider, status, model }),
+      operationStatus: operationStatus ?? "failed",
+      ...(detail ? { detail } : {}),
+      ...(retryDelay ? { retryDelay } : {}),
+    };
+    return new ProviderRequestError(`${fallback}: ${httpError.message}`, { auditDetails });
+  }
+
+  const auditDetails: ProviderErrorAuditDetails = {
+    provider,
+    model,
+    operationStatus: operationStatus ?? "failed",
+    ...(values.get("code") ? { code: values.get("code") } : {}),
+    ...(values.get("quotametric") ? { quotaMetric: values.get("quotametric") } : {}),
+    ...(values.get("quotaid") ? { quotaId: values.get("quotaid") } : {}),
+    ...(values.get("quotavalue") ?? values.get("limit") ?? values.get("quotalimit") ?? values.get("limitvalue")
+      ? { limit: values.get("quotavalue") ?? values.get("limit") ?? values.get("quotalimit") ?? values.get("limitvalue") }
+      : {}),
+    ...(retryDelay ? { retryDelay } : {}),
+    ...(detail ? { detail } : {}),
+  };
+  return new ProviderRequestError(`${fallback}${detail ? `: ${detail}` : " Firecrawl returned no failure detail."}`, { auditDetails });
 }
 
 export function providerAuditError(error: unknown, fallback: string, model: string | null): string {
