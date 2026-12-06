@@ -204,65 +204,6 @@ test("Firecrawl HTTP 429 exposes safe quota and retry details", async () => {
   assert.equal(requests, 1, "HTTP 429 responses are not retried");
 });
 
-test("Firecrawl failed Agent jobs preserve safe error, stop reason, and credits used", async () => {
-  let agentCalls = 0;
-  const discovery = {
-    subject: { ...subject, searchEvidenceUrls: [searchSources[0]!.url] },
-    competitors: competitors.map((product, index) => ({
-      ...product,
-      searchEvidenceUrls: [searchSources[index + 1]!.url],
-    })),
-  };
-  const provider = createFirecrawlAnalysisProvider({
-    pollIntervalMs: 1,
-    agentMaxCredits: 50,
-    proxy: async (path, options) => {
-      if (path === "/search") return jsonResponse({ web: searchSources });
-      if (path === "/agent" && options.method === "POST") {
-        agentCalls += 1;
-        return agentCalls === 1
-          ? jsonResponse({ status: "completed", data: discovery })
-          : jsonResponse({ id: "failed-job", status: "processing" });
-      }
-      if (path === "/agent/failed-job" && options.method === "GET") {
-        return jsonResponse({
-          success: true,
-          status: "failed",
-          error: "Job stopped at its credit limit. Details: https://private.example/path",
-          stopReason: "credit_limit_reached",
-          creditsUsed: 50,
-        });
-      }
-      throw new Error(`Unexpected test endpoint ${options.method} ${path}`);
-    },
-  });
-
-  const found = await findCompetitors(provider, "url", "https://subject.example.com/", 2);
-  const products = [found.subject, ...found.competitors];
-  await assert.rejects(
-    provider.compare(
-      products,
-      Object.fromEntries(products.map((product) => [product.officialUrl, "Public product evidence."])),
-      2,
-      Object.fromEntries(products.map((product) => [product.officialUrl, [product.officialUrl]])),
-    ),
-    (error: unknown) => {
-      assert.ok(error instanceof ProviderRequestError);
-      assert.equal(error.message, "Firecrawl Agent hit a credit limit during compare. Reported credits used: 50. Provider detail: Job stopped at its credit limit. Details: [URL]");
-      assert.deepEqual(error.auditDetails, {
-        provider: "Firecrawl",
-        model: "spark-2",
-        code: "credit_limit_reached",
-        stopReason: "credit_limit_reached",
-        creditsUsed: 50,
-        detail: "Job stopped at its credit limit. Details: [URL]",
-      });
-      assert.doesNotMatch(error.message + JSON.stringify(error.auditDetails), /private\.example/);
-      return true;
-    },
-  );
-});
-
 test("Firecrawl HTTP 400 keeps the provider's schema validation detail", async () => {
   let requests = 0;
   const provider = createFirecrawlAnalysisProvider({
@@ -357,39 +298,6 @@ test("Firecrawl retries invalid structured Agent output exactly once", async () 
   const found = await findCompetitors(provider, "url", "https://subject.example.com/", 2);
   assert.equal(found.competitors.length, 2);
   assert.equal(agentCalls, 2);
-});
-
-test("Firecrawl comparison retries market-share content with targeted correction feedback", async () => {
-  const products = [subject, ...competitors];
-  const sourceUrlsByUrl = Object.fromEntries(products.map((product) => [product.officialUrl, [product.officialUrl]]));
-  const pageTextByUrl = Object.fromEntries(products.map((product) => [product.officialUrl, "Public product evidence."]));
-  let agentCalls = 0;
-  let retryPrompt = "";
-  const provider = createFirecrawlAnalysisProvider({
-    proxy: async (path, options) => {
-      if (path === "/agent" && options.method === "POST") {
-        agentCalls += 1;
-        if (agentCalls === 1) {
-          const invalid = comparisonFixture(products);
-          const outputProducts = invalid.products as Array<Record<string, unknown>>;
-          outputProducts[0] = {
-            ...outputProducts[0],
-            marketPosition: { text: "Market share is not stated.", sourceUrls: [subject.officialUrl] },
-          };
-          return jsonResponse({ status: "completed", data: invalid });
-        }
-        retryPrompt = String(options.body?.prompt);
-        return jsonResponse({ status: "completed", data: comparisonFixture(products) });
-      }
-      throw new Error("Unexpected test endpoint");
-    },
-  });
-
-  const result = await provider.compare(products, pageTextByUrl, 2, sourceUrlsByUrl);
-  assert.equal((result as { products: unknown[] }).products.length, 3);
-  assert.equal(agentCalls, 2);
-  assert.match(retryPrompt, /Market-share content is prohibited in comparison; omit the topic completely/);
-  assert.ok(retryPrompt.length <= 9_000);
 });
 
 test("Firecrawl retries a transient network error once but never retries a provider 4xx", async () => {

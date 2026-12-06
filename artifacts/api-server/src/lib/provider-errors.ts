@@ -10,8 +10,6 @@ export type ProviderErrorAuditDetails = {
   retryDelay?: string;
   model: string;
   detail?: string;
-  stopReason?: string;
-  creditsUsed?: number;
 };
 
 export class ProviderRequestError extends Error {
@@ -46,10 +44,6 @@ function sanitize(value: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 320);
-}
-
-export function sanitizeProviderDetail(value: string): string {
-  return sanitize(value);
 }
 
 function stringsByKey(value: unknown, wanted: Set<string>, found: Map<string, string>): void {
