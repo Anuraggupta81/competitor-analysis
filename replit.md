@@ -10,9 +10,9 @@ A Google-authenticated competitor research portal for marketers. Phases one thro
 - AI actions use the fixed AI service identity and are attributed to the logged-in human they act for. This is attribution, not Google impersonation or authorization to Gmail/other Google APIs.
 - Mapping history must never be deleted: deactivate an old assignment and insert a new row. AI actions use the fixed service identity, and audit rows are append-only.
 - The admin workspace includes Users, All comparisons, AI activity, and Settings. Its maximum and default competitor counts are stored in `app_settings` and read afresh for every comparison.
-- The pipeline has five audited stages and records result JSON, progress, provider/model attribution, Tavily citations, and the competitor count used. Google grounding HTML and raw sources remain transient and are never stored in PostgreSQL. A stuck-run sweeper marks runs older than ten minutes as failed.
-- `SEARCH_PROVIDER` defaults to `tavily`; it is used only for competitor discovery. Tavily Search uses basic depth and never uses Tavily Research. Tavily results are structured by Gemini. `SEARCH_PROVIDER=gemini` uses Gemini Google Search grounding only for discovery.
-- `AI_PROVIDER` defaults to `gemini`; Gemini performs comparison and SWOT without Google Search grounding. `openai` selects OpenAI for comparison and SWOT. `mock` makes no AI or web-search calls and bypasses both providers. Missing keys fail clearly without fallback. Provider requests time out after 90 seconds, Tavily Search after 30 seconds, and the full pipeline fails within 4 minutes 40 seconds. `DAILY_LIMIT` defaults to 10 comparisons per rolling 24 hours; admins are exempt.
+- The pipeline has five audited stages and records result JSON, progress, provider/model attribution, Firecrawl search citations, and the competitor count used. Grounded search sources are normalized before display; Google grounding HTML is never stored in PostgreSQL. A stuck-run sweeper marks runs older than ten minutes as failed.
+- `SEARCH_PROVIDER` defaults to `firecrawl`; it is used for competitor discovery. `AI_PROVIDER=firecrawl` uses Firecrawl Agent for competitor selection, comparison, and SWOT. Firecrawl Search results are supplied to the discovery Agent, and analysis Agents are constrained to public vendor pages allowed by the safe reader. Each Agent job has a configurable `FIRECRAWL_AGENT_MAX_CREDITS` cap (default 50). The connected Firecrawl integration is required; no Firecrawl API key is stored in app secrets.
+- `AI_PROVIDER` defaults to `firecrawl`; both `AI_PROVIDER` and `SEARCH_PROVIDER` must be `firecrawl` for the Firecrawl pipeline. Legacy `gemini` and `openai` analysis providers and `tavily` or Gemini discovery remain available when explicitly selected. `mock` makes no AI or web-search calls and bypasses both providers. Missing credentials or integration access fail clearly without fallback. Provider requests time out after 90 seconds and Firecrawl Search after 30 seconds; the full pipeline fails within 4 minutes 40 seconds. `DAILY_LIMIT` defaults to 10 comparisons per rolling 24 hours; admins are exempt.
 - The website reader checks robots.txt, limits content and redirects, pins each resolved public IP during the fetch, caches pages for 24 hours, and marks unreadable sites as limited data. Website text is untrusted prompt input. Do not generate or display market-share claims.
 - `APP_DATABASE_URL` is the only connection for normal application queries and must authenticate as `app_runtime`. Startup refuses superuser, `BYPASSRLS`, role/database creation, table ownership, missing forced RLS, or table DELETE access. `DATABASE_URL` is owner-only for schema migrations, provisioning, and idempotent startup seeds.
 - Every application SQL transaction sets transaction-local RLS context. The context helpers are mandatory; do not issue direct unscoped queries against RLS-protected tables.
@@ -20,7 +20,7 @@ A Google-authenticated competitor research portal for marketers. Phases one thro
 ## Run & operate
 
 - `pnpm run typecheck` — check the whole workspace.
-- `pnpm --filter @workspace/api-server run test:phase4` — run mocked Tavily/Gemini/OpenAI provider, output-validation, competitor-count, and safe-reader unit tests.
+- `pnpm --filter @workspace/api-server run test:phase4` — run mocked Firecrawl/Tavily/Gemini/OpenAI provider, output-validation, competitor-count, and safe-reader unit tests.
 - `pnpm --filter @workspace/api-server run test:phase3:integration` — run the API integration suite through the restricted runtime login; test fixtures use `example.invalid` identities and are owner-cleaned.
 - `pnpm --filter @workspace/competitor-lens run lint`, `typecheck`, and `test` — run strict frontend checks, component tests, and axe scans.
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate hooks and validators after API contract changes.
@@ -38,10 +38,12 @@ Secrets (never commit values):
 - `SESSION_SECRET`: strong session-signing secret.
 - `ADMIN_EMAILS`: comma-separated human admin email addresses, matched case-insensitively.
 - `AI_SERVICE_EMAIL`: optional AI service identity email; defaults to the service address specified in the product requirements (see `auth-config.ts`).
-- `TAVILY_API_KEY`: required when `SEARCH_PROVIDER=tavily` and `AI_PROVIDER` is not `mock`.
-- `SEARCH_PROVIDER`: optional `tavily` or `gemini`; defaults to `tavily`. Tavily Search is used only for finding competitors.
-- `AI_PROVIDER`: optional `gemini`, `openai`, or `mock`; defaults to `gemini`. Mock performs no external AI or search calls.
-- `GEMINI_API_KEY`: owner's Google AI Studio key; required for Gemini analysis, and also for Tavily-result structuring or Gemini grounding search.
+- `SEARCH_PROVIDER`: optional `firecrawl`, `tavily`, or `gemini`; defaults to `firecrawl`. Firecrawl Search is used only for finding competitors.
+- `AI_PROVIDER`: optional `firecrawl`, `gemini`, `openai`, or `mock`; defaults to `firecrawl`. Mock performs no external AI or search calls.
+- Firecrawl integration: connect the Firecrawl API integration in Replit. The app accesses it through the managed connector; do not add or hard-code a Firecrawl API key.
+- `FIRECRAWL_AGENT_MAX_CREDITS`: optional non-secret maximum credits per Firecrawl Agent job; defaults to `50`.
+- `TAVILY_API_KEY`: required only when `SEARCH_PROVIDER=tavily` and the pipeline is not mock.
+- `GEMINI_API_KEY`: owner's Google AI Studio key; required for Gemini analysis, Gemini Search grounding, or Tavily-result structuring.
 - `GEMINI_MODEL`: optional Gemini text-generation model override; defaults to `gemini-3.8-flash`.
 - `OPENAI_API_KEY`: required only when `AI_PROVIDER=openai`; `OPENAI_MODEL` optionally selects the Responses API model and defaults to `gpt-4o-mini`.
 

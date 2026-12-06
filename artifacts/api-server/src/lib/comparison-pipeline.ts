@@ -181,7 +181,7 @@ async function visibleMockStep(provider: string, signal: AbortSignal): Promise<v
 
 export async function runComparisonPipeline(request: PipelineRequest): Promise<void> {
   const actorEmail = serviceEmail();
-  let providerName = process.env.AI_PROVIDER?.trim().toLowerCase() || "gemini";
+  let providerName = process.env.AI_PROVIDER?.trim().toLowerCase() || "firecrawl";
   let model: string | null = null;
   let provider: AnalysisProvider | undefined;
   let action: AuditAction = "find_competitors";

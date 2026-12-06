@@ -12,9 +12,10 @@ import {
 import { MockAnalysisProvider } from "./mock-analysis-provider";
 import { createGeminiGroundedSearchProvider, createProviderAdapter } from "./provider-adapters";
 import { createTavilySearchProvider, type TavilySearchEvidence } from "./tavily-search-provider";
+import { createFirecrawlAnalysisProvider, type FirecrawlProxy } from "./firecrawl-analysis-provider";
 
-export type ProviderName = "mock" | "gemini" | "openai";
-export type SearchProviderName = "tavily" | "gemini";
+export type ProviderName = "mock" | "gemini" | "openai" | "firecrawl";
+export type SearchProviderName = "tavily" | "gemini" | "firecrawl";
 export type ProviderUsage = { inputTokens: number; outputTokens: number };
 export type { TavilySearchEvidence } from "./tavily-search-provider";
 export const MOCK_MODEL = "mock-competitor-lens-v1";
@@ -39,25 +40,35 @@ export interface AnalysisProvider {
 }
 
 export function getProviderName(): ProviderName {
-  const configured = process.env.AI_PROVIDER?.trim().toLowerCase() || "gemini";
-  if (configured === "mock" || configured === "gemini" || configured === "openai") return configured;
-  throw new Error("AI_PROVIDER must be mock, gemini, or openai.");
+  const configured = process.env.AI_PROVIDER?.trim().toLowerCase() || "firecrawl";
+  if (configured === "mock" || configured === "gemini" || configured === "openai" || configured === "firecrawl") return configured;
+  throw new Error("AI_PROVIDER must be mock, gemini, openai, or firecrawl.");
 }
 
 export function getSearchProviderName(): SearchProviderName {
-  const configured = process.env.SEARCH_PROVIDER?.trim().toLowerCase() || "tavily";
-  if (configured === "tavily" || configured === "gemini") return configured;
-  throw new Error("SEARCH_PROVIDER must be tavily or gemini.");
+  const configured = process.env.SEARCH_PROVIDER?.trim().toLowerCase() || "firecrawl";
+  if (configured === "tavily" || configured === "gemini" || configured === "firecrawl") return configured;
+  throw new Error("SEARCH_PROVIDER must be tavily, gemini, or firecrawl.");
 }
 
 export function createAnalysisProvider(
   name = getProviderName(),
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; firecrawlProxy?: FirecrawlProxy } = {},
 ): AnalysisProvider {
   if (name === "mock") return new MockAnalysisProvider();
 
-  const analysis = createProviderAdapter(name, { signal: options.signal });
   const searchProviderName = getSearchProviderName();
+  if (name === "firecrawl" || searchProviderName === "firecrawl") {
+    if (name !== "firecrawl" || searchProviderName !== "firecrawl") {
+      throw new Error("Set both AI_PROVIDER and SEARCH_PROVIDER to firecrawl to use Firecrawl for the full pipeline.");
+    }
+    return createFirecrawlAnalysisProvider({
+      signal: options.signal,
+      ...(options.firecrawlProxy ? { proxy: options.firecrawlProxy } : {}),
+    });
+  }
+
+  const analysis = createProviderAdapter(name, { signal: options.signal });
   const discovery = searchProviderName === "gemini"
     ? createGeminiGroundedSearchProvider({ signal: options.signal })
     : createTavilySearchProvider(createProviderAdapter("gemini", { signal: options.signal }), {

@@ -8,13 +8,14 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "test:phase3": "tsx --test src/lib/phase3.test.ts",
-    "test:phase4": "tsx --test src/lib/phase3.test.ts src/lib/provider-adapters.test.ts src/lib/tavily-search-provider.test.ts",
+    "test:phase4": "tsx --test src/lib/phase3.test.ts src/lib/provider-adapters.test.ts src/lib/tavily-search-provider.test.ts src/lib/firecrawl-analysis-provider.test.ts",
     "test:reports": "tsx --test src/lib/comparison-report.test.ts",
     "test:phase3:integration": "tsx --test src/integration/phase3-api.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
+    "@replit/connectors-sdk": "^0.7.0",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "cheerio": "^1.2.0",

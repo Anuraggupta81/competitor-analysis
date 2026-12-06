@@ -490,7 +490,7 @@ components:
             triggered: { type: boolean }
     ProviderName:
       type: string
-      enum: [mock, tavily, gemini, openai]
+      enum: [mock, gemini, openai, firecrawl]
     ComparisonInputType:
       type: string
       enum: [url, text]

@@ -33,7 +33,7 @@ const api = vi.hoisted(() => {
       dailyLimit: 10,
       usedToday: 0,
       remainingToday: 10,
-      provider: "tavily",
+      provider: "firecrawl",
       aiServiceEmail: "adminaibatch6@gmail.com",
     },
     isLoading: false,
@@ -125,7 +125,7 @@ describe("changed workspace screens", () => {
   it("renders the dashboard with accessible competitor controls and no axe violations", async () => {
     const { container } = renderWithQueryClient(<DashboardPage />);
     expect(screen.getByRole("spinbutton", { name: "Competitors" })).toBeTruthy();
-    expect(screen.getByTestId("badge-provider").textContent).toContain("Live · Tavily");
+    expect(screen.getByTestId("badge-provider").textContent).toContain("Live · Firecrawl");
     expect(screen.getByRole("heading", { name: /See the field clearly/ })).toBeTruthy();
     await expectWcag22AaClean(container);
   });

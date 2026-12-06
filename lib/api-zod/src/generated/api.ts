@@ -244,7 +244,7 @@ export const GetComparisonSettingsResponse = zod.object({
   "dailyLimit": zod.int().min(1),
   "usedToday": zod.int().min(getComparisonSettingsResponseUsedTodayMin),
   "remainingToday": zod.int().min(getComparisonSettingsResponseRemainingTodayMin),
-  "provider": zod.enum(['mock', 'tavily', 'gemini', 'openai']),
+  "provider": zod.enum(['mock', 'gemini', 'openai', 'firecrawl']),
   "aiServiceEmail": zod.string()
 })
 
@@ -461,7 +461,7 @@ export const GetAdminSettingsResponse = zod.object({
   "dailyLimit": zod.int().min(1),
   "usedToday": zod.int().min(getAdminSettingsResponseOneUsedTodayMin),
   "remainingToday": zod.int().min(getAdminSettingsResponseOneRemainingTodayMin),
-  "provider": zod.enum(['mock', 'tavily', 'gemini', 'openai']),
+  "provider": zod.enum(['mock', 'gemini', 'openai', 'firecrawl']),
   "aiServiceEmail": zod.string()
 }).and(zod.object({
   "description": zod.string(),
@@ -498,7 +498,7 @@ export const UpdateAdminSettingsResponse = zod.object({
   "dailyLimit": zod.int().min(1),
   "usedToday": zod.int().min(updateAdminSettingsResponseOneUsedTodayMin),
   "remainingToday": zod.int().min(updateAdminSettingsResponseOneRemainingTodayMin),
-  "provider": zod.enum(['mock', 'tavily', 'gemini', 'openai']),
+  "provider": zod.enum(['mock', 'gemini', 'openai', 'firecrawl']),
   "aiServiceEmail": zod.string()
 }).and(zod.object({
   "description": zod.string(),

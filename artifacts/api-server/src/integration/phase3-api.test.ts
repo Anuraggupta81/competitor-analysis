@@ -51,8 +51,8 @@ async function startApiServer(options: {
   dailyLimit?: string;
   mockFailureAt?: string;
   mockWebsiteFailureHost?: string;
-  aiProvider?: "mock" | "gemini" | "openai";
-  searchProvider?: "tavily" | "gemini";
+  aiProvider?: "mock" | "gemini" | "openai" | "firecrawl";
+  searchProvider?: "tavily" | "gemini" | "firecrawl";
   liveWebsiteReader?: boolean;
 }): Promise<ApiServer> {
   const port = await reservePort();
@@ -63,7 +63,7 @@ async function startApiServer(options: {
       NODE_ENV: "test",
       PORT: String(port),
       AI_PROVIDER: options.aiProvider ?? "mock",
-      SEARCH_PROVIDER: options.searchProvider ?? "tavily",
+      SEARCH_PROVIDER: options.searchProvider ?? "firecrawl",
       DAILY_LIMIT: options.dailyLimit ?? "2",
       MOCK_WEBSITE_READER: options.liveWebsiteReader ? "" : "empty",
       TEST_AUTH_SECRET: options.testSecret,

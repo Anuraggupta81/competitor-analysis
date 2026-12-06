@@ -25,6 +25,7 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-AI_PROVIDER = "gemini"
+AI_PROVIDER = "firecrawl"
 GEMINI_MODEL = "gemini-3.8-flash"
-SEARCH_PROVIDER = "tavily"
+SEARCH_PROVIDER = "firecrawl"
+FIRECRAWL_AGENT_MAX_CREDITS = "50"

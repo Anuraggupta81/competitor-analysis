@@ -267,9 +267,9 @@ export type ProviderName = typeof ProviderName[keyof typeof ProviderName];
 
 export const ProviderName = {
   mock: 'mock',
-  tavily: 'tavily',
   gemini: 'gemini',
   openai: 'openai',
+  firecrawl: 'firecrawl',
 } as const;
 
 export type ComparisonInputType = typeof ComparisonInputType[keyof typeof ComparisonInputType];

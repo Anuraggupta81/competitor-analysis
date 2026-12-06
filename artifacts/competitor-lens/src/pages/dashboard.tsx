@@ -49,7 +49,7 @@ function statusTone(status: string) {
 function providerLabel(provider?: string | null) {
   if (provider === "openai") return "Live · OpenAI";
   if (provider === "gemini") return "Demo · Gemini";
-  if (provider === "tavily") return "Live · Tavily";
+  if (provider === "firecrawl") return "Live · Firecrawl";
   return "Demo · Mock";
 }
 
@@ -177,7 +177,7 @@ export default function DashboardPage() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-2 rounded-full border border-white/20 bg-[#0D3433] px-3 py-1.5 text-[11px] font-semibold text-[#FFC266] sm:inline-flex" data-testid="badge-provider"><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${settings.data?.provider === "openai" || settings.data?.provider === "tavily" ? "bg-[#3F6B1C]" : "bg-[#FFC266]"}`} />{providerLabel(settings.data?.provider)}</span>
+          <span className="hidden items-center gap-2 rounded-full border border-white/20 bg-[#0D3433] px-3 py-1.5 text-[11px] font-semibold text-[#FFC266] sm:inline-flex" data-testid="badge-provider"><span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${settings.data?.provider === "openai" || settings.data?.provider === "firecrawl" ? "bg-[#3F6B1C]" : "bg-[#FFC266]"}`} />{providerLabel(settings.data?.provider)}</span>
           <div className="relative">
             <button onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} data-testid="button-account-menu" className="flex items-center gap-2 rounded-full p-1 pr-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC266]">
               <Avatar className="h-8 w-8 ring-2 ring-[#D9EEEC]"><AvatarImage src={user.avatarUrl ?? undefined} alt="" referrerPolicy="no-referrer" /><AvatarFallback className="bg-[#0B7570] text-[10px] font-bold text-white">{initials(user.name)}</AvatarFallback></Avatar>

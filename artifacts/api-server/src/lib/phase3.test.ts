@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { AnalysisProvider } from "./analysis-provider";
-import { compareProducts, createAnalysisProvider, createSwot, findCompetitors, getProviderName } from "./analysis-provider";
+import { compareProducts, createAnalysisProvider, createSwot, findCompetitors, getProviderName, getSearchProviderName } from "./analysis-provider";
 import { validateComparisonInput, isPrivateOrInternalIp } from "./comparison-input";
 import { normalizeDefaultCompetitorCount, normalizeMaximumCompetitorCount } from "./application-settings";
 import { MockAnalysisProvider } from "./mock-analysis-provider";
@@ -31,11 +31,14 @@ test("maximum and default competitor settings clamp to the supported range", () 
 
 test("provider and daily limit settings use dynamic environment values and safe defaults", () => {
   const oldProvider = process.env.AI_PROVIDER;
+  const oldSearchProvider = process.env.SEARCH_PROVIDER;
   const oldLimit = process.env.DAILY_LIMIT;
   try {
     delete process.env.AI_PROVIDER;
+    delete process.env.SEARCH_PROVIDER;
     delete process.env.DAILY_LIMIT;
-    assert.equal(getProviderName(), "gemini");
+    assert.equal(getProviderName(), "firecrawl");
+    assert.equal(getSearchProviderName(), "firecrawl");
     assert.equal(dailyLimit(), 10);
     process.env.AI_PROVIDER = " OpenAI ";
     process.env.DAILY_LIMIT = "7";
@@ -43,13 +46,33 @@ test("provider and daily limit settings use dynamic environment values and safe 
     assert.equal(dailyLimit(), 7);
     process.env.AI_PROVIDER = "unsupported";
     process.env.DAILY_LIMIT = "0";
-    assert.throws(() => getProviderName(), /AI_PROVIDER must be mock, gemini, or openai/);
+    assert.throws(() => getProviderName(), /AI_PROVIDER must be mock, gemini, openai, or firecrawl/);
     assert.equal(dailyLimit(), 10);
   } finally {
     if (oldProvider === undefined) delete process.env.AI_PROVIDER;
     else process.env.AI_PROVIDER = oldProvider;
+    if (oldSearchProvider === undefined) delete process.env.SEARCH_PROVIDER;
+    else process.env.SEARCH_PROVIDER = oldSearchProvider;
     if (oldLimit === undefined) delete process.env.DAILY_LIMIT;
     else process.env.DAILY_LIMIT = oldLimit;
+  }
+});
+
+test("Firecrawl is the combined search and analysis provider", () => {
+  const oldProvider = process.env.AI_PROVIDER;
+  const oldSearchProvider = process.env.SEARCH_PROVIDER;
+  try {
+    process.env.AI_PROVIDER = "firecrawl";
+    process.env.SEARCH_PROVIDER = "firecrawl";
+    const provider = createAnalysisProvider();
+    assert.equal(provider.name, "firecrawl");
+    assert.equal(provider.searchProviderName, "firecrawl");
+    assert.equal(provider.model, "spark-2");
+  } finally {
+    if (oldProvider === undefined) delete process.env.AI_PROVIDER;
+    else process.env.AI_PROVIDER = oldProvider;
+    if (oldSearchProvider === undefined) delete process.env.SEARCH_PROVIDER;
+    else process.env.SEARCH_PROVIDER = oldSearchProvider;
   }
 });
 

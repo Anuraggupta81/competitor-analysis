@@ -1,4 +1,4 @@
-export type ProviderNameForErrors = "Tavily" | "Gemini" | "OpenAI";
+export type ProviderNameForErrors = "Tavily" | "Gemini" | "OpenAI" | "Firecrawl";
 
 export type ProviderErrorAuditDetails = {
   provider: ProviderNameForErrors;
@@ -10,6 +10,8 @@ export type ProviderErrorAuditDetails = {
   retryDelay?: string;
   model: string;
   detail?: string;
+  stopReason?: string;
+  creditsUsed?: number;
 };
 
 export class ProviderRequestError extends Error {
@@ -39,10 +41,15 @@ function sanitize(value: string): string {
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted email]")
     .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, "[redacted phone]")
     .replace(/\b(?:Bearer\s+)?(?:tvly|tavily)[-_][A-Za-z0-9._-]{8,}\b/gi, "[redacted key]")
+    .replace(/\bfc-[A-Za-z0-9_-]{8,}\b/gi, "[redacted key]")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 320);
+}
+
+export function sanitizeProviderDetail(value: string): string {
+  return sanitize(value);
 }
 
 function stringsByKey(value: unknown, wanted: Set<string>, found: Map<string, string>): void {
@@ -92,10 +99,13 @@ export function createProviderHttpError(
   const root = recordOf(parsed);
   const providerError = recordOf(root?.error);
   const detailRecord = recordOf(root?.detail);
-  const rawDetail = providerError?.message ?? detailRecord?.error ??
-    (typeof root?.error === "string" ? root.error : undefined) ?? root?.message ??
-    (typeof root?.detail === "string" ? root.detail : undefined);
-  const detail = typeof rawDetail === "string" ? sanitize(rawDetail) : undefined;
+  const rawDetail = providerError?.message ?? providerError?.details ?? providerError?.detail ??
+    detailRecord?.message ?? detailRecord?.error ?? root?.details ?? root?.error_description ??
+    (typeof root?.detail === "string" ? root.detail : undefined) ??
+    (typeof root?.error === "string" ? root.error : undefined) ?? root?.message;
+  const detail = typeof rawDetail === "string"
+    ? sanitize(rawDetail)
+    : rawDetail === undefined ? undefined : sanitize(JSON.stringify(rawDetail));
   const retryDelay = values.get("retrydelay") ?? headerRetryDelay(headers);
   const auditDetails: ProviderErrorAuditDetails = {
     provider,
@@ -123,12 +133,21 @@ export function createProviderHttpError(
   } else if (status === 429 && provider === "Tavily" &&
       /monthly|credit/i.test(`${detail ?? ""} ${auditDetails.quotaMetric ?? ""} ${auditDetails.quotaId ?? ""}`)) {
     message = "Tavily monthly credits used up.";
+  } else if ((status === 402 || status === 429) && provider === "Firecrawl" &&
+      /credit|payment|usage/i.test(`${detail ?? ""} ${auditDetails.quotaMetric ?? ""} ${auditDetails.quotaId ?? ""}`)) {
+    message = `Firecrawl credits or usage limit reached${retryDelay ? `, try again in ${retryDelay}` : ""}.`;
+  } else if (status === 402 && provider === "Firecrawl") {
+    message = "Firecrawl credits are exhausted or billing is required.";
+  } else if (status === 429 && provider === "Firecrawl") {
+    message = `Firecrawl rate limit reached${retryDelay ? `, try again in ${retryDelay}` : ""}.`;
   } else if (status === 429) {
     message = `${provider} rate limit or quota reached for ${model}${retryDelay ? `, try again in ${retryDelay}` : ""}.`;
   } else if (status === 400) {
     message = `${provider} rejected the request (HTTP 400)${detail ? `: ${detail}` : "."}`;
   } else if (status === 401 || status === 403) {
-    message = `${provider} rejected the configured API key (HTTP ${status}). Check the provider key and account access.`;
+    message = provider === "Firecrawl"
+      ? `Firecrawl connection was rejected (HTTP ${status}). Reconnect the integration or check account access.`
+      : `${provider} rejected the configured API key (HTTP ${status}). Check the provider key and account access.`;
   } else {
     message = `${provider} request failed (HTTP ${status})${detail ? `: ${detail}` : "."}`;
   }
