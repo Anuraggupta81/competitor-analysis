@@ -10,10 +10,15 @@ This skill produces a small, reviewable spec package for one feature or product 
 1. **Requirements** – what the feature must do, for whom, and what is out of scope.
 2. **Mockups** – one HTML screen per distinct view, including its states.
 3. **Acceptance criteria** – Gherkin scenarios in plain English, in two required sections: **Functional AC** and **UI AC**.
+4. **Solution design** – an end-to-end technical design: static design (components, data model, interfaces) and sequence design (Mermaid sequence diagrams per key flow), delivered as Markdown and as a shareable .docx.
 
-The three parts stay linked by IDs (FR-, SCR-, AC-) so anyone can trace a requirement to the screen it appears on and the scenarios that test it.
+The four parts stay linked by IDs (FR-, BR-, SCR-, AC-) so anyone can trace a requirement to the screen it appears on, the scenarios that test it, and the components that deliver it.
 
-The **requirements-analyst** agent (`~/.claude/agents/requirements-analyst.md`) is the usual way to run this skill end to end. You can also follow these steps yourself.
+Two agents run the skill:
+- **requirements-analyst** (`~/.claude/agents/requirements-analyst.md`) produces parts 1–3.
+- **solution-architect** (`~/.claude/agents/solution-architect.md`) produces part 4 from the finished spec. Run it after the analyst finishes, from the main session. Agents cannot start other agents, so the handoff goes through the main session.
+
+You can also follow these steps yourself.
 
 ## Output location
 
@@ -23,6 +28,8 @@ Unless the user names a location, write everything under the project in:
 docs/specs/<feature-slug>/
 ├── requirements.md
 ├── acceptance-criteria.md
+├── solution-design.md
+├── solution-design.docx
 └── mockups/
     ├── index.html          # links to every screen and state
     ├── SCR-01-<name>.html
@@ -198,12 +205,87 @@ Check the package against this list and fix anything that fails:
 - [ ] Assumptions and open questions are listed, not hidden in the scenarios.
 - [ ] The traceability table has no gaps, or the gaps are listed.
 
+## Step 5 – Solution design (solution-architect agent)
+
+Run this step only after Steps 1–4 are complete and the spec is consistent. The solution architect designs against the finished spec, so a late change to requirements means re-running the design.
+
+Ask the solution-architect agent to read `docs/specs/<feature-slug>/` and write `solution-design.md` and `solution-design.docx` in the same folder. The agent follows the structure below; use it as the checklist when reviewing its output.
+
+### Structure of solution-design.md
+
+```markdown
+# <Feature name> – Solution Design
+
+## 1. Overview
+Purpose, scope, and the requirements it satisfies (FR IDs).
+
+## 2. Architecture at a glance
+A short paragraph and a component diagram (Mermaid `flowchart` or `graph`).
+
+## 3. Static design
+### 3.1 Components
+| Component | Responsibility | Reuses / New | Covers |
+|---|---|---|---|
+### 3.2 Data model
+Entities with key fields and relationships (Mermaid `erDiagram` where useful).
+### 3.3 Interfaces
+| Method | Path or event | Purpose | Request | Response | Errors | Covers |
+|---|---|---|---|---|---|---|
+### 3.4 Security and access
+Who may call what, and where the check is enforced.
+### 3.5 Deployment and dependencies
+Runtime, external services, configuration and secrets handling (names only, never values).
+
+## 4. Sequence design
+One subsection per key flow, named after the user goal.
+### 4.1 <Flow name>
+Covers: FR-xx, AC-F-xxx
+```mermaid
+sequenceDiagram
+  ...
+```
+Notes on failure paths the diagram shows.
+
+## 5. Decisions
+| ID | Decision | Options considered | Chosen | Reason |
+|---|---|---|---|---|
+
+## 6. Risks and technical open questions
+| ID | Risk or question | Impact | Mitigation or owner |
+|---|---|---|---|
+
+## 7. Traceability
+| Requirement | Components | Interfaces | Sequence diagrams |
+|---|---|---|---|
+```
+
+### Design rules
+
+- **Start from the codebase.** Reuse the project's existing stack, routes, auth, and components. A design that ignores what is already built is wrong, even if it is tidy.
+- **Every requirement lands somewhere.** Each Must FR appears in the traceability table with at least one component and one interface or diagram. Anything left out is listed under risks with the reason.
+- **Diagrams match the text.** Every participant in a sequence diagram is a component named in section 3.1. Every endpoint in a diagram is in section 3.3.
+- **Show failures.** Each sequence diagram covers at least one failure path, using `alt` or `opt` blocks.
+- **No secret values.** Name configuration keys, never their values.
+
+### Word document
+
+The .docx is built from the Markdown by `scripts/build_docx.py` in this skill:
+
+```bash
+python "~/.claude/skills/requirements-mockups-acceptance/scripts/build_docx.py" \
+  "docs/specs/<feature-slug>/solution-design.md" \
+  "docs/specs/<feature-slug>/solution-design.docx"
+```
+
+The converter keeps headings, tables, lists, and code blocks. For Mermaid diagrams, it embeds a rendered PNG when the Mermaid CLI (`mmdc`) is on PATH. If it is not, the .docx carries the Mermaid source under a labelled heading, and the written tables still describe everything. Say which case applied in the final report, so the user knows whether the diagrams in the .docx are pictures or source.
+
 ## Final message to the user
 
 Report in this order:
-1. The folder path and the list of files created.
-2. The number of FRs, screens, and ACs (functional and UI), and any gaps.
-3. The assumptions you made that the user should confirm, and the open questions.
+1. The folder path and the list of files created, including `solution-design.md` and `solution-design.docx`.
+2. The number of FRs, screens, and ACs (functional and UI), the number of components, endpoints, and sequence diagrams, and any gaps.
+3. The assumptions you made that the user should confirm, and the open questions, including technical ones.
 4. How to view the mockups: open `mockups/index.html` in a browser.
+5. Whether the .docx diagrams are images or Mermaid source.
 
 Keep the message short. The files carry the detail.
