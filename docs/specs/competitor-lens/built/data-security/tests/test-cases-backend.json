@@ -1,0 +1,2940 @@
+[
+  {
+    "id": "SEC-TC-F-001-01",
+    "ac": "SEC-AC-F-001",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the restricted login is a superuser",
+    "preconditions": "Baseline B1. Restricted login app_runtime is given the SUPERUSER attribute in the disposable test database.",
+    "test_data": {
+      "restricted_login": "app_runtime",
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL",
+      "attribute_change": "ALTER ROLE app_runtime SUPERUSER"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login (env:DATABASE_URL), run the attribute change from test data on the disposable database.",
+      "Check the role catalog: app_runtime has superuser set to true.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must be a limited account.",
+    "requirement": [
+      "SEC-BE-03",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-002-01",
+    "ac": "SEC-AC-F-002",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the restricted login can bypass row-level security",
+    "preconditions": "Baseline B1. Restricted login app_runtime is given the BYPASSRLS attribute in the disposable test database.",
+    "test_data": {
+      "restricted_login": "app_runtime",
+      "attribute_change": "ALTER ROLE app_runtime BYPASSRLS"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the attribute change from test data on the disposable database.",
+      "Check the role catalog: app_runtime has bypass RLS set to true.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not bypass row-level security.",
+    "requirement": [
+      "SEC-BE-03",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-003-01",
+    "ac": "SEC-AC-F-003",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the restricted login can create roles",
+    "preconditions": "Baseline B1. Restricted login app_runtime is given the CREATEROLE attribute in the disposable test database.",
+    "test_data": {
+      "restricted_login": "app_runtime",
+      "attribute_change": "ALTER ROLE app_runtime CREATEROLE"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the attribute change from test data on the disposable database.",
+      "Check the role catalog: app_runtime has create role set to true.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not be able to create roles or databases.",
+    "requirement": [
+      "SEC-BE-04",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-003-02",
+    "ac": "SEC-AC-F-003",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Startup refuses when the restricted login can create databases",
+    "preconditions": "Baseline B1. Restricted login app_runtime is given the CREATEDB attribute and no CREATEROLE attribute in the disposable test database.",
+    "test_data": {
+      "restricted_login": "app_runtime",
+      "attribute_change": "ALTER ROLE app_runtime CREATEDB"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the attribute change from test data on the disposable database.",
+      "Check the role catalog: app_runtime has create database set to true and create role set to false.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not be able to create roles or databases.",
+    "requirement": [
+      "SEC-BE-04",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-004-01",
+    "ac": "SEC-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the configured login is not app_runtime",
+    "preconditions": "Baseline B1, plus a second login named sec_test_other_login with the same limited rights as app_runtime in the disposable test database. Its password is env:TEST_OTHER_LOGIN_PASSWORD.",
+    "test_data": {
+      "APP_DATABASE_URL login": "sec_test_other_login",
+      "expected_login_name": "app_runtime",
+      "password": "env:TEST_OTHER_LOGIN_PASSWORD"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Set APP_DATABASE_URL so that it logs in as sec_test_other_login on the disposable database.",
+      "Start the API server.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1 and reset APP_DATABASE_URL."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted login is not the one expected.",
+    "requirement": [
+      "SEC-BE-05",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-005-01",
+    "ac": "SEC-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when app_runtime owns the app_settings table",
+    "preconditions": "Baseline B1. Ownership of the app_settings table is moved to app_runtime in the disposable test database.",
+    "test_data": {
+      "table": "app_settings",
+      "owner_change": "ALTER TABLE app_settings OWNER TO app_runtime"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the owner change from test data on the disposable database.",
+      "Check the catalog: the owner of app_settings is app_runtime.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not own application tables.",
+    "requirement": [
+      "SEC-BE-05",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-005-02",
+    "ac": "SEC-AC-F-005",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Startup refuses when app_runtime owns the sessions table",
+    "preconditions": "Baseline B1. Ownership of the sessions table is moved to app_runtime in the disposable test database.",
+    "test_data": {
+      "table": "sessions",
+      "owner_change": "ALTER TABLE sessions OWNER TO app_runtime"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the owner change from test data on the disposable database.",
+      "Check the catalog: the owner of sessions is app_runtime.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not own application tables.",
+    "requirement": [
+      "SEC-BE-05",
+      "SEC-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-006-01",
+    "ac": "SEC-AC-F-006",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the app_settings table is missing and does not create it",
+    "preconditions": "Baseline B1. The app_settings table is dropped in the disposable test database (the scenario calls it the app settings table).",
+    "test_data": {
+      "missing_table": "app_settings",
+      "drop_statement": "DROP TABLE app_settings"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, drop app_settings in the disposable database.",
+      "Record the list of tables in the public schema.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Query the public schema again and compare the table list with the recorded list.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, the startup output names app_settings as the missing protected table, and app_settings still does not exist afterwards.",
+    "requirement": [
+      "SEC-BE-06",
+      "SEC-BE-34"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-006-02",
+    "ac": "SEC-AC-F-006",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Startup refuses when the ai_audit_log table is missing and does not create it",
+    "preconditions": "Baseline B1. The ai_audit_log table is dropped in the disposable test database.",
+    "test_data": {
+      "missing_table": "ai_audit_log",
+      "drop_statement": "DROP TABLE ai_audit_log"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, drop ai_audit_log in the disposable database.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Check the public schema: ai_audit_log still does not exist.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, the startup output names ai_audit_log as the missing protected table, and ai_audit_log still does not exist.",
+    "requirement": [
+      "SEC-BE-06",
+      "SEC-BE-34"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-007-01",
+    "ac": "SEC-AC-F-007",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when row-level security is enabled but not forced on comparisons",
+    "preconditions": "Baseline B1. Row-level security on the comparisons table is enabled but not forced in the disposable test database.",
+    "test_data": {
+      "table": "comparisons",
+      "change": "ALTER TABLE comparisons NO FORCE ROW LEVEL SECURITY"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the change from test data on the disposable database.",
+      "Check the catalog: row-level security is enabled and not forced on comparisons.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that row-level security must be enabled and forced on every protected table.",
+    "requirement": [
+      "SEC-BE-07",
+      "SEC-BE-10",
+      "SEC-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-007-02",
+    "ac": "SEC-AC-F-007",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Startup refuses when row-level security is disabled on scrape_cache",
+    "preconditions": "Baseline B1. Row-level security is disabled on the scrape_cache table in the disposable test database.",
+    "test_data": {
+      "table": "scrape_cache",
+      "change": "ALTER TABLE scrape_cache DISABLE ROW LEVEL SECURITY"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the change from test data on the disposable database.",
+      "Check the catalog: row-level security is not enabled on scrape_cache.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that row-level security must be enabled and forced on every protected table.",
+    "requirement": [
+      "SEC-BE-07",
+      "SEC-BE-10",
+      "SEC-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-008-01",
+    "ac": "SEC-AC-F-008",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when app_runtime can delete rows from ai_audit_log",
+    "preconditions": "Baseline B1. The DELETE privilege on ai_audit_log is granted to app_runtime in the disposable test database.",
+    "test_data": {
+      "table": "ai_audit_log",
+      "grant": "GRANT DELETE ON ai_audit_log TO app_runtime"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the grant from test data on the disposable database.",
+      "Check the privilege catalog: app_runtime has DELETE on ai_audit_log.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1 (revoke the grant)."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not have delete permission.",
+    "requirement": [
+      "SEC-BE-08",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-008-02",
+    "ac": "SEC-AC-F-008",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Startup refuses when app_runtime can delete rows from sessions",
+    "preconditions": "Baseline B1. The DELETE privilege on sessions is granted to app_runtime in the disposable test database.",
+    "test_data": {
+      "table": "sessions",
+      "grant": "GRANT DELETE ON sessions TO app_runtime"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev. Config key: APP_DATABASE_URL.",
+    "steps": [
+      "Using the owner login, run the grant from test data on the disposable database.",
+      "Check the privilege catalog: app_runtime has DELETE on sessions.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore baseline B1 (revoke the grant)."
+    ],
+    "expected": "The process exits before the HTTP port opens, and the startup output states that the restricted application login must not have delete permission.",
+    "requirement": [
+      "SEC-BE-08",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-009-01",
+    "ac": "SEC-AC-F-009",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup completes when the restricted login is limited as designed",
+    "preconditions": "Baseline B1 (correct configuration). Both DATABASE_URL and APP_DATABASE_URL are valid for the disposable test database.",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)",
+      "DATABASE_URL": "env:DATABASE_URL (owner login)"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Start the API server with the baseline configuration.",
+      "Read the startup output and note the order of the database check and the startup seeds.",
+      "Send a request to the server's HTTP port and check that it is answered.",
+      "Stop the API server."
+    ],
+    "expected": "The server starts and accepts HTTP requests, and the startup output shows the database check passing before the startup seeds run.",
+    "requirement": [
+      "SEC-BE-01",
+      "SEC-BE-03",
+      "SEC-BE-04",
+      "SEC-BE-05",
+      "SEC-BE-06",
+      "SEC-BE-07",
+      "SEC-BE-08",
+      "SEC-BE-09"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-010-01",
+    "ac": "SEC-AC-F-010",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A refused startup does not create or change the service identity and opens no listener",
+    "preconditions": "Baseline B1, with app_runtime given the SUPERUSER attribute (as in SEC-TC-F-001-01). No user row exists for the AI service email before the run, or its current values are recorded.",
+    "test_data": {
+      "AI_SERVICE_EMAIL": "env:AI_SERVICE_EMAIL",
+      "attribute_change": "ALTER ROLE app_runtime SUPERUSER"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Using the owner login, record the users rows whose email equals AI_SERVICE_EMAIL.",
+      "Run the attribute change from test data.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Check whether the HTTP port accepts a TCP connection.",
+      "Query the users rows whose email equals AI_SERVICE_EMAIL again and compare them with the recorded rows.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits, the users rows for AI_SERVICE_EMAIL are identical before and after the run (none created, none changed), and no TCP connection is accepted on the HTTP port.",
+    "requirement": [
+      "SEC-BE-09",
+      "SEC-BE-23"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-010-02",
+    "ac": "SEC-AC-F-010",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A refused startup does not run the stuck-comparison sweep",
+    "preconditions": "Baseline B1, with app_runtime given the SUPERUSER attribute. A comparison with status running and a creation time 11 minutes earlier exists for person A.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "comparison_status": "running",
+      "created_minutes_ago": 11,
+      "attribute_change": "ALTER ROLE app_runtime SUPERUSER"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Using the owner login, create the running comparison for person A from test data, with its creation time set 11 minutes in the past.",
+      "Run the attribute change from test data.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Query the comparison and its audit entries.",
+      "Restore baseline B1."
+    ],
+    "expected": "The process exits, the comparison status is still running, and no audit entry with the message Interrupted, please retry exists for it.",
+    "requirement": [
+      "SEC-BE-09",
+      "SEC-BE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-011-01",
+    "ac": "SEC-AC-F-011",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refusal output names the wrong setting and shows no password or connection address",
+    "preconditions": "Baseline B1, with app_runtime given the SUPERUSER attribute. The APP_DATABASE_URL value contains the known test password and the test host.",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL",
+      "test_password": "env:TEST_ROLE_PASSWORD",
+      "test_host": "env:TEST_DB_HOST",
+      "attribute_change": "ALTER ROLE app_runtime SUPERUSER"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Run the attribute change from test data.",
+      "Start the API server and save the complete startup output to a file.",
+      "Search the saved output for the value of TEST_ROLE_PASSWORD.",
+      "Search the saved output for the value of TEST_DB_HOST and for the database connection address.",
+      "Restore baseline B1."
+    ],
+    "expected": "The output names APP_DATABASE_URL or the superuser rule as the problem, and the output contains neither the test password nor the test host, port or database name.",
+    "requirement": [
+      "SEC-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-012-01",
+    "ac": "SEC-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the owner login setting is empty",
+    "preconditions": "Baseline B1, with the DATABASE_URL setting empty in the test environment only.",
+    "test_data": {
+      "DATABASE_URL": "empty",
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Set DATABASE_URL to an empty value in the test environment.",
+      "Keep APP_DATABASE_URL at its valid baseline value.",
+      "Start the API server.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore the baseline environment."
+    ],
+    "expected": "The process does not start, and the startup output states that the owner login setting must be set.",
+    "requirement": [
+      "SEC-BE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-013-01",
+    "ac": "SEC-AC-F-013",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the restricted application login setting is empty",
+    "preconditions": "Baseline B1, with the APP_DATABASE_URL setting empty in the test environment only.",
+    "test_data": {
+      "APP_DATABASE_URL": "empty",
+      "DATABASE_URL": "env:DATABASE_URL (owner login)"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Set APP_DATABASE_URL to an empty value in the test environment.",
+      "Keep DATABASE_URL at its valid baseline value.",
+      "Start the API server.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore the baseline environment."
+    ],
+    "expected": "The process does not start, and the startup output states that the restricted application login must be configured.",
+    "requirement": [
+      "SEC-BE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-014-01",
+    "ac": "SEC-AC-F-014",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup reports one generic message when the restricted login cannot connect",
+    "preconditions": "Baseline B1. The APP_DATABASE_URL value carries a wrong password for app_runtime (test environment only).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL with a wrong password for app_runtime"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Set APP_DATABASE_URL to use a wrong password for app_runtime in the test environment.",
+      "Start the API server.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Restore the baseline environment."
+    ],
+    "expected": "The process does not start, and the startup output reports that the runtime database check failed and suggests checking the restricted login and its grants.",
+    "requirement": [
+      "SEC-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-014-02",
+    "ac": "SEC-AC-F-014",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "The generic connection message is the same when the database host cannot be reached",
+    "preconditions": "Baseline B1. APP_DATABASE_URL points at a local port where no database server listens (test environment only).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL with the port changed to a closed local port",
+      "test_host": "env:TEST_DB_HOST"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Change the port in APP_DATABASE_URL to a closed local port in the test environment.",
+      "Start the API server and save the startup output.",
+      "Compare the message with the one shown for a wrong password in SEC-TC-F-014-01.",
+      "Search the output for the test host and port.",
+      "Restore the baseline environment."
+    ],
+    "expected": "The process does not start, the message is the same generic runtime database check failure message, and the output shows neither the host nor the port.",
+    "requirement": [
+      "SEC-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-015-01",
+    "ac": "SEC-AC-F-015",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup seeds use the owner login and a signed-in request uses only the restricted login",
+    "preconditions": "Baseline B1. Statement logging for the disposable test database is switched on for the test run. Person A has an approved account and can sign in.",
+    "test_data": {
+      "owner_login": "env:TEST_OWNER_ROLE",
+      "restricted_login": "app_runtime",
+      "person": "person-a@example.invalid"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev, then make one signed-in request as person A through the application's sign-in route.",
+    "steps": [
+      "Switch on statement logging for the disposable database.",
+      "Start the API server and wait until the startup seeds have finished.",
+      "Sign in as person A and make one signed-in request.",
+      "Read the statement log and group the statements by login name, separating the startup part from the request part."
+    ],
+    "expected": "The startup seed statements run under the owner login, and the signed-in request statements run only under app_runtime, with no request statement under the owner login.",
+    "requirement": [
+      "SEC-BE-01",
+      "SEC-BR-10"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-016-01",
+    "ac": "SEC-AC-F-016",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A database request with no identity context sees no comparisons",
+    "preconditions": "Baseline B1. Comparisons exist for person A and person B (fixtures created by the owner login).",
+    "test_data": {
+      "login": "env:APP_DATABASE_URL (app_runtime)",
+      "identity_context": "none set",
+      "fixtures": "one comparison each for person-a@example.invalid and person-b@example.invalid"
+    },
+    "request": "Database query on a connection that uses env:APP_DATABASE_URL, with no identity context set.",
+    "steps": [
+      "Open a transaction on the restricted connection.",
+      "Do not set any identity values.",
+      "Select all rows from comparisons.",
+      "Count the returned rows.",
+      "End the transaction."
+    ],
+    "expected": "The query returns zero comparison rows, including the fixture rows for person A and person B.",
+    "requirement": [
+      "SEC-BE-10",
+      "SEC-BE-11",
+      "SEC-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-016-02",
+    "ac": "SEC-AC-F-016",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A write with no identity context is rejected and changes nothing",
+    "preconditions": "Baseline B1. Comparisons exist for person A and person B (fixtures).",
+    "test_data": {
+      "login": "env:APP_DATABASE_URL (app_runtime)",
+      "identity_context": "none set",
+      "new_comparison_owner": "person-a@example.invalid"
+    },
+    "request": "Database write on a connection that uses env:APP_DATABASE_URL, with no identity context set.",
+    "steps": [
+      "Count the rows in comparisons and record the count.",
+      "Open a transaction on the restricted connection without setting identity values.",
+      "Insert one comparison owned by person A.",
+      "Record whether the database reports an error.",
+      "Count the rows in comparisons again."
+    ],
+    "expected": "The insert is rejected by the database, and the comparisons row count is the same as the recorded count.",
+    "requirement": [
+      "SEC-BE-11",
+      "SEC-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-017-01",
+    "ac": "SEC-AC-F-017",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A signed-in person sees only their own comparisons",
+    "preconditions": "Baseline B1. Person A and person B each have one comparison (fixtures).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "login": "env:APP_DATABASE_URL (app_runtime)"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction on the restricted connection.",
+      "Set the identity context: acting user person A, role user.",
+      "Select all rows from comparisons.",
+      "End the transaction."
+    ],
+    "expected": "Exactly one row is returned: person A's comparison. Person B's comparison is not returned.",
+    "requirement": [
+      "SEC-BE-15",
+      "SEC-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-018-01",
+    "ac": "SEC-AC-F-018",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator sees every person's comparisons",
+    "preconditions": "Baseline B1. Person A and person B each have one comparison (fixtures). The administrator account admin@example.invalid exists with role admin.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "login": "env:APP_DATABASE_URL (app_runtime)"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction on the restricted connection.",
+      "Set the identity context: acting user admin@example.invalid, role admin.",
+      "Select all rows from comparisons.",
+      "End the transaction."
+    ],
+    "expected": "Both comparisons are returned: person A's and person B's.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-019-01",
+    "ac": "SEC-AC-F-019",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator cannot change another person's comparison",
+    "preconditions": "Baseline B1. Person A has a comparison with status done (fixture). The administrator exists with role admin.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "target": "person A's comparison, status done",
+      "new_status": "failed"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Update the status of person A's comparison to failed.",
+      "Record the number of rows changed, or the error reported.",
+      "End the transaction and read person A's comparison status."
+    ],
+    "expected": "The update changes no rows or is rejected, and the comparison still has the status done.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-019-02",
+    "ac": "SEC-AC-F-019",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "An administrator can change their own comparison",
+    "preconditions": "Baseline B1. The administrator admin@example.invalid has a comparison with status done (fixture).",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "new_status": "failed"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Update the status of the administrator's own comparison to failed.",
+      "Commit the transaction.",
+      "Read the comparison status."
+    ],
+    "expected": "The update is accepted and the comparison status reads failed.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-020-01",
+    "ac": "SEC-AC-F-020",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A person cannot create a comparison in another person's name",
+    "preconditions": "Baseline B1. Person A is signed in (identity context set).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "new_comparison_owner": "person-b@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Insert a comparison whose owner is person B.",
+      "Record whether the database reports an error.",
+      "End the transaction and count comparisons owned by person B."
+    ],
+    "expected": "The insert is rejected, and no comparison owned by person B is created.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-020-02",
+    "ac": "SEC-AC-F-020",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A person can create a comparison in their own name",
+    "preconditions": "Baseline B1. Person A is signed in (identity context set).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "new_comparison_owner": "person-a@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Insert a comparison whose owner is person A.",
+      "Commit the transaction.",
+      "Read the comparisons owned by person A with the same identity context."
+    ],
+    "expected": "The insert is accepted, and a comparison owned by person A is returned to person A.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-021-01",
+    "ac": "SEC-AC-F-021",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A session for the AI service identity is refused as a signed-in account",
+    "preconditions": "Baseline B1. The AI service identity has a user row (created by the startup seed). A session record is stored for that user.",
+    "test_data": {
+      "session_user": "env:AI_SERVICE_EMAIL (AI service identity)",
+      "request": "a signed-in request carrying that session cookie"
+    },
+    "request": "Send a request to the application that asks for the signed-in person's data, carrying the session for the AI service identity.",
+    "steps": [
+      "Store a session record for the AI service identity user.",
+      "Send the request that asks for the signed-in person's data, carrying that session cookie.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message Signed-in account is unavailable., and no person data is returned.",
+    "requirement": [
+      "SEC-BE-14",
+      "SEC-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-021-02",
+    "ac": "SEC-AC-F-021",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A session whose user row is missing is refused with the same message",
+    "preconditions": "Baseline B1. A session record is stored for a user identifier that has no row in users.",
+    "test_data": {
+      "session_user": "missing user identifier (test value 999999)"
+    },
+    "request": "Send a request to the application that asks for the signed-in person's data, carrying that session cookie.",
+    "steps": [
+      "Store a session record whose user identifier has no matching users row.",
+      "Send the request that asks for the signed-in person's data, carrying that session cookie.",
+      "Read the response."
+    ],
+    "expected": "The request is refused with the message Signed-in account is unavailable., before any work for the request runs.",
+    "requirement": [
+      "SEC-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-022-01",
+    "ac": "SEC-AC-F-022",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A role change to administrator applies on the next request",
+    "preconditions": "Baseline B1. Person A is an ordinary user with an active session. Administrator admin@example.invalid exists.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "role_before": "user",
+      "role_after": "admin"
+    },
+    "request": "Database update by the administrator, then a request by person A on the same session.",
+    "steps": [
+      "Confirm person A's session is active with role user.",
+      "As the administrator, change person A's role to admin in users.",
+      "Person A makes the next request on the same session.",
+      "Read the role used for that request and the result of the administrator-only read of all comparisons."
+    ],
+    "expected": "The next request is handled with administrator rights: the role read for the request is admin and the administrator-only read returns all comparisons.",
+    "requirement": [
+      "SEC-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-022-02",
+    "ac": "SEC-AC-F-022",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A role change to user applies on the next request",
+    "preconditions": "Baseline B1. Person A is an administrator with an active session.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "role_before": "admin",
+      "role_after": "user"
+    },
+    "request": "Database update by another administrator, then a request by person A on the same session.",
+    "steps": [
+      "Confirm person A's session is active with role admin.",
+      "Change person A's role to user in users.",
+      "Person A makes the next request on the same session.",
+      "Read the role used for that request and the result of the administrator-only read of all comparisons."
+    ],
+    "expected": "The next request is handled with user rights: the role read for the request is user and the read returns only person A's comparisons.",
+    "requirement": [
+      "SEC-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-023-01",
+    "ac": "SEC-AC-F-023",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A person cannot read another person's user record",
+    "preconditions": "Baseline B1. Person A and person B are approved users (fixtures).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "target_user": "person-b@example.invalid"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Select the users row whose email is person B's address.",
+      "Count the returned rows."
+    ],
+    "expected": "Zero rows are returned: person B's record is not returned.",
+    "requirement": [
+      "SEC-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-024-01",
+    "ac": "SEC-AC-F-024",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator can read every user record",
+    "preconditions": "Baseline B1. Person A and person B are approved users (fixtures).",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Select all rows from users.",
+      "Check the returned rows for person A's and person B's records."
+    ],
+    "expected": "Both person A's record and person B's record are returned.",
+    "requirement": [
+      "SEC-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-025-01",
+    "ac": "SEC-AC-F-025",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An ordinary user cannot change their own status through the restricted login",
+    "preconditions": "Baseline B1. Person A is an ordinary approved user (fixture). Record person A's current status.",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "requested_status": "blocked"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Record person A's status in users.",
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Update person A's own status to blocked.",
+      "Record whether an error is reported or the number of rows changed.",
+      "End the transaction and read person A's status."
+    ],
+    "expected": "The status is unchanged from the recorded value (approved).",
+    "requirement": [
+      "SEC-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-026-01",
+    "ac": "SEC-AC-F-026",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator cannot demote their own account",
+    "preconditions": "Baseline B1. Administrator admin@example.invalid is signed in with role admin.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "requested_role": "user"
+    },
+    "request": "Database update on the restricted connection, sent directly, with the identity context set for the administrator.",
+    "steps": [
+      "Record the administrator's role in users.",
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Update the administrator's own role to user.",
+      "Record whether the database rejects the change.",
+      "End the transaction and read the role."
+    ],
+    "expected": "The change is refused by the database with an error, and the role is still admin.",
+    "requirement": [
+      "SEC-BE-13",
+      "SEC-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-027-01",
+    "ac": "SEC-AC-F-027",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator cannot block their own account",
+    "preconditions": "Baseline B1. Administrator admin@example.invalid is signed in with role admin and status approved.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "requested_status": "blocked"
+    },
+    "request": "Database update on the restricted connection, sent directly, with the identity context set for the administrator.",
+    "steps": [
+      "Record the administrator's status in users.",
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Update the administrator's own status to blocked.",
+      "Record whether the database rejects the change.",
+      "End the transaction and read the status."
+    ],
+    "expected": "The change is refused by the database with an error, and the status is unchanged from the recorded value.",
+    "requirement": [
+      "SEC-BE-13",
+      "SEC-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-028-01",
+    "ac": "SEC-AC-F-028",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator cannot change the AI service identity's user record",
+    "preconditions": "Baseline B1. The AI service identity has a user row with role service (startup seed).",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "target": "env:AI_SERVICE_EMAIL",
+      "requested_change": "set role to user and status to blocked"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Record the role and status of the AI service user row.",
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Attempt the requested change to the AI service user row.",
+      "Record whether the database rejects the change or changes no rows.",
+      "End the transaction and read the role and status."
+    ],
+    "expected": "The record is unchanged: the role and status equal the recorded values.",
+    "requirement": [
+      "SEC-BE-12",
+      "SEC-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-029-01",
+    "ac": "SEC-AC-F-029",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A signed-in person can read the shared website text cache",
+    "preconditions": "Baseline B1. A cached website text exists in scrape_cache for the test address https://example.invalid/page-a (fixture).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "cache_url": "https://example.invalid/page-a"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Select the scrape_cache row for cache_url.",
+      "Read the returned text."
+    ],
+    "expected": "One row is returned for the address, and its cached text is the fixture text.",
+    "requirement": [
+      "SEC-BE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-030-01",
+    "ac": "SEC-AC-F-030",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A signed-in person cannot add a new website text cache entry",
+    "preconditions": "Baseline B1. Person A is signed in (identity context set). The address https://example.invalid/page-new has no cache entry.",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "new_cache_url": "https://example.invalid/page-new"
+    },
+    "request": "Database insert on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Insert a scrape_cache entry for new_cache_url.",
+      "Record whether the database rejects the insert.",
+      "End the transaction and check for an entry for new_cache_url."
+    ],
+    "expected": "The insert is refused and no entry exists for the new address.",
+    "requirement": [
+      "SEC-BE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-030-02",
+    "ac": "SEC-AC-F-030",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A signed-in person cannot update an existing website text cache entry",
+    "preconditions": "Baseline B1. A cache entry exists for https://example.invalid/page-a (fixture) with its current text recorded.",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "cache_url": "https://example.invalid/page-a",
+      "new_text": "changed by test"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Record the current cached text for cache_url.",
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Update the cached text for cache_url to new_text.",
+      "Record whether the database rejects the update or changes no rows.",
+      "End the transaction and read the cached text."
+    ],
+    "expected": "The update changes no rows or is rejected, and the cached text equals the recorded text.",
+    "requirement": [
+      "SEC-BE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-031-01",
+    "ac": "SEC-AC-F-031",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A signed-in person can read both competitor count settings",
+    "preconditions": "Baseline B1. The two settings competitor_count and competitor_count_default exist in app_settings.",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "settings_keys": "competitor_count, competitor_count_default"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Select all rows from app_settings.",
+      "Check the keys returned."
+    ],
+    "expected": "Both settings are returned: competitor_count and competitor_count_default.",
+    "requirement": [
+      "SEC-BE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-032-01",
+    "ac": "SEC-AC-F-032",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An ordinary user cannot change the maximum competitor count",
+    "preconditions": "Baseline B1. Record the current value of competitor_count.",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "setting": "competitor_count",
+      "new_value": "9"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for an ordinary user.",
+    "steps": [
+      "Record the current value of competitor_count.",
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Update competitor_count to 9.",
+      "Record whether the database rejects the update or changes no rows.",
+      "End the transaction and read the value."
+    ],
+    "expected": "The maximum competitor count is unchanged from the recorded value.",
+    "requirement": [
+      "SEC-BE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-033-01",
+    "ac": "SEC-AC-F-033",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator can change the maximum competitor count",
+    "preconditions": "Baseline B1. The administrator admin@example.invalid exists with role admin.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "setting": "competitor_count",
+      "new_value": "9"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Update competitor_count to 9.",
+      "Commit the transaction.",
+      "Read competitor_count with the same identity context."
+    ],
+    "expected": "The maximum competitor count reads 9.",
+    "requirement": [
+      "SEC-BE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-034-01",
+    "ac": "SEC-AC-F-034",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The restricted login cannot add a competitor count setting",
+    "preconditions": "Baseline B1. Both settings competitor_count and competitor_count_default exist. The administrator is signed in.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "new_key": "sec_test_extra_setting"
+    },
+    "request": "Database insert on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Insert a new app_settings row with key sec_test_extra_setting.",
+      "Record whether the database rejects the insert.",
+      "End the transaction and list the app_settings keys."
+    ],
+    "expected": "The insert is refused, and both existing settings remain.",
+    "requirement": [
+      "SEC-BE-19",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-034-02",
+    "ac": "SEC-AC-F-034",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "The restricted login cannot remove a competitor count setting",
+    "preconditions": "Baseline B1. Both settings competitor_count and competitor_count_default exist. The administrator is signed in.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "key_to_remove": "competitor_count_default"
+    },
+    "request": "Database delete on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Delete the app_settings row with key competitor_count_default.",
+      "Record whether the database rejects the delete.",
+      "End the transaction and list the app_settings keys."
+    ],
+    "expected": "The delete is refused, and both existing settings remain.",
+    "requirement": [
+      "SEC-BE-19",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-035-01",
+    "ac": "SEC-AC-F-035",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A person can read only their own AI actor mapping",
+    "preconditions": "Baseline B1. Person A and person B each have one active AI actor mapping (fixtures).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Select all rows from ai_actor_mappings.",
+      "Check the owner of each returned row."
+    ],
+    "expected": "Only person A's active mapping is returned.",
+    "requirement": [
+      "SEC-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-036-01",
+    "ac": "SEC-AC-F-036",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator can read every AI actor mapping",
+    "preconditions": "Baseline B1. Person A and person B each have one active AI actor mapping (fixtures).",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Select all rows from ai_actor_mappings.",
+      "Check the owners of the returned rows."
+    ],
+    "expected": "Both mappings are returned: person A's and person B's.",
+    "requirement": [
+      "SEC-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-037-01",
+    "ac": "SEC-AC-F-037",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A person cannot deactivate their own AI actor mapping",
+    "preconditions": "Baseline B1. Person A has one active AI actor mapping (fixture).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "requested_change": "set active to false"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Deactivate person A's own mapping.",
+      "Record whether the database rejects the update or changes no rows.",
+      "End the transaction and read the mapping's active flag."
+    ],
+    "expected": "The mapping is still active.",
+    "requirement": [
+      "SEC-BE-17",
+      "SEC-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-038-01",
+    "ac": "SEC-AC-F-038",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator cannot change an AI actor mapping through the restricted login",
+    "preconditions": "Baseline B1. Person A has one active AI actor mapping (fixture). The administrator is signed in.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "target": "person-a@example.invalid mapping",
+      "requested_change": "set active to false"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Deactivate person A's mapping.",
+      "Record whether the database rejects the update or changes no rows.",
+      "End the transaction and read the mapping's active flag."
+    ],
+    "expected": "The mapping is still active.",
+    "requirement": [
+      "SEC-BE-17",
+      "SEC-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-039-01",
+    "ac": "SEC-AC-F-039",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An ordinary signed-in person cannot record a second AI actor mapping for themselves",
+    "preconditions": "Baseline B1. Person A is signed in with one active mapping (fixture).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "new_mapping_for": "person-a@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Count the mappings for person A.",
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Insert a second AI actor mapping for person A.",
+      "Record whether the database rejects the insert.",
+      "End the transaction and count the mappings for person A again."
+    ],
+    "expected": "The insert is refused, and the mapping count for person A is unchanged.",
+    "requirement": [
+      "SEC-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-040-01",
+    "ac": "SEC-AC-F-040",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An ordinary user cannot read AI audit entries",
+    "preconditions": "Baseline B1. An AI audit entry exists for person A's comparison (fixture).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "comparison": "person A's fixture comparison"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Select the ai_audit_log rows for person A's comparison.",
+      "Count the returned rows."
+    ],
+    "expected": "No entries are returned.",
+    "requirement": [
+      "SEC-BE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-041-01",
+    "ac": "SEC-AC-F-041",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator can read AI audit entries for a comparison",
+    "preconditions": "Baseline B1. An AI audit entry exists for person A's comparison (fixture).",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "comparison": "person A's fixture comparison"
+    },
+    "request": "Database query on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Select the ai_audit_log rows for person A's comparison.",
+      "Check the returned rows."
+    ],
+    "expected": "The entry is returned.",
+    "requirement": [
+      "SEC-BE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-042-01",
+    "ac": "SEC-AC-F-042",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The AI service identity cannot write an audit entry for a different person",
+    "preconditions": "Baseline B1. The AI service context is set for processing a comparison of person A (identity context as in the steps).",
+    "test_data": {
+      "identity_context": "AI service context: acting user person-a@example.invalid, AI actor email env:AI_SERVICE_EMAIL, comparison of person A",
+      "audit_action": "save_result",
+      "audit_acting_person": "person-b@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the AI service identity context for person A.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for person A's comparison.",
+      "Insert an ai_audit_log entry on behalf of person B.",
+      "Record whether the database rejects the insert.",
+      "End the transaction and count ai_audit_log rows for person B."
+    ],
+    "expected": "The insert is refused, and no audit entry for person B is written.",
+    "requirement": [
+      "SEC-BE-18",
+      "SEC-BE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-042-02",
+    "ac": "SEC-AC-F-042",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "The AI service identity can write an audit entry for the person it is processing",
+    "preconditions": "Baseline B1. The AI service context is set for processing a comparison of person A.",
+    "test_data": {
+      "identity_context": "AI service context: acting user person-a@example.invalid, AI actor email env:AI_SERVICE_EMAIL, comparison of person A",
+      "audit_action": "save_result"
+    },
+    "request": "Database insert on the restricted connection, with the AI service identity context for person A.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for person A's comparison.",
+      "Insert an ai_audit_log entry on behalf of person A.",
+      "Commit the transaction.",
+      "Read the entry with the owner-side check, or with an administrator context."
+    ],
+    "expected": "The insert is accepted and the entry is stored for person A.",
+    "requirement": [
+      "SEC-BE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-043-01",
+    "ac": "SEC-AC-F-043",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The AI service identity sees only the comparison it is processing",
+    "preconditions": "Baseline B1. Person A has two comparisons: comparison X (being processed) and comparison Y (fixtures).",
+    "test_data": {
+      "identity_context": "AI service context: acting user person-a@example.invalid, AI actor email env:AI_SERVICE_EMAIL, comparison X",
+      "other_comparison": "Y"
+    },
+    "request": "Database query on the restricted connection, with the AI service identity context for comparison X.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for person A and comparison X.",
+      "Select all rows from comparisons owned by person A.",
+      "Check the returned ids."
+    ],
+    "expected": "Only comparison X is returned.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-044-01",
+    "ac": "SEC-AC-F-044",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The AI service identity saves a progress step of 1 on its comparison",
+    "preconditions": "Baseline B1. Person A has comparison X being processed, with progress_step 0 (fixture).",
+    "test_data": {
+      "identity_context": "AI service context: acting user person-a@example.invalid, AI actor email env:AI_SERVICE_EMAIL, comparison X",
+      "progress_step": 1
+    },
+    "request": "Database update on the restricted connection, with the AI service identity context for comparison X.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for person A and comparison X.",
+      "Set progress_step of comparison X to 1.",
+      "Commit the transaction.",
+      "Read progress_step of comparison X."
+    ],
+    "expected": "The progress step is saved as 1.",
+    "requirement": [
+      "SEC-BE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-045-01",
+    "ac": "SEC-AC-F-045",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The AI service identity cannot start a new comparison",
+    "preconditions": "Baseline B1. Person A has comparison X being processed (fixture).",
+    "test_data": {
+      "identity_context": "AI service context: acting user person-a@example.invalid, AI actor email env:AI_SERVICE_EMAIL, comparison X",
+      "new_comparison_owner": "person-a@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the AI service identity context for comparison X.",
+    "steps": [
+      "Count comparisons owned by person A.",
+      "Open a transaction and set the AI service identity context for person A and comparison X.",
+      "Insert a new comparison owned by person A.",
+      "Record whether the database rejects the insert.",
+      "End the transaction and count comparisons owned by person A again."
+    ],
+    "expected": "The insert is refused, and the comparison count for person A is unchanged.",
+    "requirement": [
+      "SEC-BE-15",
+      "SEC-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-046-01",
+    "ac": "SEC-AC-F-046",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "AI processing is refused before any database work when the identity does not match",
+    "preconditions": "Baseline B1. The configured AI service email is env:AI_SERVICE_EMAIL.",
+    "test_data": {
+      "configured_ai_service_email": "env:AI_SERVICE_EMAIL",
+      "step_actor_email": "person-a@example.invalid",
+      "acting_person": "person-a@example.invalid"
+    },
+    "request": "Start an AI processing step for person A that names step_actor_email as its AI actor email.",
+    "steps": [
+      "Start the AI processing step with the AI actor email from test data.",
+      "Record whether any database statement is issued for the step (statement log of the disposable database).",
+      "Read the step's result."
+    ],
+    "expected": "The step is refused before any database work runs: no database statement is issued for the step.",
+    "requirement": [
+      "SEC-BE-21",
+      "SEC-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-046-02",
+    "ac": "SEC-AC-F-046",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "AI processing accepts the configured AI service email in a different letter case",
+    "preconditions": "Baseline B1. The configured AI service email is env:AI_SERVICE_EMAIL. Person A has an active mapping to the AI service identity and owns comparison X (fixtures).",
+    "test_data": {
+      "step_actor_email": "the configured AI service email with its letters changed to upper case",
+      "acting_person": "person-a@example.invalid",
+      "comparison": "X"
+    },
+    "request": "Start an AI processing step for person A and comparison X, naming the AI actor email in upper case.",
+    "steps": [
+      "Start the AI processing step with the upper-case AI actor email from test data.",
+      "Read the step's result.",
+      "Check the statement log for the identity and mapping checks."
+    ],
+    "expected": "The identity check passes because the comparison is case-insensitive, and the step continues to the mapping and ownership checks.",
+    "requirement": [
+      "SEC-BE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-047-01",
+    "ac": "SEC-AC-F-047",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "AI processing fails when the step names a comparison that belongs to another person",
+    "preconditions": "Baseline B1. Person A has an active AI actor mapping (fixture). Comparison Y belongs to person B (fixture).",
+    "test_data": {
+      "acting_person": "person-a@example.invalid",
+      "comparison_named": "Y (owned by person-b@example.invalid)",
+      "AI_actor_email": "env:AI_SERVICE_EMAIL"
+    },
+    "request": "Start an AI processing step for person A that names comparison Y.",
+    "steps": [
+      "Start the AI processing step with the values in test data.",
+      "Read the step's result and its error message."
+    ],
+    "expected": "The step fails with the message: AI actor mapping or processing comparison is unavailable.",
+    "requirement": [
+      "SEC-BE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-047-02",
+    "ac": "SEC-AC-F-047",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "AI processing fails when the person has no active AI actor mapping",
+    "preconditions": "Baseline B1. Person A owns comparison X but has no active AI actor mapping (fixture: the mapping is inactive or absent).",
+    "test_data": {
+      "acting_person": "person-a@example.invalid",
+      "comparison_named": "X (owned by person A)",
+      "AI_actor_email": "env:AI_SERVICE_EMAIL"
+    },
+    "request": "Start an AI processing step for person A that names comparison X.",
+    "steps": [
+      "Start the AI processing step with the values in test data.",
+      "Read the step's result and its error message."
+    ],
+    "expected": "The step fails with the message: AI actor mapping or processing comparison is unavailable.",
+    "requirement": [
+      "SEC-BE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-048-01",
+    "ac": "SEC-AC-F-048",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Google sign-in is refused for the AI service identity's email address",
+    "preconditions": "Baseline B1. The configured AI service email is env:AI_SERVICE_EMAIL. A Google test account using that address is available out of band.",
+    "test_data": {
+      "google_account_email": "env:AI_SERVICE_EMAIL",
+      "test_account": "env:TEST_GOOGLE_ACCOUNT_AI"
+    },
+    "request": "Complete Google sign-in through the application's sign-in route with the test account above.",
+    "steps": [
+      "Start Google sign-in in a clean browser session.",
+      "Sign in with the Google account whose email is AI_SERVICE_EMAIL.",
+      "Read the result shown and check whether a session is created for the visitor."
+    ],
+    "expected": "The sign-in is refused, and the visitor is not signed in.",
+    "requirement": [
+      "SEC-BE-22",
+      "SEC-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-049-01",
+    "ac": "SEC-AC-F-049",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Google sign-in is refused when the Google account and the email belong to two different accounts",
+    "preconditions": "Baseline B1. Person A is linked to Google test account G (fixture). Another account, person B, already uses the email address that G reports.",
+    "test_data": {
+      "linked_person": "person-a@example.invalid",
+      "google_account": "env:TEST_GOOGLE_ACCOUNT_G",
+      "email_reported_by_google": "person-b@example.invalid"
+    },
+    "request": "Complete Google sign-in through the application's sign-in route with Google account G.",
+    "steps": [
+      "Start Google sign-in in a clean browser session.",
+      "Sign in with Google account G.",
+      "Read the result shown and check whether the visitor is signed in."
+    ],
+    "expected": "The sign-in is refused, and the visitor is not signed in.",
+    "requirement": [
+      "SEC-BE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-050-01",
+    "ac": "SEC-AC-F-050",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A first sign-in creates a default AI actor mapping to the AI service identity",
+    "preconditions": "Baseline B1. Person C is a new approved person with no AI actor mapping (fixture). Google test account for person C is available out of band.",
+    "test_data": {
+      "person": "person-c@example.invalid",
+      "google_account": "env:TEST_GOOGLE_ACCOUNT_C",
+      "AI_SERVICE_EMAIL": "env:AI_SERVICE_EMAIL"
+    },
+    "request": "Complete Google sign-in through the application's sign-in route as person C.",
+    "steps": [
+      "Confirm person C has no ai_actor_mappings rows.",
+      "Complete Google sign-in as person C.",
+      "Query ai_actor_mappings for person C."
+    ],
+    "expected": "An active mapping row exists for person C that points at the AI service identity (AI_SERVICE_EMAIL).",
+    "requirement": [
+      "SEC-BE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-051-01",
+    "ac": "SEC-AC-F-051",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A later sign-in keeps the existing active AI actor mapping",
+    "preconditions": "Baseline B1. Person A already has one active AI actor mapping (fixture). Record its row values.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "google_account": "env:TEST_GOOGLE_ACCOUNT_A"
+    },
+    "request": "Complete Google sign-in through the application's sign-in route as person A.",
+    "steps": [
+      "Record the id and values of person A's active mapping row.",
+      "Complete Google sign-in as person A again.",
+      "Query the active mappings for person A."
+    ],
+    "expected": "The active mapping row is unchanged (same id and values), and exactly one active mapping exists for person A.",
+    "requirement": [
+      "SEC-BE-24",
+      "SEC-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-051-02",
+    "ac": "SEC-AC-F-051",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A second active AI actor mapping for the same person is refused by the unique index",
+    "preconditions": "Baseline B1. Person A has one active AI actor mapping (fixture). Test-only superuser connection env:TEST_SUPERUSER_URL to the disposable database, used so that row-level security does not affect the check. This case is derived from SEC-BE-17 and has no scenario of its own in the acceptance criteria.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "connection": "env:TEST_SUPERUSER_URL (disposable database only)"
+    },
+    "request": "Database insert on the test superuser connection (not on APP_DATABASE_URL).",
+    "steps": [
+      "Count the active mappings for person A.",
+      "Insert a second active ai_actor_mappings row for person A.",
+      "Record the error reported by the database.",
+      "Count the active mappings for person A again."
+    ],
+    "expected": "The insert is rejected by the unique index on active mappings per person, and person A still has exactly one active mapping.",
+    "requirement": [
+      "SEC-BE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-052-01",
+    "ac": "SEC-AC-F-052",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An AI audit entry cannot be changed through the restricted login",
+    "preconditions": "Baseline B1. An AI audit entry exists (fixture). The administrator is signed in.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "requested_change": "set outcome to a different value"
+    },
+    "request": "Database update on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Record the outcome of the audit entry.",
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Update the outcome of the entry to a different value.",
+      "Record whether the database rejects the update or changes no rows.",
+      "End the transaction and read the outcome."
+    ],
+    "expected": "The entry is unchanged: the outcome equals the recorded value.",
+    "requirement": [
+      "SEC-BE-18",
+      "SEC-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-053-01",
+    "ac": "SEC-AC-F-053",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An AI audit entry cannot be deleted through the restricted login",
+    "preconditions": "Baseline B1. An AI audit entry exists (fixture). The administrator is signed in.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin"
+    },
+    "request": "Database delete on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Delete the audit entry.",
+      "Record whether the database rejects the delete or deletes no rows.",
+      "End the transaction and check whether the entry exists."
+    ],
+    "expected": "The entry still exists.",
+    "requirement": [
+      "SEC-BE-18",
+      "SEC-BE-08",
+      "SEC-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-054-01",
+    "ac": "SEC-AC-F-054",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An administrator cannot delete a comparison",
+    "preconditions": "Baseline B1. Person A has a comparison (fixture). The administrator is signed in.",
+    "test_data": {
+      "identity_context": "acting user admin@example.invalid, role admin",
+      "comparison": "person A's fixture comparison"
+    },
+    "request": "Database delete on the restricted connection, with the identity context set for the administrator.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user admin@example.invalid, role admin.",
+      "Delete person A's comparison.",
+      "Record whether the database rejects the delete or deletes no rows.",
+      "End the transaction and check whether the comparison exists."
+    ],
+    "expected": "The comparison still exists.",
+    "requirement": [
+      "SEC-BE-08",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-055-01",
+    "ac": "SEC-AC-F-055",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A signed-in person cannot delete a website text cache entry",
+    "preconditions": "Baseline B1. A cache entry exists for https://example.invalid/page-a (fixture).",
+    "test_data": {
+      "identity_context": "acting user person-a@example.invalid, role user",
+      "cache_url": "https://example.invalid/page-a"
+    },
+    "request": "Database delete on the restricted connection, with the identity context set for person A.",
+    "steps": [
+      "Open a transaction and set the identity context: acting user person A, role user.",
+      "Delete the scrape_cache entry for cache_url.",
+      "Record whether the database rejects the delete or deletes no rows.",
+      "End the transaction and check whether the entry exists."
+    ],
+    "expected": "The entry still exists.",
+    "requirement": [
+      "SEC-BE-16",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-056-01",
+    "ac": "SEC-AC-F-056",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A legacy AI actor mapping is deactivated at startup, kept in history, and replaced by a mapping to the AI service identity",
+    "preconditions": "Baseline B1. Person A has one active AI actor mapping to the legacy address env:TEST_LEGACY_AI_EMAIL (an example.invalid address, fixture). Record all mapping rows for person A.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "legacy_address": "env:TEST_LEGACY_AI_EMAIL",
+      "AI_SERVICE_EMAIL": "env:AI_SERVICE_EMAIL"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Using the owner login, record all ai_actor_mappings rows for person A, with their active flags.",
+      "Start the API server with the baseline configuration.",
+      "Query all ai_actor_mappings rows for person A, including inactive ones.",
+      "Compare the rows with the recorded rows."
+    ],
+    "expected": "The legacy row is no longer active but still exists, and exactly one new active row for person A points at AI_SERVICE_EMAIL; the total number of rows for person A has grown by one.",
+    "requirement": [
+      "SEC-BE-23",
+      "SEC-BR-04"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-057-01",
+    "ac": "SEC-AC-F-057",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The AI service identity is created at startup when it does not exist",
+    "preconditions": "Baseline B1. No users row exists for env:AI_SERVICE_EMAIL before the run (check with the owner login).",
+    "test_data": {
+      "AI_SERVICE_EMAIL": "env:AI_SERVICE_EMAIL",
+      "expected_name": "AI Service",
+      "expected_role": "service"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Confirm with the owner login that no users row exists for AI_SERVICE_EMAIL.",
+      "Start the API server with the baseline configuration.",
+      "Query the users row for AI_SERVICE_EMAIL.",
+      "Check the name, role, status and Google account link of the row."
+    ],
+    "expected": "An approved user record named AI Service exists for AI_SERVICE_EMAIL with role service, and no Google account is linked to it.",
+    "requirement": [
+      "SEC-BE-23",
+      "SEC-BR-06"
+    ],
+    "blocked_by": [
+      "Q-01",
+      "Q-09"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-057-02",
+    "ac": "SEC-AC-F-057",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A second startup keeps one AI service identity record unchanged",
+    "preconditions": "Baseline B1. The AI service user row exists from SEC-TC-F-057-01.",
+    "test_data": {
+      "AI_SERVICE_EMAIL": "env:AI_SERVICE_EMAIL"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev, a second time.",
+    "steps": [
+      "Record the users rows for AI_SERVICE_EMAIL.",
+      "Stop and start the API server with the baseline configuration.",
+      "Query the users rows for AI_SERVICE_EMAIL again."
+    ],
+    "expected": "Exactly one users row exists for AI_SERVICE_EMAIL, and its values are the same as before the second start.",
+    "requirement": [
+      "SEC-BE-23"
+    ],
+    "blocked_by": [
+      "Q-01",
+      "Q-09"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-058-01",
+    "ac": "SEC-AC-F-058",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup refuses when the AI service email address belongs to a person",
+    "preconditions": "Baseline B1. A human user row (approved, not service) exists with the email env:AI_SERVICE_EMAIL (fixture, owner login). No AI service user row exists.",
+    "test_data": {
+      "AI_SERVICE_EMAIL": "env:AI_SERVICE_EMAIL",
+      "human_fixture_role": "user"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Using the owner login, insert the human fixture row for AI_SERVICE_EMAIL.",
+      "Start the API server with APP_DATABASE_URL logging in as app_runtime.",
+      "Read the startup output and check whether the HTTP port opens.",
+      "Query the users rows for AI_SERVICE_EMAIL and check that no service row was added.",
+      "Remove the fixture row."
+    ],
+    "expected": "The process does not start, the startup output states that the AI service email conflicts with a human account, and no service row was added.",
+    "requirement": [
+      "SEC-BE-23",
+      "SEC-BR-06"
+    ],
+    "blocked_by": [
+      "Q-01",
+      "Q-09"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-059-01",
+    "ac": "SEC-AC-F-059",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A comparison cannot store a negative progress step",
+    "preconditions": "Baseline B1. A comparison exists with progress_step 2 (fixture). The AI service identity context for it is set (as in SEC-TC-F-044-01).",
+    "test_data": {
+      "progress_step": -1,
+      "current_progress_step": 2
+    },
+    "request": "Database update on the restricted connection, with the AI service identity context for the comparison.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for the comparison.",
+      "Save progress_step -1 for the comparison.",
+      "Record whether the database rejects the save.",
+      "End the transaction and read progress_step."
+    ],
+    "expected": "The save is refused by the database, and progress_step still reads 2.",
+    "requirement": [
+      "SEC-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-059-02",
+    "ac": "SEC-AC-F-059",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A comparison accepts a progress step of 0",
+    "preconditions": "Baseline B1. A comparison exists with progress_step 2 (fixture). The AI service identity context for it is set.",
+    "test_data": {
+      "progress_step": 0
+    },
+    "request": "Database update on the restricted connection, with the AI service identity context for the comparison.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for the comparison.",
+      "Save progress_step 0 for the comparison.",
+      "Commit the transaction and read progress_step."
+    ],
+    "expected": "The save is accepted, and progress_step reads 0.",
+    "requirement": [
+      "SEC-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-060-01",
+    "ac": "SEC-AC-F-060",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A comparison cannot record a competitor count of 11",
+    "preconditions": "Baseline B1. A comparison exists (fixture). Its competitor_count_used is empty.",
+    "test_data": {
+      "competitor_count_used": 11
+    },
+    "request": "Database update on the restricted connection, with the identity context of the comparison owner (or the AI service context).",
+    "steps": [
+      "Open a transaction with the identity context of the comparison owner.",
+      "Save competitor_count_used 11 for the comparison.",
+      "Record whether the database rejects the save.",
+      "End the transaction and read competitor_count_used."
+    ],
+    "expected": "The save is refused by the database, and competitor_count_used is still empty.",
+    "requirement": [
+      "SEC-BE-20",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-060-02",
+    "ac": "SEC-AC-F-060",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A comparison cannot record a competitor count of 0",
+    "preconditions": "Baseline B1. A comparison exists (fixture). Its competitor_count_used is empty.",
+    "test_data": {
+      "competitor_count_used": 0
+    },
+    "request": "Database update on the restricted connection, with the identity context of the comparison owner.",
+    "steps": [
+      "Open a transaction with the identity context of the comparison owner.",
+      "Save competitor_count_used 0 for the comparison.",
+      "Record whether the database rejects the save.",
+      "End the transaction and read competitor_count_used."
+    ],
+    "expected": "The save is refused by the database, and competitor_count_used is still empty.",
+    "requirement": [
+      "SEC-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-061-01",
+    "ac": "SEC-AC-F-061",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A comparison accepts a competitor count of 10",
+    "preconditions": "Baseline B1. A comparison exists (fixture). Its competitor_count_used is empty.",
+    "test_data": {
+      "competitor_count_used": 10
+    },
+    "request": "Database update on the restricted connection, with the identity context of the comparison owner.",
+    "steps": [
+      "Open a transaction with the identity context of the comparison owner.",
+      "Save competitor_count_used 10 for the comparison.",
+      "Commit the transaction and read competitor_count_used."
+    ],
+    "expected": "The save is accepted, and competitor_count_used reads 10.",
+    "requirement": [
+      "SEC-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-062-01",
+    "ac": "SEC-AC-F-062",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An AI audit entry cannot record a negative duration",
+    "preconditions": "Baseline B1. An AI audit entry is being written by the AI service identity context for a comparison of person A.",
+    "test_data": {
+      "duration_ms": -5,
+      "audit_acting_person": "person-a@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the AI service identity context for person A.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for person A's comparison.",
+      "Insert an ai_audit_log entry with duration -5 milliseconds.",
+      "Record whether the database rejects the insert.",
+      "End the transaction and count the entries for the comparison."
+    ],
+    "expected": "The entry is refused by the database, and no audit row is stored for that insert.",
+    "requirement": [
+      "SEC-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-062-02",
+    "ac": "SEC-AC-F-062",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "An AI audit entry accepts a duration of 0 milliseconds",
+    "preconditions": "Baseline B1. An AI audit entry is being written by the AI service identity context for a comparison of person A.",
+    "test_data": {
+      "duration_ms": 0,
+      "audit_acting_person": "person-a@example.invalid"
+    },
+    "request": "Database insert on the restricted connection, with the AI service identity context for person A.",
+    "steps": [
+      "Open a transaction and set the AI service identity context for person A's comparison.",
+      "Insert an ai_audit_log entry with duration 0 milliseconds.",
+      "Commit the transaction and read the entry."
+    ],
+    "expected": "The entry is accepted and stores duration 0 milliseconds.",
+    "requirement": [
+      "SEC-BE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-063-01",
+    "ac": "SEC-AC-F-063",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A comparison running for 11 minutes is marked failed with the interruption message at startup",
+    "preconditions": "Baseline B1. Person A has a comparison with status running and a creation time 11 minutes in the past (fixture, owner login).",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "comparison_status": "running",
+      "created_minutes_ago": 11,
+      "expected_error": "Interrupted, please retry"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Create the running comparison with its creation time 11 minutes in the past.",
+      "Start the API server with the baseline configuration.",
+      "Read the comparison's status and error.",
+      "Query the ai_audit_log entries for the comparison."
+    ],
+    "expected": "The comparison status reads failed, its error reads Interrupted, please retry, and an AI audit entry records the failed save (action save_result, success false) with that message.",
+    "requirement": [
+      "SEC-BE-25",
+      "SEC-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-064-01",
+    "ac": "SEC-AC-F-064",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A comparison running for 9 minutes is not marked failed",
+    "preconditions": "Baseline B1. Person A has a comparison with status running and a creation time 9 minutes in the past (fixture).",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "comparison_status": "running",
+      "created_minutes_ago": 9
+    },
+    "request": "Run the stuck-comparison check: start the API server, or wait for its next pass.",
+    "steps": [
+      "Create the running comparison with its creation time 9 minutes in the past.",
+      "Let the stuck-comparison check run (startup pass or next scheduled pass).",
+      "Read the comparison's status."
+    ],
+    "expected": "The comparison status is still running.",
+    "requirement": [
+      "SEC-BE-25",
+      "SEC-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-065-01",
+    "ac": "SEC-AC-F-065",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The stuck-comparison check runs again 5 minutes after the previous pass",
+    "preconditions": "Baseline B1. The API server is running and its startup pass has finished. No stuck comparison exists yet.",
+    "test_data": {
+      "interval_minutes": 5,
+      "fixture_comparison_created_minutes_ago": 11
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev, then insert a fixture comparison and wait for the next pass.",
+    "steps": [
+      "Start the API server and wait for the startup pass to finish.",
+      "Insert a running comparison whose creation time is 11 minutes in the past.",
+      "Wait for 5 minutes after the startup pass.",
+      "Read the comparison's status."
+    ],
+    "expected": "After 5 minutes the check runs again, and the inserted comparison is marked failed.",
+    "requirement": [
+      "SEC-BE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-066-01",
+    "ac": "SEC-AC-F-066",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "One stuck-comparison pass marks at most 100 comparisons",
+    "preconditions": "Baseline B1. 150 comparisons with status running and a creation time more than 10 minutes in the past exist (fixture, owner login).",
+    "test_data": {
+      "stuck_comparisons": 150,
+      "creation_minutes_ago": 11,
+      "pass_limit": 100
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Create the 150 running comparisons with creation times 11 minutes in the past.",
+      "Start the API server, which runs the first pass.",
+      "Count the comparisons with status failed and the comparisons with status running."
+    ],
+    "expected": "Exactly 100 of the 150 comparisons are marked failed with the message Interrupted, please retry, and 50 remain running.",
+    "requirement": [
+      "SEC-BE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-066-02",
+    "ac": "SEC-AC-F-066",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "The next stuck-comparison pass marks the remaining 50 comparisons",
+    "preconditions": "Baseline B1. The state after SEC-TC-F-066-01: 100 comparisons failed and 50 running.",
+    "test_data": {
+      "stuck_comparisons_remaining": 50,
+      "pass_limit": 100
+    },
+    "request": "Let the next scheduled stuck-comparison pass run (5 minutes after the first pass).",
+    "steps": [
+      "Wait for the next scheduled pass.",
+      "Count the comparisons with status failed and the comparisons with status running."
+    ],
+    "expected": "After the next pass, the remaining 50 comparisons are marked failed, and none of the 150 remains running.",
+    "requirement": [
+      "SEC-BE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-067-01",
+    "ac": "SEC-AC-F-067",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A signed-in session is stored in the database and the browser holds only an identifier",
+    "preconditions": "Baseline B1. Person A has a Google test account and can complete sign-in (out of band).",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "google_account": "env:TEST_GOOGLE_ACCOUNT_A",
+      "cookie_name": "__Host- session cookie"
+    },
+    "request": "Complete Google sign-in through the application's sign-in route as person A.",
+    "steps": [
+      "Complete Google sign-in as person A.",
+      "Query the sessions table for the session row created for person A.",
+      "Read the session cookie value the browser received and compare it with the session row's identifier.",
+      "Check the session data for the stored person identifier."
+    ],
+    "expected": "A session row exists in the sessions table for person A, the browser's cookie value is the opaque identifier of that row, and the session data holds person A's identifier.",
+    "requirement": [
+      "SEC-BE-26",
+      "SEC-BE-28"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-068-01",
+    "ac": "SEC-AC-F-068",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The session cookie has the required security attributes",
+    "preconditions": "Baseline B1. A person has just completed sign-in.",
+    "test_data": {
+      "person": "person-a@example.invalid"
+    },
+    "request": "Complete Google sign-in and inspect the Set-Cookie header for the session cookie in the browser developer tools or the test HTTP client.",
+    "steps": [
+      "Complete sign-in as person A.",
+      "Read the Set-Cookie header of the session cookie.",
+      "Check each attribute listed in expected result."
+    ],
+    "expected": "The session cookie is marked HttpOnly, Secure and SameSite=Lax, and it has no Domain attribute, so it is not sent to other host names.",
+    "requirement": [
+      "SEC-BE-28"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-068-02",
+    "ac": "SEC-AC-F-068",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "The session cookie name, path and lifetime follow the host-only rules",
+    "preconditions": "Baseline B1. A person has just completed sign-in.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "expected_path": "/",
+      "expected_max_age_seconds": 604800
+    },
+    "request": "Complete Google sign-in and read the Set-Cookie header of the session cookie.",
+    "steps": [
+      "Complete sign-in as person A.",
+      "Read the cookie name, Path and Max-Age from the Set-Cookie header."
+    ],
+    "expected": "The cookie name starts with __Host-, Path is /, and Max-Age is 604800 seconds (7 days).",
+    "requirement": [
+      "SEC-BE-28"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-069-01",
+    "ac": "SEC-AC-F-069",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A session expires after seven days",
+    "preconditions": "Baseline B1. Person A signed in at a recorded time T0. The session record's creation is set so that the current time is T0 plus 6 days and 23 hours.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "signed_in_ago": "6 days 23 hours",
+      "request_later": "2 hours later (T0 plus 7 days 1 hour)"
+    },
+    "request": "Send a signed-in request with the session cookie at the time stated in the steps (fixture clock or a time-shifted session record).",
+    "steps": [
+      "Set the session record so that it was created 6 days and 23 hours before the request time.",
+      "Advance the request time by 2 hours, so the request is 7 days and 1 hour after sign-in.",
+      "Send a signed-in request with the session cookie.",
+      "Read the response."
+    ],
+    "expected": "The request is treated as signed out, and a sign-in is required again.",
+    "requirement": [
+      "SEC-BE-27",
+      "SEC-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-069-02",
+    "ac": "SEC-AC-F-069",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "A session is still valid 30 minutes before its seven days end",
+    "preconditions": "Baseline B1. Person A signed in at a recorded time T0.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "signed_in_ago": "6 days 23 hours",
+      "request_later": "30 minutes later (6 days 23.5 hours after sign-in)"
+    },
+    "request": "Send a signed-in request with the session cookie at the time stated in the steps.",
+    "steps": [
+      "Set the session record so that it was created 6 days and 23 hours before the request time.",
+      "Advance the request time by 30 minutes.",
+      "Send a signed-in request with the session cookie.",
+      "Read the response."
+    ],
+    "expected": "The request is handled as signed in.",
+    "requirement": [
+      "SEC-BE-27",
+      "SEC-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-070-01",
+    "ac": "SEC-AC-F-070",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "An expired session is not accepted",
+    "preconditions": "Baseline B1. A session row exists for person A with an expiry time in the past (fixture, owner login).",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "session_expiry": "one hour in the past"
+    },
+    "request": "Send a request carrying the cookie of that session row.",
+    "steps": [
+      "Create the session row with an expiry time one hour in the past.",
+      "Send a signed-in request with the cookie of that session.",
+      "Read the response and the person's state."
+    ],
+    "expected": "The person is treated as signed out, and the expired session does not sign them in.",
+    "requirement": [
+      "SEC-BE-26",
+      "SEC-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-071-01",
+    "ac": "SEC-AC-F-071",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Logging out marks the session expired, clears the cookie, and the old cookie no longer signs in",
+    "preconditions": "Baseline B1. Person A is signed in and the session cookie value is recorded.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "expired_expiry_value": "Unix epoch (1970-01-01T00:00:00Z)"
+    },
+    "request": "Use the application's log out control, then send a signed-in request with the old cookie value.",
+    "steps": [
+      "Sign in as person A and record the session cookie value.",
+      "Log out.",
+      "Query the sessions row for the recorded session id.",
+      "Read the Set-Cookie header of the logout response.",
+      "Send a signed-in request with the recorded old cookie value."
+    ],
+    "expected": "The session row still exists with its expiry set to the Unix epoch, the logout response clears the session cookie, and the old cookie value no longer signs person A in.",
+    "requirement": [
+      "SEC-BE-27",
+      "SEC-BE-29",
+      "SEC-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-072-01",
+    "ac": "SEC-AC-F-072",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A logout request from another site is refused",
+    "preconditions": "Baseline B1. Person A is signed in.",
+    "test_data": {
+      "person": "person-a@example.invalid",
+      "request_origin": "another site (cross-site origin and fetch metadata cross-site)"
+    },
+    "request": "Send a logout request to the application on behalf of person A from a page on another site.",
+    "steps": [
+      "Sign in as person A.",
+      "Send the logout request with a cross-site origin and cross-site fetch metadata.",
+      "Read the response status and message.",
+      "Send a signed-in request with the session cookie."
+    ],
+    "expected": "The request is refused with HTTP 403 and the message Cross-site request refused, and person A remains signed in.",
+    "requirement": [
+      "SEC-BE-29"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-073-01",
+    "ac": "SEC-AC-F-073",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Starting Google sign-in gives the browser a new session identifier",
+    "preconditions": "Baseline B1. A visitor already has a session cookie C1 from an earlier visit.",
+    "test_data": {
+      "earlier_cookie": "recorded value C1"
+    },
+    "request": "Start Google sign-in through the application's sign-in route with the existing cookie.",
+    "steps": [
+      "Record the session cookie value C1 that the visitor holds.",
+      "Start Google sign-in.",
+      "Read the Set-Cookie header in the response."
+    ],
+    "expected": "The browser receives a new session cookie whose identifier differs from C1.",
+    "requirement": [
+      "SEC-BE-29"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-074-01",
+    "ac": "SEC-AC-F-074",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Sign-in attempt details are removed from the session when the sign-in callback runs",
+    "preconditions": "Baseline B1. A visitor has started Google sign-in, so the session holds the state, verifier, nonce and redirect address.",
+    "test_data": {
+      "session_values_before": "state, verifier, nonce, redirect address"
+    },
+    "request": "Complete the Google sign-in callback for the started attempt.",
+    "steps": [
+      "Start Google sign-in and query the session row: note that it holds the state, verifier, nonce and redirect address.",
+      "Complete the Google sign-in callback.",
+      "Query the session row again and check the sign-in attempt values."
+    ],
+    "expected": "Before the callback the session holds the sign-in attempt values, and after the callback none of the state, verifier, nonce or redirect address values remains in the session.",
+    "requirement": [
+      "SEC-BE-29"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-075-01",
+    "ac": "SEC-AC-F-075",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The application starts without a session secret, and sign-in shows a not-configured notice",
+    "preconditions": "Baseline B1, with the SESSION_SECRET setting empty in the test environment only.",
+    "test_data": {
+      "SESSION_SECRET": "empty",
+      "start_route": "the sign-in start route"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev, then open the sign-in start route in a browser.",
+    "steps": [
+      "Set SESSION_SECRET to an empty value in the test environment.",
+      "Start the API server and read the startup output.",
+      "Open the Google sign-in start route.",
+      "Read the page or redirect that is shown."
+    ],
+    "expected": "The application starts and serves pages, and the sign-in start route sends the visitor to the login page with the message that sign-in is not configured.",
+    "requirement": [
+      "SEC-BE-30"
+    ],
+    "blocked_by": [
+      "Q-05"
+    ]
+  },
+  {
+    "id": "SEC-TC-F-076-01",
+    "ac": "SEC-AC-F-076",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Provisioning refuses a restricted setting that does not name app_runtime",
+    "preconditions": "Test environment only. The APP_DATABASE_URL setting names the login sec_test_other_login, on the disposable database.",
+    "test_data": {
+      "APP_DATABASE_URL login": "sec_test_other_login",
+      "DATABASE_URL": "env:DATABASE_URL"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs",
+    "steps": [
+      "Set APP_DATABASE_URL to log in as sec_test_other_login in the test environment.",
+      "Run the provisioning script from the request field.",
+      "Read the script output and its exit status."
+    ],
+    "expected": "Provisioning stops and reports that the restricted setting must use the restricted application login.",
+    "requirement": [
+      "SEC-BE-31"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-077-01",
+    "ac": "SEC-AC-F-077",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Provisioning refuses a restricted application password shorter than 24 characters",
+    "preconditions": "Test environment only. The restricted login app_runtime has a password of 20 characters, set in APP_DATABASE_URL (env:TEST_SHORT_PASSWORD_20).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL with a 20-character password",
+      "password_length": 20
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs",
+    "steps": [
+      "Set the 20-character password in APP_DATABASE_URL in the test environment.",
+      "Run the provisioning script from the request field.",
+      "Read the script output and its exit status."
+    ],
+    "expected": "Provisioning stops and reports that the password must be at least 24 characters.",
+    "requirement": [
+      "SEC-BE-31"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-077-02",
+    "ac": "SEC-AC-F-077",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Provisioning refuses a password of 23 characters",
+    "preconditions": "Test environment only. The restricted login app_runtime has a password of 23 characters in APP_DATABASE_URL (env:TEST_PASSWORD_23).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL with a 23-character password",
+      "password_length": 23
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs",
+    "steps": [
+      "Set the 23-character password in APP_DATABASE_URL in the test environment.",
+      "Run the provisioning script from the request field.",
+      "Read the script output and its exit status."
+    ],
+    "expected": "Provisioning stops and reports that the password must be at least 24 characters.",
+    "requirement": [
+      "SEC-BE-31"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-077-03",
+    "ac": "SEC-AC-F-077",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "Provisioning accepts a password of exactly 24 characters",
+    "preconditions": "Test environment only. The restricted login app_runtime has a password of 24 characters in APP_DATABASE_URL (env:TEST_PASSWORD_24).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL with a 24-character password",
+      "password_length": 24
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs",
+    "steps": [
+      "Set the 24-character password in APP_DATABASE_URL in the test environment.",
+      "Run the provisioning script from the request field.",
+      "Read the script output and its exit status."
+    ],
+    "expected": "The length check does not stop provisioning: the script continues past the length check and reports its result without showing the password.",
+    "requirement": [
+      "SEC-BE-31"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-078-01",
+    "ac": "SEC-AC-F-078",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Provisioning refuses settings that point at different databases",
+    "preconditions": "Test environment only. DATABASE_URL targets the disposable database, and APP_DATABASE_URL targets a different database name on the same host (test environment only).",
+    "test_data": {
+      "DATABASE_URL": "env:DATABASE_URL (disposable database)",
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL with a different database name"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs",
+    "steps": [
+      "Change the database name in APP_DATABASE_URL to a different name in the test environment.",
+      "Run the provisioning script from the request field.",
+      "Read the script output and its exit status."
+    ],
+    "expected": "Provisioning stops and reports that both settings must target the same database.",
+    "requirement": [
+      "SEC-BE-31"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-079-01",
+    "ac": "SEC-AC-F-079",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Provisioning creates the restricted login with only the allowed rights and reports without showing secrets",
+    "preconditions": "Test environment only. DATABASE_URL and APP_DATABASE_URL are valid and point to the same disposable database. The app_runtime login may or may not exist before the run.",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)",
+      "DATABASE_URL": "env:DATABASE_URL"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/provision-runtime.mjs",
+    "steps": [
+      "Run the provisioning script from the request field.",
+      "Query the role attributes of app_runtime: superuser, bypass RLS, create role and create database.",
+      "Compare the table privileges of app_runtime with the allow-list in scripts/provision-runtime.mjs.",
+      "Search the script output for the value of the APP_DATABASE_URL password."
+    ],
+    "expected": "All of superuser, bypass RLS, create role and create database are false for app_runtime; its table privileges match the allow-list in the script; and the output shows no password.",
+    "requirement": [
+      "SEC-BE-31",
+      "SEC-BE-32"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-080-01",
+    "ac": "SEC-AC-F-080",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The policy step applies all row rules or none of them",
+    "preconditions": "Baseline B1 (row rules applied). In the disposable database only, one generated row rule is made impossible to apply (method chosen by the tester; this is a test-only change). Record the policy list before the run.",
+    "test_data": {
+      "failing_rule": "one generated row rule from the migration files (test-only change)",
+      "policy_list_before": "recorded"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/apply-rls-policies.mjs",
+    "steps": [
+      "Record the policy list of the six protected tables.",
+      "Make one generated row rule impossible to apply, in the disposable database only.",
+      "Run the policy script from the request field.",
+      "Read the script output and its exit status.",
+      "Record the policy list again and compare it with the recorded list.",
+      "Undo the test-only change and restore baseline B1."
+    ],
+    "expected": "No row rule change is kept (the policy list equals the recorded list), and the script reports that the row-level security policies could not be applied.",
+    "requirement": [
+      "SEC-BE-32"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-081-01",
+    "ac": "SEC-AC-F-081",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The policy step turns on forced row-level security for all six protected tables",
+    "preconditions": "Test environment only. Row-level security has been switched off on the six protected tables in the disposable database before the run.",
+    "test_data": {
+      "protected_tables": "users, comparisons, scrape_cache, ai_actor_mappings, ai_audit_log, app_settings"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/apply-rls-policies.mjs",
+    "steps": [
+      "Run the policy script from the request field and check that it succeeds.",
+      "Query the catalog for each of the six protected tables: row-level security enabled and forced.",
+      "Record the result for each table."
+    ],
+    "expected": "Each of the six tables has row-level security enabled and forced.",
+    "requirement": [
+      "SEC-BE-32",
+      "SEC-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-082-01",
+    "ac": "SEC-AC-F-082",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The isolation test shows a FAIL line and ends as a failure when a check fails",
+    "preconditions": "Baseline B1, plus one test-only change in the disposable database that makes one isolation check fail (for example a removed row rule; the tester chooses the method).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)",
+      "failing_check": "one check chosen by the tester"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs",
+    "steps": [
+      "Make one check fail with the test-only change in the disposable database.",
+      "Run the isolation test from the request field.",
+      "Read the report and the exit status.",
+      "Undo the test-only change and restore baseline B1."
+    ],
+    "expected": "The report shows a FAIL line for the failing check, and the test run ends as a failure (non-zero exit status).",
+    "requirement": [
+      "SEC-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-082-02",
+    "ac": "SEC-AC-F-082",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "none",
+    "title": "The isolation test shows one PASS line per check and succeeds when every check passes",
+    "preconditions": "Baseline B1 (no test-only change).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs",
+    "steps": [
+      "Run the isolation test from the request field.",
+      "Read the report: count the PASS lines and the FAIL lines.",
+      "Read the exit status."
+    ],
+    "expected": "The report has one PASS line per check, no FAIL line, and the run exits successfully.",
+    "requirement": [
+      "SEC-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-083-01",
+    "ac": "SEC-AC-F-083",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "The isolation test removes all of its test data when it finishes",
+    "preconditions": "Baseline B1. Fixture people and comparisons use example.invalid addresses.",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)",
+      "fixture_domain": "example.invalid"
+    },
+    "request": "pnpm --filter @workspace/db exec node ./scripts/test-rls.mjs",
+    "steps": [
+      "Count the rows in users, comparisons, ai_actor_mappings, ai_audit_log and scrape_cache whose address or key is an example.invalid fixture before the run.",
+      "Run the isolation test from the request field.",
+      "Count the same rows again after the run finishes."
+    ],
+    "expected": "No fixture rows remain after the run: the counts for the test people and comparisons are the same as before the run.",
+    "requirement": [
+      "SEC-BE-33"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-084-01",
+    "ac": "SEC-AC-F-084",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "Startup leaves the database structure unchanged",
+    "preconditions": "Baseline B1 (all protected tables and the required row rules exist).",
+    "test_data": {
+      "APP_DATABASE_URL": "env:APP_DATABASE_URL (login app_runtime)"
+    },
+    "request": "Start the API server with pnpm --filter @workspace/api-server run dev.",
+    "steps": [
+      "Record the structure of the disposable database: tables, columns, row rules, roles and grants.",
+      "Start the API server with the baseline configuration and let the startup finish.",
+      "Record the structure again and compare the two records."
+    ],
+    "expected": "The two records are identical: no table, row rule or role is added, removed or changed.",
+    "requirement": [
+      "SEC-BE-34"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-085-01",
+    "ac": "SEC-AC-F-085",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A cached website text younger than 24 hours is reused",
+    "preconditions": "Baseline B1. A cache entry exists for https://example.invalid/page-a, cached 20 hours ago (fixture). A fetch counter for that address is available to the test.",
+    "test_data": {
+      "cache_url": "https://example.invalid/page-a",
+      "cached_hours_ago": 20
+    },
+    "request": "Run a comparison through the normal comparison flow that needs that website.",
+    "steps": [
+      "Set the cache entry's fetch time to 20 hours ago.",
+      "Reset the fetch counter for the address.",
+      "Run a comparison that needs https://example.invalid/page-a.",
+      "Read the fetch counter and the text used by the comparison."
+    ],
+    "expected": "The cached text is used, and the website is not fetched again (the fetch counter stays at zero).",
+    "requirement": [
+      "SEC-BE-35"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SEC-TC-F-086-01",
+    "ac": "SEC-AC-F-086",
+    "type": "functional",
+    "priority": "High",
+    "screen": "none",
+    "title": "A cached website text older than 24 hours is refreshed in place",
+    "preconditions": "Baseline B1. A cache entry exists for https://example.invalid/page-a, cached 25 hours ago (fixture), with its text recorded. A fetch counter for that address is available.",
+    "test_data": {
+      "cache_url": "https://example.invalid/page-a",
+      "cached_hours_ago": 25
+    },
+    "request": "Run a comparison through the normal comparison flow that needs that website.",
+    "steps": [
+      "Record the cached text and the number of scrape_cache rows for the address.",
+      "Set the cache entry's fetch time to 25 hours ago, if not already set.",
+      "Reset the fetch counter for the address.",
+      "Run a comparison that needs https://example.invalid/page-a.",
+      "Read the fetch counter, the number of scrape_cache rows for the address, and the cached text."
+    ],
+    "expected": "The website is fetched again, the number of scrape_cache rows for the address is still 1, and that row now holds the new text.",
+    "requirement": [
+      "SEC-BE-35",
+      "SEC-BR-09"
+    ],
+    "blocked_by": []
+  }
+]

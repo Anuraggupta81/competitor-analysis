@@ -1,0 +1,1578 @@
+[
+  {
+    "id": "ACC-TC-U-001-01",
+    "ac": "ACC-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Pending page explains that the request is waiting",
+    "preconditions": "Priya Nair has signed in and her account is pending.",
+    "test_data": {
+      "account": "Priya Nair",
+      "email": "priya.nair@example.com",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Read the label, the headings and the explanation on the page."
+    ],
+    "expected": "The label \"Awaiting approval\" is shown; the heading \"Your request is with an administrator.\" is shown; the explanation reads \"Your account is ready for review. An administrator must approve membership before comparisons and workspace records become available. There’s nothing else you need to do.\"; the page heading reads \"One last step, then you’re in.\"",
+    "requirement": [
+      "ACC-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-002-01",
+    "ac": "ACC-AC-U-002",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Pending page shows the signed-in email and side note on a wide screen",
+    "preconditions": "Priya Nair has signed in and her account is pending.",
+    "test_data": {
+      "account": "Priya Nair",
+      "email": "priya.nair@example.com",
+      "viewport": "desktop, 1280 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the desktop width in the test data.",
+      "Open the pending page at /pending.",
+      "Read the text under the explanation and the side panel."
+    ],
+    "expected": "The email \"priya.nair@example.com\" is shown under the explanation; the side panel reads \"Secure access is reviewed by your administrator.\"; the side panel footer reads \"Competitor Lens · access control\".",
+    "requirement": [
+      "ACC-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-002-02",
+    "ac": "ACC-AC-U-002",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Pending page (/pending)",
+    "title": "Side panel sits beside the explanation on a wide screen",
+    "preconditions": "Priya Nair has signed in and her account is pending.",
+    "test_data": {
+      "account": "Priya Nair",
+      "viewport": "desktop, 1280 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the desktop width in the test data.",
+      "Open the pending page at /pending.",
+      "Compare the position of the side panel with the position of the explanation."
+    ],
+    "expected": "The side panel is shown beside the explanation, in the same row, and not below it.",
+    "requirement": [
+      "ACC-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-003-01",
+    "ac": "ACC-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Pending page header offers Sign out and no button to open the workspace",
+    "preconditions": "Priya Nair is signed in and is on the pending page.",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Read the header of the page.",
+      "Read every button on the page."
+    ],
+    "expected": "The header shows a button labelled \"Sign out\"; no button on the page opens the workspace.",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-004-01",
+    "ac": "ACC-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Blocked page (/blocked)",
+    "title": "Blocked page explains that access is paused",
+    "preconditions": "Lee Tan has signed in and his account is blocked.",
+    "test_data": {
+      "account": "Lee Tan",
+      "email": "lee@example.com",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the blocked page at /blocked.",
+      "Read the label, the headings and the explanation on the page."
+    ],
+    "expected": "The label \"Access blocked\" is shown; the heading \"This account cannot enter the workspace.\" is shown; the explanation reads \"Your account has been blocked from Competitor Lens. If you believe this is a mistake, contact your workspace administrator.\"; the page heading reads \"Access is paused.\"",
+    "requirement": [
+      "ACC-FE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-005-01",
+    "ac": "ACC-AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Blocked page (/blocked)",
+    "title": "Blocked page shows the signed-in email and side note",
+    "preconditions": "Lee Tan has signed in and his account is blocked.",
+    "test_data": {
+      "account": "Lee Tan",
+      "email": "lee@example.com",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the blocked page at /blocked.",
+      "Read the text under the explanation.",
+      "Read the side panel."
+    ],
+    "expected": "The email \"lee@example.com\" is shown under the explanation; the side panel reads \"Membership is governed by your administrator.\"",
+    "requirement": [
+      "ACC-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-006-01",
+    "ac": "ACC-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Sign out from the pending page takes the person to the sign-in page",
+    "preconditions": "Priya Nair is signed in and is on the pending page.",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Select \"Sign out\".",
+      "Wait until the page changes."
+    ],
+    "expected": "The sign-in page is shown; the pending page is no longer shown (the label \"Awaiting approval\" is not visible).",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-007-01",
+    "ac": "ACC-AC-U-007",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Blocked page (/blocked)",
+    "title": "Sign-out button reads \"Signing out\" while sign-out is in progress",
+    "preconditions": "Lee Tan is signed in and is on the blocked page. The sign-out takes long enough to observe the in-progress state (see the test plan).",
+    "test_data": {
+      "account": "Lee Tan",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the blocked page at /blocked.",
+      "Select \"Sign out\".",
+      "Read the button while the sign-out is still in progress."
+    ],
+    "expected": "While the sign-out is in progress the button reads \"Signing out\".",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-007-02",
+    "ac": "ACC-AC-U-007",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Blocked page (/blocked)",
+    "title": "Signing-out button cannot be selected again until sign-out finishes",
+    "preconditions": "Lee Tan is signed in and is on the blocked page. The sign-out takes long enough to observe the in-progress state (see the test plan).",
+    "test_data": {
+      "account": "Lee Tan",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the blocked page at /blocked.",
+      "Select \"Sign out\".",
+      "While the button reads \"Signing out\", try to select it again."
+    ],
+    "expected": "While the button reads \"Signing out\" it cannot be selected; it stays unavailable until the sign-out finishes.",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-008-01",
+    "ac": "ACC-AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Blocked page (/blocked)",
+    "title": "Failed sign-out shows a notice and keeps the person on the blocked page",
+    "preconditions": "Lee Tan is signed in and is on the blocked page. Sign-out fails in this test (the way the failure is produced is set by the test environment, see the test plan).",
+    "test_data": {
+      "account": "Lee Tan",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the blocked page at /blocked.",
+      "Select \"Sign out\".",
+      "Read the notice that appears.",
+      "Check which page is shown."
+    ],
+    "expected": "A notice titled \"Sign-out failed\" appears; the notice says \"Please try again.\"; the blocked page is still shown (the label \"Access blocked\" is visible).",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-009-01",
+    "ac": "ACC-AC-U-009",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Person who is not signed in is sent to sign-in from the pending page address",
+    "preconditions": "Nobody is signed in. The browser has no active session.",
+    "test_data": {
+      "account": "none (signed out)"
+    },
+    "steps": [
+      "Open the pending page at /pending."
+    ],
+    "expected": "The sign-in page is shown; the label \"Awaiting approval\" is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-010-01",
+    "ac": "ACC-AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Blocked page (/blocked)",
+    "title": "Blocked person opening the pending page sees the blocked page",
+    "preconditions": "Lee Tan is signed in and his account is blocked.",
+    "test_data": {
+      "account": "Lee Tan",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending."
+    ],
+    "expected": "The blocked page is shown with the label \"Access blocked\"; the pending page label \"Awaiting approval\" is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-011-01",
+    "ac": "ACC-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Pending person opening the blocked page sees the pending page",
+    "preconditions": "Priya Nair is signed in and her account is pending.",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the blocked page at /blocked."
+    ],
+    "expected": "The pending page is shown with the label \"Awaiting approval\"; the blocked page label \"Access blocked\" is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-012-01",
+    "ac": "ACC-AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Workspace (/)",
+    "title": "Approved member opening the pending page is taken to the workspace",
+    "preconditions": "Sam Okafor is signed in and his account is approved.",
+    "test_data": {
+      "account": "Sam Okafor",
+      "email": "sam@example.com",
+      "role": "user",
+      "status": "approved"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending."
+    ],
+    "expected": "Sam Okafor is taken to the workspace (the address is /); the pending page is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-013-01",
+    "ac": "ACC-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page (/admin)",
+    "title": "Approved non-administrator opening the admin page is taken to the workspace",
+    "preconditions": "Sam Okafor is signed in with the role \"user\" and the status \"approved\".",
+    "test_data": {
+      "account": "Sam Okafor",
+      "email": "sam@example.com",
+      "role": "user",
+      "status": "approved"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin."
+    ],
+    "expected": "Sam Okafor is taken to the workspace (the address is /); no member information is shown: no member names, member emails, or role and status tags appear, and the admin page title \"Workspace oversight\" is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-014-01",
+    "ac": "ACC-AC-U-014",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Pending person opening the admin page sees the pending page",
+    "preconditions": "Priya Nair is signed in with the status \"pending\".",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin."
+    ],
+    "expected": "The pending page is shown with the label \"Awaiting approval\"; the admin page title \"Workspace oversight\" is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-015-01",
+    "ac": "ACC-AC-U-015",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Blocked page (/blocked)",
+    "title": "Blocked person opening the workspace address sees the blocked page",
+    "preconditions": "Lee Tan is signed in and his account is blocked.",
+    "test_data": {
+      "account": "Lee Tan",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the workspace address at /."
+    ],
+    "expected": "The blocked page is shown with the label \"Access blocked\"; the workspace is not shown.",
+    "requirement": [
+      "ACC-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-016-01",
+    "ac": "ACC-AC-U-016",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Access gate (all protected pages), shown on /pending",
+    "title": "Grey placeholder bars show while access is being checked",
+    "preconditions": "Priya Nair opens the pending page while her access check is still running. The test environment holds the check in progress (see the test plan).",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "While the access check is still running, look at the page."
+    ],
+    "expected": "Grey loading bars are shown in place of the page content; no access page text is shown yet (the label \"Awaiting approval\", the heading and the explanation are not visible).",
+    "requirement": [
+      "ACC-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-017-01",
+    "ac": "ACC-AC-U-017",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate (all protected pages), shown on /pending",
+    "title": "Failed access check shows a retry option",
+    "preconditions": "Priya Nair opens the pending page and her access cannot be checked (the failure is produced by the test environment, see the test plan).",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Read the message shown in place of the page."
+    ],
+    "expected": "The heading \"We couldn't confirm your access\" is shown; the detail \"Your session could not be checked. Retry to continue securely.\" is shown; a button labelled \"Try again\" is shown.",
+    "requirement": [
+      "ACC-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-018-01",
+    "ac": "ACC-AC-U-018",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Access gate (all protected pages), shown on /pending",
+    "title": "Retry button reads \"Retrying\" while it tries again",
+    "preconditions": "Priya Nair sees the failed access check (see the test plan for how the failure and the slow retry are produced).",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Select \"Try again\".",
+      "Read the button while the retry is still running."
+    ],
+    "expected": "While the retry is running the button reads \"Retrying\".",
+    "requirement": [
+      "ACC-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-018-02",
+    "ac": "ACC-AC-U-018",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Access gate (all protected pages), shown on /pending",
+    "title": "Retrying button cannot be selected while the retry runs",
+    "preconditions": "Priya Nair sees the failed access check and the retry is held in progress (see the test plan).",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Select \"Try again\".",
+      "While the button reads \"Retrying\", try to select it again."
+    ],
+    "expected": "While the button reads \"Retrying\" it cannot be selected.",
+    "requirement": [
+      "ACC-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-019-01",
+    "ac": "ACC-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Pending page (/pending)",
+    "title": "Pending person returning to the browser window after approval is taken to the workspace",
+    "preconditions": "Priya Nair is signed in with a pending account and the pending page is open in browser window 1. Dana Reyes (approved administrator) is signed in in browser window 2, which is a separate browser session.",
+    "test_data": {
+      "pending person": "Priya Nair",
+      "administrator": "Dana Reyes",
+      "email": "priya.nair@example.com"
+    },
+    "steps": [
+      "In browser window 1, sign in as Priya Nair and open the pending page at /pending.",
+      "In browser window 2, open the admin page at /admin as Dana Reyes.",
+      "In browser window 2, select \"Approve\" on Priya Nair's row.",
+      "Wait for the notice \"Access approved\" to appear.",
+      "Switch back to browser window 1 and bring it to the front."
+    ],
+    "expected": "Priya Nair is taken to the workspace (the address is /); the pending page is no longer shown.",
+    "requirement": [
+      "ACC-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-020-01",
+    "ac": "ACC-AC-U-020",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Admin page opens on the Users tab",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "email": "dana@example.com",
+      "role": "admin",
+      "status": "approved"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the page title and the tabs."
+    ],
+    "expected": "The page title reads \"Workspace oversight\"; the tabs read \"Users\", \"All comparisons\", \"AI activity\", \"Vendor access\", and \"Settings\" in that order; the \"Users\" tab is marked as the current section.",
+    "requirement": [
+      "ACC-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-021-01",
+    "ac": "ACC-AC-U-021",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Membership heading, description and member count are shown",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. The member list has 4 members: Dana Reyes, Sam Okafor, Priya Nair and Lee Tan.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "member count": "4"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the section heading, the description and the count above the table."
+    ],
+    "expected": "The section heading reads \"Membership\"; the description reads \"Approve access and manage roles. AI attribution is fixed and read-only.\"; the count reads \"4 members\".",
+    "requirement": [
+      "ACC-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-022-01",
+    "ac": "ACC-AC-U-022",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member count uses the singular for one member",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. The member list lists only Dana Reyes.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "member list": "Dana Reyes only"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the member count."
+    ],
+    "expected": "The count reads \"1 member\".",
+    "requirement": [
+      "ACC-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-023-01",
+    "ac": "ACC-AC-U-023",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member table has the expected columns in order",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and the Users tab lists members.",
+    "test_data": {
+      "account": "Dana Reyes"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the column headings of the member table from left to right."
+    ],
+    "expected": "The column headings read \"Member\", \"Role\", \"Status\", \"AI email (read-only)\", \"Created\", \"Last login\", and \"Governance\" in that order.",
+    "requirement": [
+      "ACC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-024-01",
+    "ac": "ACC-AC-U-024",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member row shows name, email and the AI email",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Sam Okafor is a member whose active AI email is the AI service address for the test environment (the address is not given in the acceptance criteria, see the test plan).",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Sam Okafor",
+      "email": "sam@example.com",
+      "AI email": "AI service address of the test environment"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Sam Okafor's row and read the Member column and the AI email column."
+    ],
+    "expected": "Sam Okafor's row shows the name \"Sam Okafor\" and the email \"sam@example.com\"; the AI email column shows the AI service address of the test environment.",
+    "requirement": [
+      "ACC-FE-10",
+      "ACC-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-024-02",
+    "ac": "ACC-AC-U-024",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "AI email column is read-only",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Sam Okafor is a member with an active AI email.",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Sam Okafor"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "In Sam Okafor's row, look at the AI email value.",
+      "Try to select the AI email value and type a new address."
+    ],
+    "expected": "The AI email value in Sam Okafor's row cannot be edited; no text box or edit control is offered in the AI email column.",
+    "requirement": [
+      "ACC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-025-01",
+    "ac": "ACC-AC-U-025",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member with no AI email shows \"Not assigned\"",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Priya Nair has no active AI email.",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Priya Nair"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Priya Nair's row and read the AI email column."
+    ],
+    "expected": "Priya Nair's row shows \"Not assigned\" in the AI email column.",
+    "requirement": [
+      "ACC-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-026-01",
+    "ac": "ACC-AC-U-026",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Dates show day, month, year and time",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Sam Okafor was created on 6 December 2026 at 09:30 and last signed in at 14:05 the same day.",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Sam Okafor",
+      "created": "6 Dec 2026 09:30",
+      "last login": "6 Dec 2026 14:05"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Sam Okafor's row and read the Created and Last login columns."
+    ],
+    "expected": "Sam Okafor's row shows \"6 Dec 2026 · 09:30\" under Created and \"6 Dec 2026 · 14:05\" under Last login.",
+    "requirement": [
+      "ACC-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-027-01",
+    "ac": "ACC-AC-U-027",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Missing last sign-in shows \"Not recorded\"",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Priya Nair has no recorded last sign-in time.",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Priya Nair"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Priya Nair's row and read the Last login column."
+    ],
+    "expected": "Priya Nair's row shows \"Not recorded\" under Last login.",
+    "requirement": [
+      "ACC-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-028-01",
+    "ac": "ACC-AC-U-028",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Administrator row shows role and status as green tags",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and her row is in the member list with the role \"admin\" and the status \"approved\".",
+    "test_data": {
+      "member": "Dana Reyes",
+      "role": "admin",
+      "status": "approved"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Dana Reyes's row and read the Role and Status columns."
+    ],
+    "expected": "Dana Reyes's row shows the role \"admin\" with the green tag style; it shows the status \"approved\" with the green tag style.",
+    "requirement": [
+      "ACC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-028-02",
+    "ac": "ACC-AC-U-028",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Pending user row shows role and status as blue and amber tags",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and Priya Nair's row has the role \"user\" and the status \"pending\".",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Priya Nair",
+      "role": "user",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Priya Nair's row and read the Role and Status columns."
+    ],
+    "expected": "Priya Nair's row shows the role \"user\" with the blue tag style; it shows the status \"pending\" with the amber tag style.",
+    "requirement": [
+      "ACC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-029-01",
+    "ac": "ACC-AC-U-029",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Table footer explains service accounts and self-protection",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and the Users tab lists members.",
+    "test_data": {
+      "account": "Dana Reyes"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Scroll to the bottom of the member table and read the footer."
+    ],
+    "expected": "The footer of the table reads \"Service accounts are read-only and cannot sign in. Self-blocking and self-demotion are unavailable here.\"",
+    "requirement": [
+      "ACC-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-030-01",
+    "ac": "ACC-AC-U-030",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Pending member row offers Approve, Block and Make admin but not Make user",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Priya Nair is a member with the role \"user\" and the status \"pending\".",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Priya Nair",
+      "role": "user",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the action buttons on Priya Nair's row."
+    ],
+    "expected": "Priya Nair's row offers \"Approve\", \"Block\" and \"Make admin\"; her row does not offer \"Make user\".",
+    "requirement": [
+      "ACC-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-031-01",
+    "ac": "ACC-AC-U-031",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Approved administrator row offers Block and Make user but not Approve or Make admin",
+    "preconditions": "A second approved administrator (a person other than Dana Reyes) is signed in. Dana Reyes is a different administrator with the status \"approved\".",
+    "test_data": {
+      "viewed by": "second approved administrator",
+      "member": "Dana Reyes",
+      "status": "approved"
+    },
+    "steps": [
+      "Sign in as the second approved administrator.",
+      "Open the admin page at /admin.",
+      "Read the action buttons on Dana Reyes's row."
+    ],
+    "expected": "The row for Dana Reyes offers \"Block\" and \"Make user\"; it does not offer \"Approve\" and does not offer \"Make admin\".",
+    "requirement": [
+      "ACC-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-032-01",
+    "ac": "ACC-AC-U-032",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Blocked member row offers Approve and Make admin but not Block",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Lee Tan is a member with the role \"user\" and the status \"blocked\".",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "Lee Tan",
+      "role": "user",
+      "status": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the action buttons on Lee Tan's row."
+    ],
+    "expected": "Lee Tan's row offers \"Approve\" and \"Make admin\"; his row does not offer \"Block\".",
+    "requirement": [
+      "ACC-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-033-01",
+    "ac": "ACC-AC-U-033",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Service account row shows Read-only and no action buttons",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. The AI service identity is listed as a member with the role \"service\".",
+    "test_data": {
+      "viewed by": "Dana Reyes",
+      "member": "AI service identity",
+      "role": "service"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find the row of the AI service identity.",
+      "Read the Governance column and look for any action buttons in the row."
+    ],
+    "expected": "The row shows \"Read-only\" in the Governance column; the row shows no action buttons.",
+    "requirement": [
+      "ACC-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-034-01",
+    "ac": "ACC-AC-U-034",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Own row is marked \"(you)\"",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "email": "dana@example.com"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Find Dana Reyes's own row and read her name."
+    ],
+    "expected": "Dana Reyes's own row shows \"(you)\" after her name.",
+    "requirement": [
+      "ACC-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-034-02",
+    "ac": "ACC-AC-U-034",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Own row Block and Make user buttons cannot be selected",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "email": "dana@example.com"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Dana Reyes's own row, try to select the \"Block\" button.",
+      "On the same row, try to select the \"Make user\" button."
+    ],
+    "expected": "The \"Block\" button on Dana Reyes's own row cannot be selected; the \"Make user\" button on her own row cannot be selected.",
+    "requirement": [
+      "ACC-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-035-01",
+    "ac": "ACC-AC-U-035",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Hovering over the disabled Block button on own row shows the reason",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "button": "Block (own row)"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Move the mouse pointer over the disabled \"Block\" button on Dana Reyes's own row."
+    ],
+    "expected": "A tip appears that reads \"You cannot block your own account\".",
+    "requirement": [
+      "ACC-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-036-01",
+    "ac": "ACC-AC-U-036",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Hovering over the disabled Make user button on own row shows the reason",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "button": "Make user (own row)"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Move the mouse pointer over the disabled \"Make user\" button on Dana Reyes's own row."
+    ],
+    "expected": "A tip appears that reads \"You cannot demote your own account\".",
+    "requirement": [
+      "ACC-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-037-01",
+    "ac": "ACC-AC-U-037",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Keyboard focus skips the disabled buttons on the own row",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. The tester uses the keyboard only.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "input": "keyboard only"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin using only the keyboard.",
+      "Press Tab to move through the buttons of Dana Reyes's own row, one press at a time."
+    ],
+    "expected": "The \"Block\" and \"Make user\" buttons on Dana Reyes's own row are skipped in the keyboard order; keyboard focus does not stop on either of them.",
+    "requirement": [
+      "ACC-FE-13",
+      "ACC-FE-20"
+    ],
+    "blocked_by": [
+      "Q-06"
+    ]
+  },
+  {
+    "id": "ACC-TC-U-038-01",
+    "ac": "ACC-AC-U-038",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Approving a pending member shows a success notice and updates the row",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Priya Nair is a member with the status \"pending\".",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Priya Nair",
+      "status before": "pending",
+      "status after": "approved"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Priya Nair's row, select \"Approve\".",
+      "Read the notice that appears and Priya Nair's row."
+    ],
+    "expected": "A notice titled \"Access approved\" appears; the notice says \"Priya Nair’s membership record has been updated.\"; Priya Nair's row shows the status \"approved\"; the \"Approve\" button is no longer shown on her row.",
+    "requirement": [
+      "ACC-FE-15",
+      "ACC-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-039-01",
+    "ac": "ACC-AC-U-039",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Blocking a member shows a success notice",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Sam Okafor is an approved member.",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Sam Okafor",
+      "status after": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Sam Okafor's row, select \"Block\".",
+      "Read the notice that appears and Sam Okafor's row."
+    ],
+    "expected": "A notice titled \"Member blocked\" appears; the notice says \"Sam Okafor’s membership record has been updated.\"; Sam Okafor's row shows the status \"blocked\".",
+    "requirement": [
+      "ACC-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-040-01",
+    "ac": "ACC-AC-U-040",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Granting admin shows \"Administrator granted\"",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Sam Okafor is a member with the role \"user\".",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Sam Okafor",
+      "role before": "user",
+      "role after": "admin"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Sam Okafor's row, select \"Make admin\".",
+      "Read the notice that appears and Sam Okafor's row."
+    ],
+    "expected": "A notice titled \"Administrator granted\" appears; Sam Okafor's row shows the role \"admin\".",
+    "requirement": [
+      "ACC-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-041-01",
+    "ac": "ACC-AC-U-041",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Removing admin shows \"Role updated\"",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Another administrator with the status \"approved\" (not Dana Reyes) is listed.",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "other administrator": "any approved administrator other than Dana Reyes",
+      "role before": "admin",
+      "role after": "user"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On the other administrator's row, select \"Make user\".",
+      "Read the notice that appears and that row."
+    ],
+    "expected": "A notice titled \"Role updated\" appears; that row shows the role \"user\".",
+    "requirement": [
+      "ACC-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-042-01",
+    "ac": "ACC-AC-U-042",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Failed change shows a notice and leaves the row as it was",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and is viewing Priya Nair's pending row. The change cannot be saved in this test (the failure is produced by the test environment, see the test plan).",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Priya Nair",
+      "status": "pending"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Priya Nair's row, select \"Approve\".",
+      "Read the notice that appears and Priya Nair's row."
+    ],
+    "expected": "A notice titled \"Could not update member\" appears; the notice says \"The change was not saved. Refresh and try again.\"; Priya Nair's row still shows the status \"pending\".",
+    "requirement": [
+      "ACC-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-043-01",
+    "ac": "ACC-AC-U-043",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Block takes effect straight away with no confirmation step",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Sam Okafor is an approved member.",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Sam Okafor",
+      "status after": "blocked"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Sam Okafor's row, select \"Block\".",
+      "Check whether any question or dialog asks you to confirm.",
+      "Read Sam Okafor's row without selecting anything else."
+    ],
+    "expected": "No confirmation question is shown; Sam Okafor's row shows the status \"blocked\" straight away, without a further click.",
+    "requirement": [
+      "ACC-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-044-01",
+    "ac": "ACC-AC-U-044",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "While one change is being saved, every row action is unavailable",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. Dana has selected \"Approve\" on Priya Nair's row and the change is still being saved (the saving is held in progress by the test environment, see the test plan).",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member with change in progress": "Priya Nair",
+      "other members": "Sam Okafor, Lee Tan, Dana Reyes"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "On Priya Nair's row, select \"Approve\".",
+      "While the change is still being saved, try to select an action button on each member row: Priya Nair, Sam Okafor, Lee Tan and Dana Reyes."
+    ],
+    "expected": "The action buttons on every member row cannot be selected while the change is being saved.",
+    "requirement": [
+      "ACC-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-045-01",
+    "ac": "ACC-AC-U-045",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member list shows five grey placeholder rows while loading",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. The member list is still loading (the slow load is held by the test environment, see the test plan).",
+    "test_data": {
+      "administrator": "Dana Reyes"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "While the member list is still loading, count the placeholder rows in the table area."
+    ],
+    "expected": "Five grey placeholder rows are shown.",
+    "requirement": [
+      "ACC-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-046-01",
+    "ac": "ACC-AC-U-046",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member list failure shows a retry option",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. The member list cannot be loaded (the failure is produced by the test environment, see the test plan).",
+    "test_data": {
+      "administrator": "Dana Reyes"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the message shown in the table area."
+    ],
+    "expected": "The heading reads \"Member list unavailable\"; the detail reads \"We couldn't load membership records. Your permissions have not changed.\"; a \"Try again\" button is shown.",
+    "requirement": [
+      "ACC-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-047-01",
+    "ac": "ACC-AC-U-047",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Pending page (/pending)",
+    "title": "Keyboard user can Tab to the Sign out button on the pending page",
+    "preconditions": "Priya Nair is signed in and is on the pending page. The tester uses the keyboard only, without the mouse.",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending",
+      "input": "keyboard only"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Press Tab repeatedly from the top of the page until the \"Sign out\" button has focus.",
+      "Stop pressing Tab."
+    ],
+    "expected": "The \"Sign out\" button can be reached with the Tab key and has keyboard focus.",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": [
+      "Q-06"
+    ]
+  },
+  {
+    "id": "ACC-TC-U-047-02",
+    "ac": "ACC-AC-U-047",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Pending page (/pending)",
+    "title": "Enter or Space on the focused Sign out button starts sign-out",
+    "preconditions": "Priya Nair is signed in and is on the pending page. The tester uses the keyboard only. Run once with Enter and once with Space, signing in again for each run.",
+    "test_data": {
+      "account": "Priya Nair",
+      "status": "pending",
+      "input": "keyboard only"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the pending page at /pending.",
+      "Press Tab until the \"Sign out\" button has focus.",
+      "Press Enter.",
+      "Sign in again and repeat steps 2 and 3, then press Space instead of Enter."
+    ],
+    "expected": "Pressing Enter on \"Sign out\" starts the sign-out; pressing Space on \"Sign out\" starts the sign-out; in both runs the sign-out starts and the button reads \"Signing out\" while it runs.",
+    "requirement": [
+      "ACC-FE-04"
+    ],
+    "blocked_by": [
+      "Q-06"
+    ]
+  },
+  {
+    "id": "ACC-TC-U-047-03",
+    "ac": "ACC-AC-U-047",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Empty member list says that accounts appear after sign-in",
+    "preconditions": "Dana Reyes is signed in as an approved administrator. There are no member accounts (see the test plan on the duplicate AC ID ACC-AC-U-047).",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member count": "0"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the message shown in the table area."
+    ],
+    "expected": "The heading reads \"No members yet\"; the detail reads \"Workspace accounts will appear here after a user signs in.\"",
+    "requirement": [
+      "ACC-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-048-01",
+    "ac": "ACC-AC-U-048",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page (/admin)",
+    "title": "Admin sections are grouped and the current section is marked",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and is on the Users tab.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "current section": "Users"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin.",
+      "Read the label of the section navigation.",
+      "Check which section is marked as the current page."
+    ],
+    "expected": "The section navigation is labelled \"Admin sections\"; the \"Users\" section is marked as the current page; the other sections are not marked as current.",
+    "requirement": [
+      "ACC-FE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-049-01",
+    "ac": "ACC-AC-U-049",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Pending page (/pending)",
+    "title": "Pending page stacks on a phone-width screen with the key text readable",
+    "preconditions": "Priya Nair is signed in with a pending account.",
+    "test_data": {
+      "account": "Priya Nair",
+      "viewport": "phone, 375 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the phone width in the test data.",
+      "Open the pending page at /pending.",
+      "Read the page from top to bottom and try to see the \"Sign out\" button without scrolling sideways."
+    ],
+    "expected": "The explanation and the side panel appear one above the other; the \"Sign out\" button is visible without scrolling sideways; no text is cut off.",
+    "requirement": [
+      "ACC-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-050-01",
+    "ac": "ACC-AC-U-050",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page (/admin)",
+    "title": "Admin header hides the Administrator badge and name on a phone-width screen",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "viewport": "phone, 375 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the phone width in the test data.",
+      "Open the admin page at /admin.",
+      "Read the admin header."
+    ],
+    "expected": "The \"Administrator\" badge is not shown; the name and email block in the header is not shown.",
+    "requirement": [
+      "ACC-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-051-01",
+    "ac": "ACC-AC-U-051",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Member table scrolls sideways inside its own box on a phone",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and is on the Users tab.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "viewport": "phone, 375 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the phone width in the test data.",
+      "Open the admin page at /admin on the Users tab.",
+      "Scroll the member table sideways."
+    ],
+    "expected": "The member table scrolls inside its own box; the rest of the page does not scroll sideways.",
+    "requirement": [
+      "ACC-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-052-01",
+    "ac": "ACC-AC-U-052",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page (/admin)",
+    "title": "Admin section tabs can be scrolled sideways on a phone",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "viewport": "phone, 375 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the phone width in the test data.",
+      "Open the admin page at /admin.",
+      "Scroll the section tabs sideways until the last tab is visible."
+    ],
+    "expected": "All five section tabs can be reached by scrolling sideways: \"Users\", \"All comparisons\", \"AI activity\", \"Vendor access\" and \"Settings\".",
+    "requirement": [
+      "ACC-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-053-01",
+    "ac": "ACC-AC-U-053",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Workspace (/)",
+    "title": "Workspace shows no Admin link to an approved non-administrator",
+    "preconditions": "Sam Okafor is signed in with the role \"user\" and the status \"approved\".",
+    "test_data": {
+      "account": "Sam Okafor",
+      "role": "user",
+      "status": "approved",
+      "viewport": "desktop, 1280 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the workspace at /.",
+      "Read the header."
+    ],
+    "expected": "No \"Admin\" link is shown in the header.",
+    "requirement": [
+      "ACC-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-053-02",
+    "ac": "ACC-AC-U-053",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Workspace (/)",
+    "title": "Workspace shows no Admin button to an approved non-administrator on a phone-width screen",
+    "preconditions": "Sam Okafor is signed in with the role \"user\" and the status \"approved\".",
+    "test_data": {
+      "account": "Sam Okafor",
+      "role": "user",
+      "status": "approved",
+      "viewport": "phone, 375 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Set the browser window to the phone width in the test data.",
+      "Open the workspace at /.",
+      "Read the header and any menu shown in it."
+    ],
+    "expected": "No \"Admin\" link or \"Admin\" button is shown in the header.",
+    "requirement": [
+      "ACC-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-054-01",
+    "ac": "ACC-AC-U-054",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Workspace (/)",
+    "title": "Workspace shows an Admin link to an approved administrator",
+    "preconditions": "Dana Reyes is signed in as an approved administrator.",
+    "test_data": {
+      "account": "Dana Reyes",
+      "role": "admin",
+      "status": "approved",
+      "viewport": "desktop, 1280 px wide"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the workspace at /.",
+      "Read the header."
+    ],
+    "expected": "The \"Admin\" link is shown in the header.",
+    "requirement": [
+      "ACC-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "ACC-TC-U-055-01",
+    "ac": "ACC-AC-U-055",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Keyboard user can reach the Approve button on a pending member row",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and uses the keyboard only. Priya Nair is a member with the status \"pending\".",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Priya Nair",
+      "input": "keyboard only"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin using only the keyboard.",
+      "Press Tab until the \"Approve\" button on Priya Nair's row has focus."
+    ],
+    "expected": "The \"Approve\" button on Priya Nair's row can be reached with the keyboard and has keyboard focus.",
+    "requirement": [
+      "ACC-FE-12",
+      "ACC-FE-20"
+    ],
+    "blocked_by": [
+      "Q-06"
+    ]
+  },
+  {
+    "id": "ACC-TC-U-055-02",
+    "ac": "ACC-AC-U-055",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin page, Users tab (/admin)",
+    "title": "Enter or Space on the focused Approve button approves the member",
+    "preconditions": "Dana Reyes is signed in as an approved administrator and uses the keyboard only. Priya Nair is a member with the status \"pending\". Run once with Enter and once with Space, signing in again for each run.",
+    "test_data": {
+      "administrator": "Dana Reyes",
+      "member": "Priya Nair",
+      "input": "keyboard only"
+    },
+    "steps": [
+      "Sign in with the test account in the test data.",
+      "Open the admin page at /admin using only the keyboard.",
+      "Press Tab until the \"Approve\" button on Priya Nair's row has focus.",
+      "Press Enter.",
+      "Sign in again and repeat steps 2 and 3, then press Space instead of Enter."
+    ],
+    "expected": "Pressing Enter on \"Approve\" approves Priya Nair: the notice \"Access approved\" appears and her row shows the status \"approved\"; pressing Space does the same.",
+    "requirement": [
+      "ACC-FE-12",
+      "ACC-FE-20"
+    ],
+    "blocked_by": [
+      "Q-06"
+    ]
+  }
+]

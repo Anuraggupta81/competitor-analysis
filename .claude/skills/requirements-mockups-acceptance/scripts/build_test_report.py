@@ -32,7 +32,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_docx import convert  # noqa: E402
 
-TC_PATTERN = re.compile(r"TC-[A-Z]+-\d{3}-\d{2}")
+# Test case IDs carry the area prefix, for example AUTH-TC-F-001-01.
+TC_PATTERN = re.compile(r"[A-Z][A-Z0-9]*-TC-[FU]-\d{3}-\d{2}")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 STATUS_LABEL = {
     "expected": "PASS",

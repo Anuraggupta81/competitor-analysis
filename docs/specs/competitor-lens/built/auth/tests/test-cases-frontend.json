@@ -1,0 +1,1041 @@
+[
+  {
+    "id": "AUTH-TC-U-001-01",
+    "ac": "AUTH-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Wide screen shows the identity panel beside the sign-in column",
+    "preconditions": "No one is signed in.",
+    "test_data": {
+      "viewport_width": "1280 px (desktop width)",
+      "address": "/login"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Open the sign-in page at the address in the test data.",
+      "Read the browser tab title.",
+      "Look at the left and right halves of the page."
+    ],
+    "expected": "The browser tab title reads \"Sign in — Competitor Lens\". A dark identity panel is shown on the left. The sign-in column is shown on the right.",
+    "requirement": [
+      "AUTH-FE-01",
+      "AUTH-FE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-002-01",
+    "ac": "AUTH-AC-U-002",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Sign-in page",
+    "title": "Identity panel shows the label, headline, description and footer",
+    "preconditions": "No one is signed in.",
+    "test_data": {
+      "viewport_width": "1280 px (desktop width)",
+      "address": "/login"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Open the sign-in page at the address in the test data.",
+      "Read the identity panel from top to bottom."
+    ],
+    "expected": "The identity panel shows the label \"Market research workspace\". It shows the headline \"See the market as it is, not as the pitch decks say.\". It shows the description \"A quiet place for marketers to study software competitors with clarity. Workspace access is approved by an administrator.\". Its footer reads \"Secure access · market intelligence\".",
+    "requirement": [
+      "AUTH-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-003-01",
+    "ac": "AUTH-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in column shows the heading, the line, the button and the note",
+    "preconditions": "Google sign-in is configured.",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Read the sign-in column."
+    ],
+    "expected": "The heading \"Welcome back\" is shown. The line \"Use your Google account to access your workspace.\" is shown. A button labelled \"Sign in with Google\" is shown, with the Google mark. The note \"New accounts wait for administrator approval before they can use the workspace. Service accounts are not accepted.\" is shown.",
+    "requirement": [
+      "AUTH-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-004-01",
+    "ac": "AUTH-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in column content appears in the expected top-to-bottom order",
+    "preconditions": "Google sign-in is not configured.",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Read the sign-in column from top to bottom."
+    ],
+    "expected": "The heading \"Welcome back\" is the first item. The \"Sign in with Google\" button comes next. The notice \"Google sign-in is not configured yet\" is below the button. The note that starts \"New accounts wait for administrator approval\" is the last item.",
+    "requirement": [
+      "AUTH-FE-04",
+      "AUTH-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-005-01",
+    "ac": "AUTH-AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Phone-width screen shows only the sign-in column with the brand mark above the heading",
+    "preconditions": "Google sign-in is configured.",
+    "test_data": {
+      "viewport_width": "375 px (phone width)",
+      "address": "/login"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Open the sign-in page at the address in the test data.",
+      "Look at the whole page."
+    ],
+    "expected": "The identity panel is not shown. The brand mark appears above the heading \"Welcome back\". The \"Sign in with Google\" button spans the full width of the sign-in column.",
+    "requirement": [
+      "AUTH-FE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-006-01",
+    "ac": "AUTH-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Status is loading and the button is not yet shown",
+    "preconditions": "The sign-in status response has not arrived yet (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data, while the sign-in status is still loading.",
+      "Look at the place where the button would be."
+    ],
+    "expected": "A grey placeholder bar is shown where the button will be. No \"Sign in with Google\" button is shown. No \"not configured\" notice is shown.",
+    "requirement": [
+      "AUTH-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-007-01",
+    "ac": "AUTH-AC-U-007",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Status cannot be fetched and the visitor is offered a retry",
+    "preconditions": "The sign-in status check fails (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Read the error block."
+    ],
+    "expected": "An error block is shown with the title \"Could not reach Competitor Lens\". It shows the detail \"We could not check sign-in availability. Check your connection and retry.\". A \"Try again\" button is shown. No \"Sign in with Google\" button is shown.",
+    "requirement": [
+      "AUTH-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-008-01",
+    "ac": "AUTH-AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Retry during a check shows that it is retrying",
+    "preconditions": "The sign-in status check has failed and the error block is shown. The next check is held open until the test releases it (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Select \"Try again\".",
+      "While the check is still running, look at the button."
+    ],
+    "expected": "The button reads \"Retrying\". The button is unavailable.",
+    "requirement": [
+      "AUTH-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-008-02",
+    "ac": "AUTH-AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in button replaces the error block when the retry succeeds and sign-in is configured",
+    "preconditions": "The sign-in status check has failed and the error block is shown. The retry succeeds and Google sign-in is configured (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Select \"Try again\".",
+      "Wait for the check to complete."
+    ],
+    "expected": "The \"Sign in with Google\" button appears in place of the error block. The error block with the title \"Could not reach Competitor Lens\" is no longer shown.",
+    "requirement": [
+      "AUTH-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-009-01",
+    "ac": "AUTH-AC-U-009",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Not configured shows the disabled button and the notice",
+    "preconditions": "Google sign-in is not configured.",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the \"Sign in with Google\" button and the notice below it."
+    ],
+    "expected": "The \"Sign in with Google\" button is shown but is unavailable. A notice reads \"Google sign-in is not configured yet\". The notice text reads \"An administrator needs to finish setup. This page checks again every 15 seconds.\".",
+    "requirement": [
+      "AUTH-FE-08",
+      "AUTH-FE-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-010-01",
+    "ac": "AUTH-AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in becomes available without a page reload",
+    "preconditions": "The sign-in page is open and Google sign-in is not configured. The page has not been reloaded.",
+    "test_data": {
+      "address": "/login",
+      "configuration_change": "Google sign-in becomes configured while the page stays open",
+      "wait": "15 seconds after the last check"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data. Google sign-in is not configured at this point.",
+      "Make Google sign-in configured in the test environment, while the page stays open.",
+      "Wait for 15 seconds since the last check. Do not reload the page.",
+      "Look at the sign-in column."
+    ],
+    "expected": "The notice \"Google sign-in is not configured yet\" is no longer shown. The \"Sign in with Google\" button is available to select.",
+    "requirement": [
+      "AUTH-FE-05",
+      "AUTH-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-010-02",
+    "ac": "AUTH-AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Not-configured notice stays until 15 seconds have passed since the last check",
+    "preconditions": "The sign-in page is open and Google sign-in is not configured. Google sign-in is configured in the test environment while the page stays open.",
+    "test_data": {
+      "address": "/login",
+      "configuration_change": "Google sign-in becomes configured while the page stays open",
+      "wait": "less than 15 seconds after the last check"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Make Google sign-in configured in the test environment, while the page stays open.",
+      "Look at the sign-in column before 15 seconds have passed since the last check. Do not reload the page."
+    ],
+    "expected": "The notice \"Google sign-in is not configured yet\" is still shown. The \"Sign in with Google\" button is still unavailable.",
+    "requirement": [
+      "AUTH-FE-05",
+      "AUTH-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-011-01",
+    "ac": "AUTH-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Configured sign-in shows an available button",
+    "preconditions": "Google sign-in is configured.",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the \"Sign in with Google\" button."
+    ],
+    "expected": "The \"Sign in with Google\" button is available to select. No notice is shown.",
+    "requirement": [
+      "AUTH-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-012-01",
+    "ac": "AUTH-AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Starting sign-in shows that Google is opening and blocks a second press",
+    "preconditions": "Google sign-in is configured.",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Select \"Sign in with Google\".",
+      "Look at the button straight after selecting it.",
+      "Select the button again."
+    ],
+    "expected": "The button reads \"Opening Google\". The button is unavailable. A second selection does not start another sign-in. The browser goes to Google's sign-in page in the full browser window, not inside a frame.",
+    "requirement": [
+      "AUTH-FE-09",
+      "AUTH-FE-10",
+      "AUTH-FE-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-013-01",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: Google sign-in is not set up yet",
+    "preconditions": "A visitor is sent back to the sign-in page because Google sign-in is not set up yet. No one is signed in.",
+    "test_data": {
+      "address": "/login?error=not_configured",
+      "error_code": "not_configured"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Sign-in unavailable\". The banner text reads \"Google sign-in is not configured yet. Please try again once an administrator has finished setup.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-013-02",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: the Google account is a service account",
+    "preconditions": "A visitor is sent back to the sign-in page because the Google account is a service account. No one is signed in.",
+    "test_data": {
+      "address": "/login?error=service_account",
+      "error_code": "service_account"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Service accounts cannot sign in\". The banner text reads \"This Google identity is a service account. Competitor Lens only accepts sign-in from a person's own Google account.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-013-03",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: the account has been blocked",
+    "preconditions": "A visitor is sent back to the sign-in page because the account has been blocked. No one is signed in.",
+    "test_data": {
+      "address": "/login?error=blocked",
+      "error_code": "blocked"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Access has been blocked\". The banner text reads \"This account has been blocked from Competitor Lens. Contact your administrator if you believe this is a mistake.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01",
+      "AUTH-FE-BR-02"
+    ],
+    "blocked_by": [
+      "Q-02"
+    ]
+  },
+  {
+    "id": "AUTH-TC-U-013-04",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: Google did not finish the sign-in",
+    "preconditions": "A visitor is sent back to the sign-in page because Google did not finish the sign-in. No one is signed in.",
+    "test_data": {
+      "address": "/login?error=oauth_failed",
+      "error_code": "oauth_failed"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Google sign-in did not complete\". The banner text reads \"We could not finish signing you in with Google. Please try again.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-013-05",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: the sign-in attempt expired or was opened in another tab",
+    "preconditions": "A visitor is sent back to the sign-in page because the sign-in attempt expired or was opened in another tab. No one is signed in.",
+    "test_data": {
+      "address": "/login?error=invalid_state",
+      "error_code": "invalid_state"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Sign-in session expired\". The banner text reads \"The sign-in request expired or was opened in another tab. Start again from this page.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-013-06",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: the email belongs to a different Google identity",
+    "preconditions": "A visitor is sent back to the sign-in page because the email belongs to a different Google identity. No one is signed in.",
+    "test_data": {
+      "address": "/login?error=email_conflict",
+      "error_code": "email_conflict"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Email already linked\". The banner text reads \"This email is already associated with a different Google identity. Contact your administrator to resolve it.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-013-07",
+    "ac": "AUTH-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in page shows the banner for: something unexpected happened (any code not in the table)",
+    "preconditions": "A visitor is sent back to the sign-in page because something unexpected happened (any code not in the table). No one is signed in.",
+    "test_data": {
+      "address": "/login?error=unlisted_value",
+      "error_code": "unlisted_value"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Look at the area above the \"Sign in with Google\" button."
+    ],
+    "expected": "An error banner is shown above the \"Sign in with Google\" button. The banner title reads \"Sign-in failed\". The banner text reads \"Something went wrong while signing you in. Please try again.\".",
+    "requirement": [
+      "AUTH-FE-11",
+      "AUTH-FE-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-014-01",
+    "ac": "AUTH-AC-U-014",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Error banner is announced to screen reader users",
+    "preconditions": "A visitor is sent back to the sign-in page after a failed sign-in (error code oauth_failed).",
+    "test_data": {
+      "address": "/login?error=oauth_failed",
+      "error_code": "oauth_failed",
+      "tool": "A screen reader or the browser accessibility tree view"
+    },
+    "steps": [
+      "Start the screen reader.",
+      "Open the sign-in page at the address in the test data.",
+      "Listen for the announcement when the banner appears.",
+      "Move through the banner in reading order."
+    ],
+    "expected": "The error banner is announced as an alert when it appears. The title \"Google sign-in did not complete\" is read before the text \"We could not finish signing you in with Google. Please try again.\".",
+    "requirement": [
+      "AUTH-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-015-01",
+    "ac": "AUTH-AC-U-015",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Clean visit shows no error banner",
+    "preconditions": "No one is signed in.",
+    "test_data": {
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data, with no reason in the address."
+    ],
+    "expected": "No error banner is shown. None of the banner titles or texts from the error table are shown.",
+    "requirement": [
+      "AUTH-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-016-01",
+    "ac": "AUTH-AC-U-016",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Signed-in approved visitor who opens the sign-in page is taken to the workspace",
+    "preconditions": "A signed-in approved person is using the browser.",
+    "test_data": {
+      "account": "env:TEST_APPROVED_ACCOUNT",
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Wait for the page to move on.",
+      "Select the browser Back control."
+    ],
+    "expected": "The visitor is taken to the workspace address. The sign-in page is not shown. Going back does not show the sign-in page.",
+    "requirement": [
+      "AUTH-FE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-016-02",
+    "ac": "AUTH-AC-U-016",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Signed-in pending person who opens the sign-in page is moved on to the awaiting-approval page",
+    "preconditions": "A signed-in person whose status is pending is using the browser.",
+    "test_data": {
+      "account": "env:TEST_PENDING_ACCOUNT",
+      "address": "/login"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Wait for the page to move on."
+    ],
+    "expected": "The visitor is taken to the workspace address, then to the awaiting-approval page. The sign-in page is not shown. Whether a message appears on the sign-in page for this case is open (Q-01). This case does not check for one.",
+    "requirement": [
+      "AUTH-FE-12",
+      "AUTH-FE-14"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "AUTH-TC-U-017-01",
+    "ac": "AUTH-AC-U-017",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Protected screen shows a loading view while access is checked",
+    "preconditions": "The access check for the visitor is still running (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Look at the page while the access check is still running."
+    ],
+    "expected": "A placeholder layout of grey bars is shown. No workspace content is shown.",
+    "requirement": [
+      "AUTH-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-018-01",
+    "ac": "AUTH-AC-U-018",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Failed access check offers a retry and shows no protected content",
+    "preconditions": "The access check fails for the visitor (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Read the page."
+    ],
+    "expected": "The brand mark is shown. An error block is shown with the title \"We couldn't confirm your access\". It shows the detail \"Your session could not be checked. Retry to continue securely.\". A \"Try again\" button is shown. No workspace content is shown.",
+    "requirement": [
+      "AUTH-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-019-01",
+    "ac": "AUTH-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Retry on the access error shows that it is retrying",
+    "preconditions": "The access error is shown. The next access check is held open until the test releases it (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Select \"Try again\".",
+      "While the check is still running, look at the button."
+    ],
+    "expected": "The button reads \"Retrying\". The button is unavailable.",
+    "requirement": [
+      "AUTH-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-020-01",
+    "ac": "AUTH-AC-U-020",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Visitor who is not signed in and opens the workspace is sent to sign-in",
+    "preconditions": "No one is signed in.",
+    "test_data": {
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Wait for the page to move on.",
+      "Select the browser Back control."
+    ],
+    "expected": "The visitor is taken to the sign-in page. Going back does not show the workspace address.",
+    "requirement": [
+      "AUTH-FE-13",
+      "AUTH-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-021-01",
+    "ac": "AUTH-AC-U-021",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Pending person is sent to the awaiting-approval page",
+    "preconditions": "A signed-in person whose status is pending is using the browser.",
+    "test_data": {
+      "account": "env:TEST_PENDING_ACCOUNT",
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Wait for the page to move on."
+    ],
+    "expected": "The visitor is taken to the awaiting-approval page. No workspace content is shown.",
+    "requirement": [
+      "AUTH-FE-13",
+      "AUTH-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-022-01",
+    "ac": "AUTH-AC-U-022",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Blocked person is sent to the blocked page",
+    "preconditions": "A signed-in person whose status is blocked is using the browser.",
+    "test_data": {
+      "account": "env:TEST_BLOCKED_ACCOUNT",
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Wait for the page to move on."
+    ],
+    "expected": "The visitor is taken to the blocked page. No workspace content is shown.",
+    "requirement": [
+      "AUTH-FE-13",
+      "AUTH-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-023-01",
+    "ac": "AUTH-AC-U-023",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Approved person opening the awaiting-approval page is taken to the workspace",
+    "preconditions": "A signed-in person whose status is approved is using the browser.",
+    "test_data": {
+      "account": "env:TEST_APPROVED_ACCOUNT",
+      "address": "/pending"
+    },
+    "steps": [
+      "Open the awaiting-approval page at the address in the test data.",
+      "Wait for the page to move on."
+    ],
+    "expected": "The visitor is taken to the workspace address. The awaiting-approval page is not shown.",
+    "requirement": [
+      "AUTH-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-024-01",
+    "ac": "AUTH-AC-U-024",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Approved person sees the workspace once the check completes",
+    "preconditions": "A signed-in person whose status is approved is using the browser.",
+    "test_data": {
+      "account": "env:TEST_APPROVED_ACCOUNT",
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Wait for the access check to complete."
+    ],
+    "expected": "The placeholder layout of grey bars is replaced by the workspace. No sign-in page, awaiting-approval page or blocked page is shown.",
+    "requirement": [
+      "AUTH-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-025-01",
+    "ac": "AUTH-AC-U-025",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Person who is not an administrator is sent to the workspace from the admin page",
+    "preconditions": "A signed-in approved person whose role is \"user\" is using the browser.",
+    "test_data": {
+      "account": "env:TEST_USER_ACCOUNT",
+      "address": "/admin",
+      "role": "user"
+    },
+    "steps": [
+      "Open the admin page at the address in the test data.",
+      "Wait for the page to move on."
+    ],
+    "expected": "The visitor is taken to the workspace address. No admin page content is shown.",
+    "requirement": [
+      "AUTH-FE-13",
+      "AUTH-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-026-01",
+    "ac": "AUTH-AC-U-026",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Access gate",
+    "title": "Administrator sees the admin page",
+    "preconditions": "A signed-in approved person whose role is \"admin\" is using the browser.",
+    "test_data": {
+      "account": "env:TEST_ADMIN_ACCOUNT",
+      "address": "/admin",
+      "role": "admin"
+    },
+    "steps": [
+      "Open the admin page at the address in the test data.",
+      "Wait for the access check to complete."
+    ],
+    "expected": "The admin page is shown. Its content is specified in another area (see Open questions OQ-T-02). The placeholder layout of grey bars is not shown.",
+    "requirement": [
+      "AUTH-FE-13",
+      "AUTH-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-027-01",
+    "ac": "AUTH-AC-U-027",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-out controls",
+    "title": "Dashboard sign-out returns the person to the sign-in page",
+    "preconditions": "An approved person is on the workspace.",
+    "test_data": {
+      "account": "env:TEST_APPROVED_ACCOUNT",
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Select the sign-out control on the workspace (its label is open, see OQ-T-01).",
+      "Wait for the page to move on.",
+      "Select the browser Back control."
+    ],
+    "expected": "The person is taken to the sign-in page. Going back does not show the workspace address.",
+    "requirement": [
+      "AUTH-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-028-01",
+    "ac": "AUTH-AC-U-028",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-out controls",
+    "title": "Access-state page shows the sign-out button",
+    "preconditions": "A pending person is on the awaiting-approval page.",
+    "test_data": {
+      "account": "env:TEST_PENDING_ACCOUNT",
+      "address": "/pending"
+    },
+    "steps": [
+      "Open the awaiting-approval page at the address in the test data.",
+      "Look for the sign-out button."
+    ],
+    "expected": "A \"Sign out\" button is shown. The \"Sign out\" button is available to select.",
+    "requirement": [
+      "AUTH-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-028-02",
+    "ac": "AUTH-AC-U-028",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-out controls",
+    "title": "Access-state page sign-out shows the busy label while the request runs",
+    "preconditions": "A pending person is on the awaiting-approval page. The sign-out request is held open until the test releases it (see Open questions OQ-T-03).",
+    "test_data": {
+      "account": "env:TEST_PENDING_ACCOUNT",
+      "address": "/pending"
+    },
+    "steps": [
+      "Open the awaiting-approval page at the address in the test data.",
+      "Select \"Sign out\".",
+      "While the request is still running, look at the button."
+    ],
+    "expected": "The button reads \"Signing out\". The button is unavailable.",
+    "requirement": [
+      "AUTH-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-029-01",
+    "ac": "AUTH-AC-U-029",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-out controls",
+    "title": "Failed sign-out on the access-state page shows a message",
+    "preconditions": "A blocked person is on the blocked page. The sign-out request fails (see Open questions OQ-T-03).",
+    "test_data": {
+      "account": "env:TEST_BLOCKED_ACCOUNT",
+      "address": "/blocked"
+    },
+    "steps": [
+      "Open the blocked page at the address in the test data.",
+      "Select \"Sign out\".",
+      "Wait for the message to appear."
+    ],
+    "expected": "A message appears with the title \"Sign-out failed\". The message reads \"Please try again.\". The person stays on the blocked page.",
+    "requirement": [
+      "AUTH-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-030-01",
+    "ac": "AUTH-AC-U-030",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-out controls",
+    "title": "Failed sign-out on the workspace shows no message as built",
+    "preconditions": "An approved person is on the workspace. The sign-out request fails (see Open questions OQ-T-03).",
+    "test_data": {
+      "account": "env:TEST_APPROVED_ACCOUNT",
+      "address": "/"
+    },
+    "steps": [
+      "Open the workspace at the address in the test data.",
+      "Select the sign-out control on the workspace (its label is open, see OQ-T-01).",
+      "Wait for the request to finish."
+    ],
+    "expected": "No sign-out failure message is shown.",
+    "requirement": [
+      "AUTH-FE-18"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "AUTH-TC-U-031-01",
+    "ac": "AUTH-AC-U-031",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in button is reached with the keyboard and activated with Enter or Space",
+    "preconditions": "Google sign-in is configured.",
+    "test_data": {
+      "address": "/login",
+      "keys": "Tab, Enter, Space"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Press Tab repeatedly until the \"Sign in with Google\" button has focus.",
+      "Press Enter.",
+      "Open the sign-in page again at the address in the test data.",
+      "Press Tab repeatedly until the \"Sign in with Google\" button has focus.",
+      "Press Space."
+    ],
+    "expected": "The \"Sign in with Google\" button receives focus. After Enter, the button reads \"Opening Google\" and is unavailable, and sign-in starts. After Space, the button reads \"Opening Google\" and is unavailable, and sign-in starts.",
+    "requirement": [
+      "AUTH-FE-04",
+      "AUTH-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-032-01",
+    "ac": "AUTH-AC-U-032",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Unavailable sign-in button is skipped by keyboard and not activated",
+    "preconditions": "Google sign-in is not configured.",
+    "test_data": {
+      "address": "/login",
+      "keys": "Tab, Enter, Space"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Press Tab repeatedly through the whole page and note whether the \"Sign in with Google\" button receives focus.",
+      "Select the \"Sign in with Google\" button with the mouse.",
+      "Press Enter.",
+      "Press Space."
+    ],
+    "expected": "The \"Sign in with Google\" button is marked as unavailable. Tab focus skips the \"Sign in with Google\" button. Pressing Enter or Space on it does nothing. The button keeps the text \"Sign in with Google\" and the browser does not go to Google.",
+    "requirement": [
+      "AUTH-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-033-01",
+    "ac": "AUTH-AC-U-033",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Retry in the error block is reached with the keyboard",
+    "preconditions": "The sign-in status error block is shown (see Open questions OQ-T-03).",
+    "test_data": {
+      "address": "/login",
+      "keys": "Tab, Enter"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Press Tab repeatedly until the \"Try again\" button has focus.",
+      "Press Enter.",
+      "While the check is still running, look at the button."
+    ],
+    "expected": "The \"Try again\" button receives focus. Pressing Enter retries the check. The button reads \"Retrying\" and is unavailable while the check runs.",
+    "requirement": [
+      "AUTH-FE-07",
+      "AUTH-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-034-01",
+    "ac": "AUTH-AC-U-034",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Button name is the words \"Sign in with Google\" for screen readers",
+    "preconditions": "Google sign-in is configured.",
+    "test_data": {
+      "address": "/login",
+      "tool": "A screen reader or the browser accessibility tree view"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "Move the screen reader to the \"Sign in with Google\" button."
+    ],
+    "expected": "The button is announced as \"Sign in with Google\". The Google mark is not read out.",
+    "requirement": [
+      "AUTH-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "AUTH-TC-U-035-01",
+    "ac": "AUTH-AC-U-035",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Sign-in page",
+    "title": "Sign-in column and identity panel headings are both listed for screen readers",
+    "preconditions": "No one is signed in.",
+    "test_data": {
+      "address": "/login",
+      "tool": "A screen reader or the browser accessibility tree view"
+    },
+    "steps": [
+      "Open the sign-in page at the address in the test data.",
+      "List the headings on the page."
+    ],
+    "expected": "The heading \"Welcome back\" is listed for the sign-in column. The identity panel headline \"See the market as it is, not as the pitch decks say.\" is listed as its own heading.",
+    "requirement": [
+      "AUTH-FE-04"
+    ],
+    "blocked_by": []
+  }
+]

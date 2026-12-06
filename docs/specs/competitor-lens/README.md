@@ -69,6 +69,10 @@ These are places where the code, `replit.md`, the API contract (`lib/api-spec/op
 11. **Not-found page** – shows developer wording to users (APP).
 12. **Stuck-run sweeper** – a live run can overwrite the sweeper's failed status, because stage writes do not check status (CMP).
 
+## Test specifications
+
+Each area's `tests/` folder holds test cases generated from its acceptance criteria, as `test-cases-backend.*` (functional, from the Functional AC) and `test-cases-frontend.*` (UI, from the UI AC). Each set has a `.md`, a `.json` for the Playwright runner, and a `.docx`. Test IDs carry the area prefix, for example `AUTH-TC-F-001-01` (backend) and `AUTH-TC-U-001-01` (frontend). Test cases blocked by an open question list its ID in `blocked_by`. The set in total covers all acceptance criteria; the uncovered requirements and conflicts are listed at the end of each `.md`.
+
 ## Planned work
 
 The repository has no roadmap. `planned/` holds only the manual per-environment steps found in `replit.md`, plus one TODO. Its `status.md` lists every item checked, with its status. The planned items are not yet confirmed as real plans; see `planned/requirements-backend.md` for the questions to answer.

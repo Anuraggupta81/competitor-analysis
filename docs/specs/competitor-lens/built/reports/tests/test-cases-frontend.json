@@ -1,0 +1,586 @@
+[
+  {
+    "id": "RPT-TC-U-001-01",
+    "ac": "RPT-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Result header shows the two export buttons beside the comparison title",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 (subject Acme Analytics) on the dashboard, so its result header is shown.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Look at the result heading for comparison 71.",
+      "Look at the area beside the heading.",
+      "Check the label and the symbol of each button."
+    ],
+    "expected": "The heading \"Acme Analytics, in context.\" is shown. Beside it are two buttons labelled \"Export PDF\" and \"Export CSV\". Each button has a download symbol before its label.",
+    "requirement": ["RPT-FE-01"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-002-01",
+    "ac": "RPT-AC-U-002",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Export PDF button is shown before Export CSV",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Look at the two export buttons beside the result heading.",
+      "Note which button is further to the left."
+    ],
+    "expected": "\"Export PDF\" is shown first, to the left of the \"Export CSV\" button.",
+    "requirement": ["RPT-FE-01"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-003-01",
+    "ac": "RPT-AC-U-003",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Export buttons sit below the heading on a phone-width screen",
+    "preconditions": "The browser is set to a phone-width viewport of 375 px. sam@example.com is signed in.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "viewport": "375 px wide"},
+    "steps": [
+      "Open the finished comparison 71 on the dashboard at phone width.",
+      "Look at the order of the heading and the two export buttons.",
+      "Check that both export buttons are visible on the screen."
+    ],
+    "expected": "The heading \"Acme Analytics, in context.\" is shown first. The \"Export PDF\" and \"Export CSV\" buttons appear below the heading. Both buttons are visible on the screen.",
+    "requirement": ["RPT-FE-09"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-004-01",
+    "ac": "RPT-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Both export buttons are enabled for a finished comparison",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Look at the \"Export PDF\" button.",
+      "Look at the \"Export CSV\" button."
+    ],
+    "expected": "The \"Export PDF\" button is enabled. The \"Export CSV\" button is enabled.",
+    "requirement": ["RPT-FE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-005-01",
+    "ac": "RPT-AC-U-005",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Both export buttons are disabled, with no explanation, while a comparison is running",
+    "preconditions": "comparison 72 exists with status running. sam@example.com is signed in and has opened comparison 72 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "72", "status": "running"},
+    "steps": [
+      "Look at the \"Export PDF\" button.",
+      "Look at the \"Export CSV\" button.",
+      "Look on the page for any text that explains why the export buttons are unavailable."
+    ],
+    "expected": "The \"Export PDF\" button is disabled. The \"Export CSV\" button is disabled. No message on the page explains why the buttons are unavailable.",
+    "requirement": ["RPT-FE-02"],
+    "blocked_by": ["Q-05"]
+  },
+  {
+    "id": "RPT-TC-U-006-01",
+    "ac": "RPT-AC-U-006",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Both export buttons are disabled for a failed comparison",
+    "preconditions": "comparison 73 exists with status failed. sam@example.com is signed in and has opened comparison 73 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "73", "status": "failed"},
+    "steps": [
+      "Look at the \"Export PDF\" button.",
+      "Look at the \"Export CSV\" button."
+    ],
+    "expected": "The \"Export PDF\" button is disabled. The \"Export CSV\" button is disabled.",
+    "requirement": ["RPT-FE-02"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-007-01",
+    "ac": "RPT-AC-U-007",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Export PDF button reads Preparing PDF and Export CSV is disabled while the file is prepared",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Select \"Export PDF\".",
+      "While the file is being prepared, read the label of the \"Export PDF\" button.",
+      "While the file is being prepared, look at the \"Export CSV\" button."
+    ],
+    "expected": "The \"Export PDF\" button reads \"Preparing PDF…\" while the file is being prepared. The \"Export CSV\" button is disabled at the same time.",
+    "requirement": ["RPT-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-008-01",
+    "ac": "RPT-AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Export CSV button reads Preparing CSV and Export PDF is disabled while the file is prepared",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Select \"Export CSV\".",
+      "While the file is being prepared, read the label of the \"Export CSV\" button.",
+      "While the file is being prepared, look at the \"Export PDF\" button."
+    ],
+    "expected": "The \"Export CSV\" button reads \"Preparing CSV…\" while the file is being prepared. The \"Export PDF\" button is disabled at the same time.",
+    "requirement": ["RPT-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-009-01",
+    "ac": "RPT-AC-U-009",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Export PDF button returns to its normal label and both buttons are enabled after the download",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "released by the test so the file is delivered"},
+    "steps": [
+      "Select \"Export PDF\".",
+      "Wait until the file has been delivered to the browser.",
+      "Read the label of the \"Export PDF\" button.",
+      "Look at the \"Export CSV\" button."
+    ],
+    "expected": "The \"Export PDF\" button reads \"Export PDF\" again. The \"Export PDF\" and \"Export CSV\" buttons are both enabled.",
+    "requirement": ["RPT-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-009-02",
+    "ac": "RPT-AC-U-009",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Export CSV button returns to its normal label and both buttons are enabled after the download",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "released by the test so the file is delivered"},
+    "steps": [
+      "Select \"Export CSV\".",
+      "Wait until the file has been delivered to the browser.",
+      "Read the label of the \"Export CSV\" button.",
+      "Look at the \"Export PDF\" button."
+    ],
+    "expected": "The \"Export CSV\" button reads \"Export CSV\" again. The \"Export PDF\" and \"Export CSV\" buttons are both enabled.",
+    "requirement": ["RPT-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-010-01",
+    "ac": "RPT-AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Successful PDF export saves competitor-lens-comparison-71.pdf with no confirmation on the page",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard. The browser's download list is empty.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "expected_file_name": "competitor-lens-comparison-71.pdf"},
+    "steps": [
+      "Select \"Export PDF\".",
+      "Wait for the browser to save the file.",
+      "Check the name of the saved file.",
+      "Look on the page for any message that confirms the download."
+    ],
+    "expected": "The browser saves a file named \"competitor-lens-comparison-71.pdf\". No message confirms the download on the page.",
+    "requirement": ["RPT-FE-04"],
+    "blocked_by": ["Q-08"]
+  },
+  {
+    "id": "RPT-TC-U-011-01",
+    "ac": "RPT-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Successful CSV export saves competitor-lens-comparison-71.csv",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "expected_file_name": "competitor-lens-comparison-71.csv"},
+    "steps": [
+      "Select \"Export CSV\".",
+      "Wait for the browser to save the file.",
+      "Check the name of the saved file."
+    ],
+    "expected": "The browser saves a file named \"competitor-lens-comparison-71.csv\".",
+    "requirement": ["RPT-FE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-012-01",
+    "ac": "RPT-AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Failed PDF download shows the server's reason in a Report download failed notice",
+    "preconditions": "comparison 74 exists with status finished and no comparison data. sam@example.com is signed in and has opened comparison 74 on the dashboard.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "74"},
+    "steps": [
+      "Select \"Export PDF\".",
+      "Look for the notice that appears.",
+      "Read the title and the text of the notice.",
+      "Check the browser's downloads list."
+    ],
+    "expected": "A notice titled \"Report download failed\" appears. The notice reads \"The completed comparison is missing report data.\" No file is saved.",
+    "requirement": ["RPT-FE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-013-01",
+    "ac": "RPT-AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Unreadable server reply shows the general message in the Report download failed notice",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard. The server's reply to the download request is set to a reply that is not a readable message.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "not a readable message"},
+    "steps": [
+      "Select \"Export CSV\".",
+      "Look for the notice that appears.",
+      "Read the title and the text of the notice."
+    ],
+    "expected": "A notice titled \"Report download failed\" appears. The notice reads \"The report could not be downloaded.\"",
+    "requirement": ["RPT-FE-05"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-014-01",
+    "ac": "RPT-AC-U-014",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Dashboard comparison result",
+    "title": "Download that cannot reach the server shows the browser's error text and restores the button labels",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard. The connection between the browser and the server is lost before the download request is sent.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "connection": "lost by the test before selecting Export PDF"},
+    "steps": [
+      "Select \"Export PDF\".",
+      "Look for the notice that appears.",
+      "Read the title of the notice and compare its text with the error text the browser reports for the failed request.",
+      "Read the labels of the two export buttons."
+    ],
+    "expected": "A notice titled \"Report download failed\" appears. The notice shows the error text reported by the browser for the failed request. The buttons read \"Export PDF\" and \"Export CSV\" again.",
+    "requirement": ["RPT-FE-05"],
+    "blocked_by": ["Q-03"]
+  },
+  {
+    "id": "RPT-TC-U-015-01",
+    "ac": "RPT-AC-U-015",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin comparison detail dialog",
+    "title": "Detail dialog shows PDF and CSV buttons for a finished comparison",
+    "preconditions": "admin@example.com is signed in and has opened the detail of the finished comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Look at the header of the comparison detail dialog.",
+      "Look for the buttons labelled \"PDF\" and \"CSV\" in the header."
+    ],
+    "expected": "The dialog header shows a button labelled \"PDF\". The dialog header shows a button labelled \"CSV\".",
+    "requirement": ["RPT-FE-06"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-016-01",
+    "ac": "RPT-AC-U-016",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Export buttons are hidden in the dialog header while the comparison detail is loading",
+    "preconditions": "admin@example.com is signed in. The detail of comparison 71 has been requested from All comparisons and has not yet loaded.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71", "detail_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Open the detail of comparison 71 from All comparisons.",
+      "While the detail has not yet loaded, look at the dialog header."
+    ],
+    "expected": "The dialog header shows no \"PDF\" button and no \"CSV\" button.",
+    "requirement": ["RPT-FE-06"],
+    "blocked_by": ["Q-06"]
+  },
+  {
+    "id": "RPT-TC-U-017-01",
+    "ac": "RPT-AC-U-017",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Export buttons are hidden in the dialog header for a comparison that is still running",
+    "preconditions": "comparison 72 exists with status running. admin@example.com is signed in and has opened the detail of comparison 72 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "72", "status": "running"},
+    "steps": [
+      "Look at the header of the comparison detail dialog."
+    ],
+    "expected": "The dialog header shows no \"PDF\" button and no \"CSV\" button.",
+    "requirement": ["RPT-FE-06"],
+    "blocked_by": ["Q-06"]
+  },
+  {
+    "id": "RPT-TC-U-018-01",
+    "ac": "RPT-AC-U-018",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin comparison detail dialog",
+    "title": "Clicked PDF button reads Preparing and the CSV button is disabled while the file is prepared",
+    "preconditions": "admin@example.com is signed in and has opened the detail of the finished comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71", "server_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Select \"PDF\" in the dialog header.",
+      "While the file is being prepared, read the label of the \"PDF\" button.",
+      "While the file is being prepared, look at the \"CSV\" button."
+    ],
+    "expected": "The \"PDF\" button reads \"Preparing…\" while the file is being prepared. The \"CSV\" button is disabled at the same time.",
+    "requirement": ["RPT-FE-06"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-018-02",
+    "ac": "RPT-AC-U-018",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Clicked CSV button reads Preparing and the PDF button is disabled while the file is prepared",
+    "preconditions": "admin@example.com is signed in and has opened the detail of the finished comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71", "server_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Select \"CSV\" in the dialog header.",
+      "While the file is being prepared, read the label of the \"CSV\" button.",
+      "While the file is being prepared, look at the \"PDF\" button."
+    ],
+    "expected": "The \"CSV\" button reads \"Preparing…\" while the file is being prepared. The \"PDF\" button is disabled at the same time.",
+    "requirement": ["RPT-FE-06"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-019-01",
+    "ac": "RPT-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin comparison detail dialog",
+    "title": "Administrator's successful CSV download saves competitor-lens-comparison-71.csv",
+    "preconditions": "admin@example.com is signed in and has opened the detail of the finished comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71", "expected_file_name": "competitor-lens-comparison-71.csv"},
+    "steps": [
+      "Select \"CSV\" in the dialog header.",
+      "Wait for the browser to save the file.",
+      "Check the name of the saved file.",
+      "Read the label of the \"CSV\" button once the file has been delivered."
+    ],
+    "expected": "The browser saves a file named \"competitor-lens-comparison-71.csv\". The \"CSV\" button reads \"CSV\" again once the file is delivered.",
+    "requirement": ["RPT-FE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-019-02",
+    "ac": "RPT-AC-U-019",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Administrator's successful PDF download saves competitor-lens-comparison-71.pdf",
+    "preconditions": "admin@example.com is signed in and has opened the detail of the finished comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71", "expected_file_name": "competitor-lens-comparison-71.pdf"},
+    "steps": [
+      "Select \"PDF\" in the dialog header.",
+      "Wait for the browser to save the file.",
+      "Check the name of the saved file.",
+      "Read the label of the \"PDF\" button once the file has been delivered."
+    ],
+    "expected": "The browser saves a file named \"competitor-lens-comparison-71.pdf\". The \"PDF\" button reads \"PDF\" again once the file is delivered.",
+    "requirement": ["RPT-FE-04"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-020-01",
+    "ac": "RPT-AC-U-020",
+    "type": "ui",
+    "priority": "High",
+    "screen": "Admin comparison detail dialog",
+    "title": "Administrator's failed CSV download shows the Report download failed notice",
+    "preconditions": "comparison 75 exists with status finished and no SWOT data. admin@example.com is signed in and has opened the detail of comparison 75 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "75"},
+    "steps": [
+      "Select \"CSV\" in the dialog header.",
+      "Look for the notice that appears.",
+      "Read the title and the text of the notice.",
+      "Check the browser's downloads list."
+    ],
+    "expected": "A notice titled \"Report download failed\" appears. The notice reads \"The completed comparison is missing report data.\" No file is saved.",
+    "requirement": ["RPT-FE-07"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-021-01",
+    "ac": "RPT-AC-U-021",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Detail dialog is labelled as a read-only record",
+    "preconditions": "admin@example.com is signed in and has opened the detail of comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Read the text in the dialog header.",
+      "Read the title below the header."
+    ],
+    "expected": "The dialog header reads \"Read-only record · #71\". The title below it reads \"Comparison detail\".",
+    "requirement": ["RPT-FE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-022-01",
+    "ac": "RPT-AC-U-022",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Close control closes the detail dialog and shows All comparisons again",
+    "preconditions": "admin@example.com is signed in and has opened the detail of comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Select the close control labelled \"Close comparison detail\".",
+      "Look at the screen."
+    ],
+    "expected": "The detail dialog closes. The All comparisons list is shown again.",
+    "requirement": ["RPT-FE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-023-01",
+    "ac": "RPT-AC-U-023",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Clicking the dark area outside the dialog closes it",
+    "preconditions": "admin@example.com is signed in and has opened the detail of comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Click the dark area outside the detail dialog.",
+      "Look at the screen."
+    ],
+    "expected": "The detail dialog closes.",
+    "requirement": ["RPT-FE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-024-01",
+    "ac": "RPT-AC-U-024",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Clicking inside the dialog does not close it",
+    "preconditions": "admin@example.com is signed in and has opened the detail of comparison 71 from All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Click the \"Comparison detail\" heading inside the dialog.",
+      "Look at the screen."
+    ],
+    "expected": "The detail dialog stays open.",
+    "requirement": ["RPT-FE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-025-01",
+    "ac": "RPT-AC-U-025",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Keyboard user reaches Export PDF before Export CSV in tab order",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard. No mouse is used.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "input": "Tab key only"},
+    "steps": [
+      "Press the Tab key repeatedly from the top of the page.",
+      "Note which control receives focus first among the two export buttons."
+    ],
+    "expected": "\"Export PDF\" receives focus before \"Export CSV\".",
+    "requirement": ["RPT-FE-10"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-026-01",
+    "ac": "RPT-AC-U-026",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Enter on the focused Export PDF button starts the export",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard. The \"Export PDF\" button has keyboard focus.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Press the Enter key.",
+      "Read the label of the \"Export PDF\" button while the file is being prepared."
+    ],
+    "expected": "The button reads \"Preparing PDF…\".",
+    "requirement": ["RPT-FE-10", "RPT-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-027-01",
+    "ac": "RPT-AC-U-027",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Dashboard comparison result",
+    "title": "Space on the focused Export CSV button starts the export",
+    "preconditions": "sam@example.com is signed in and has opened the finished comparison 71 on the dashboard. The \"Export CSV\" button has keyboard focus.",
+    "test_data": {"user": "sam@example.com", "password": "env:TEST_USER_PASSWORD", "comparison": "71", "server_reply": "held open by the test until the check is made"},
+    "steps": [
+      "Press the Space key.",
+      "Read the label of the \"Export CSV\" button while the file is being prepared."
+    ],
+    "expected": "The button reads \"Preparing CSV…\".",
+    "requirement": ["RPT-FE-10", "RPT-FE-03"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-028-01",
+    "ac": "RPT-AC-U-028",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Screen reader announces the administrator detail as a dialog named Comparison detail",
+    "preconditions": "A screen reader (for example NVDA) is running. admin@example.com is signed in and is on All comparisons.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Open the detail of comparison 71 from All comparisons.",
+      "Listen to what the screen reader announces when the dialog opens."
+    ],
+    "expected": "The screen reader announces the detail as a dialog. The dialog is named \"Comparison detail\".",
+    "requirement": ["RPT-FE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-029-01",
+    "ac": "RPT-AC-U-029",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Keyboard user moves through the dialog header controls in order",
+    "preconditions": "admin@example.com is signed in and has opened the detail of the finished comparison 71 from All comparisons. The dialog is open and no mouse is used.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71", "input": "Tab key only"},
+    "steps": [
+      "Press the Tab key repeatedly, starting from the dialog, and note the order in which the header controls receive focus."
+    ],
+    "expected": "\"PDF\" receives focus, then \"CSV\", then \"Close comparison detail\".",
+    "requirement": ["RPT-FE-10", "RPT-FE-06", "RPT-FE-08"],
+    "blocked_by": []
+  },
+  {
+    "id": "RPT-TC-U-030-01",
+    "ac": "RPT-AC-U-030",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "Admin comparison detail dialog",
+    "title": "Enter on the focused close control closes the detail dialog",
+    "preconditions": "admin@example.com is signed in and has opened the detail of comparison 71 from All comparisons. The \"Close comparison detail\" control has keyboard focus.",
+    "test_data": {"user": "admin@example.com", "password": "env:TEST_ADMIN_PASSWORD", "comparison": "71"},
+    "steps": [
+      "Press the Enter key.",
+      "Look at the screen."
+    ],
+    "expected": "The detail dialog closes.",
+    "requirement": ["RPT-FE-08", "RPT-FE-10"],
+    "blocked_by": []
+  }
+]

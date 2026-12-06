@@ -1,0 +1,1876 @@
+[
+  {
+    "id": "APP-TC-U-001-01",
+    "ac": "AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-01",
+    "title": "Unknown address shows the not-found page",
+    "preconditions": "The visitor is not signed in. No page in the app matches the address in the test data.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/this-page-does-not-exist"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished loading.",
+      "Look at the heading and the line of text on the page."
+    ],
+    "expected": "A warning icon is shown next to the heading \"404 Page Not Found\". The line \"Did you forget to add the page to the router?\" is shown under the heading.",
+    "requirement": [
+      "APP-FE-12",
+      "APP-FE-13"
+    ],
+    "blocked_by": [
+      "Q-01"
+    ]
+  },
+  {
+    "id": "APP-TC-U-001-02",
+    "ac": "AC-U-001",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-01",
+    "title": "Near-miss address with a capital letter shows the not-found page",
+    "preconditions": "The visitor is not signed in. Matching of addresses is exact, so the address in the test data matches no page.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/Login"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished loading.",
+      "Look at the heading and the line of text on the page."
+    ],
+    "expected": "A warning icon is shown next to the heading \"404 Page Not Found\". The line \"Did you forget to add the page to the router?\" is shown under the heading. The Sign in page is not shown.",
+    "requirement": [
+      "APP-FE-01",
+      "APP-FE-12",
+      "APP-FE-13"
+    ],
+    "blocked_by": [
+      "Q-13"
+    ]
+  },
+  {
+    "id": "APP-TC-U-002-01",
+    "ac": "AC-U-002",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-01",
+    "title": "Not-found page shows no link and no button",
+    "preconditions": "The visitor is on the not-found page (opened from the test data address).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/this-page-does-not-exist"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Look over the whole page, including the card, for any link or button."
+    ],
+    "expected": "No link is shown on the page. No button is shown on the page.",
+    "requirement": [
+      "APP-FE-14"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "APP-TC-U-002-02",
+    "ac": "AC-U-002",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-01",
+    "title": "Browser back control is a way to leave the not-found page",
+    "preconditions": "The visitor opened the sign-in address first and then typed an address that matches no page.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "first address": "/login",
+      "address": "/this-page-does-not-exist"
+    },
+    "steps": [
+      "Open the base address followed by the first address in the test data.",
+      "Click in the address bar, type the address in the test data and press Enter.",
+      "Wait until the not-found page is shown.",
+      "Select the browser's back control."
+    ],
+    "expected": "The browser's back control takes the visitor away from the not-found page to the previous address. The not-found page is no longer shown.",
+    "requirement": [
+      "APP-FE-14"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "APP-TC-U-003-01",
+    "ac": "AC-U-003",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-01",
+    "title": "Not-found page fits a phone-width screen",
+    "preconditions": "The visitor is on a phone-width screen.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "viewport width": "375 pixels (phone width)",
+      "address": "/this-page-does-not-exist"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Open the base address followed by the address in the test data.",
+      "Look at the white card and the text in it.",
+      "Try to scroll the page sideways."
+    ],
+    "expected": "The card is centred on the page with space on both sides. The heading \"404 Page Not Found\" and the line \"Did you forget to add the page to the router?\" are inside the screen width. The page does not scroll sideways.",
+    "requirement": [
+      "APP-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-004-01",
+    "ac": "AC-U-004",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-01",
+    "title": "Pressing Tab on the not-found page moves focus to no control",
+    "preconditions": "The visitor uses only the keyboard and is on the not-found page.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/this-page-does-not-exist",
+      "Tab presses": 10
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data, without using the mouse.",
+      "Press the Tab key once.",
+      "Repeat the Tab key press until the total number of presses in the test data is reached, watching for any control that takes focus."
+    ],
+    "expected": "No control on the page takes keyboard focus at any press of the Tab key.",
+    "requirement": [
+      "APP-FE-14"
+    ],
+    "blocked_by": [
+      "Q-03"
+    ]
+  },
+  {
+    "id": "APP-TC-U-005-01",
+    "ac": "AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Sign-in address shows the Sign in page to a visitor who is not signed in",
+    "preconditions": "The visitor is not signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/login"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished loading."
+    ],
+    "expected": "The Sign in page is shown.",
+    "requirement": [
+      "APP-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-005-02",
+    "ac": "AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Awaiting-approval address sends a visitor who is not signed in to Sign in",
+    "preconditions": "The visitor is not signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/pending"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the Sign in page.",
+    "requirement": [
+      "APP-FE-01",
+      "APP-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-005-03",
+    "ac": "AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Access-paused address sends a visitor who is not signed in to Sign in",
+    "preconditions": "The visitor is not signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/blocked"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the Sign in page.",
+    "requirement": [
+      "APP-FE-01",
+      "APP-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-006-01",
+    "ac": "AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Sign-in page opens at the configured base address",
+    "preconditions": "The app is served from its configured base address.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/login"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Look at the address bar."
+    ],
+    "expected": "The Sign in page is shown. The address bar keeps the configured base address at the start of the address.",
+    "requirement": [
+      "APP-FE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-007-01",
+    "ac": "AC-U-007",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Signed-out visitor opening the start page is taken to Sign in",
+    "preconditions": "The visitor is not signed in and has just opened the app in a new browser tab.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/ (start page, the base address with nothing after it)"
+    },
+    "steps": [
+      "Open the base address (the start page) in the browser.",
+      "Wait until the page has finished moving.",
+      "Select the browser's back control."
+    ],
+    "expected": "The visitor is taken to the Sign in page. After the browser's back control is selected, the start page is not shown again.",
+    "requirement": [
+      "APP-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-008-01",
+    "ac": "AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Pending user opening the start page is taken to the awaiting-approval page",
+    "preconditions": "The visitor is signed in with the pending test account, whose access is pending approval.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "pending test account",
+      "email": "env:APP_TEST_PENDING_EMAIL",
+      "password": "env:APP_TEST_PENDING_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the pending test account on the Sign in page.",
+      "Open the start page address (the base address with nothing after it).",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the awaiting-approval page. The dashboard is not shown.",
+    "requirement": [
+      "APP-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-009-01",
+    "ac": "AC-U-009",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Blocked user opening the start page is taken to the access-paused page",
+    "preconditions": "The visitor is signed in with the blocked test account, whose access has been blocked.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "blocked test account",
+      "email": "env:APP_TEST_BLOCKED_EMAIL",
+      "password": "env:APP_TEST_BLOCKED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the blocked test account on the Sign in page.",
+      "Open the start page address (the base address with nothing after it).",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the access-paused page. The dashboard is not shown.",
+    "requirement": [
+      "APP-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-010-01",
+    "ac": "AC-U-010",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Approved user opening the awaiting-approval page is taken to the start page",
+    "preconditions": "The visitor is signed in with the approved test account.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/pending"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the start page of the app (the dashboard).",
+    "requirement": [
+      "APP-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-011-01",
+    "ac": "AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Approved user opening the access-paused page is taken to the start page",
+    "preconditions": "The visitor is signed in with the approved test account.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/blocked"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the start page of the app (the dashboard).",
+    "requirement": [
+      "APP-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-012-01",
+    "ac": "AC-U-012",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Approved user without the admin role opening the admin page is taken to the start page",
+    "preconditions": "The visitor is signed in with the approved test account, which does not have the administrator role.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/admin"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the start page of the app (the dashboard). The admin page is not shown.",
+    "requirement": [
+      "APP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-013-01",
+    "ac": "AC-U-013",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Signed-out visitor opening the admin page is taken to Sign in",
+    "preconditions": "The visitor is not signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/admin"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving."
+    ],
+    "expected": "The visitor is taken to the Sign in page.",
+    "requirement": [
+      "APP-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-014-01",
+    "ac": "AC-U-014",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-04",
+    "title": "Loading placeholder shows while the signed-in status is checked",
+    "preconditions": "The visitor is signed in with the approved test account. The signed-in status check is slowed down for this test (test setup: delay that status request) so the loading state can be seen.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address.",
+      "Look at the page while the signed-in status is still being checked."
+    ],
+    "expected": "Grey placeholder blocks are shown where the page content will appear. The placeholder blocks contain no words. None of the page content is shown.",
+    "requirement": [
+      "APP-FE-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-015-01",
+    "ac": "AC-U-015",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Access check failure shows the message and a Try again button",
+    "preconditions": "The visitor is signed in with the approved test account. The signed-in status check fails for this test (test setup: make that status request fail).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address.",
+      "Wait until the access check has failed."
+    ],
+    "expected": "The heading \"We couldn't confirm your access\" is shown. The line \"Your session could not be checked. Retry to continue securely.\" is shown. A \"Try again\" button is shown. The name \"Competitor Lens\" is shown above the message.",
+    "requirement": [
+      "APP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-016-01",
+    "ac": "AC-U-016",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Retry shows the Retrying label and cannot be pressed twice",
+    "preconditions": "The access check has failed and the \"Try again\" button is shown. The retry is slowed down for this test (test setup) so the label can be read.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Select the \"Try again\" button.",
+      "Look at the button label while the check runs.",
+      "Select the button again while it reads \"Retrying\"."
+    ],
+    "expected": "The button reads \"Retrying\" while the check runs. The button cannot be pressed while it reads \"Retrying\".",
+    "requirement": [
+      "APP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-017-01",
+    "ac": "AC-U-017",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-04",
+    "title": "Successful retry shows the page",
+    "preconditions": "The access check has failed once and the visitor pressed \"Try again\". The second check succeeds (test setup: only the first status request fails).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address.",
+      "Wait until the access check has failed.",
+      "Select the \"Try again\" button.",
+      "Wait until the check has finished."
+    ],
+    "expected": "The start page of the app is shown in place of the message. The heading \"We couldn't confirm your access\" is no longer shown.",
+    "requirement": [
+      "APP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-018-01",
+    "ac": "AC-U-018",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-04",
+    "title": "Access check failure fits a phone-width screen",
+    "preconditions": "The visitor is signed in with the approved test account on a phone-width screen. The signed-in status check fails for this test (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "viewport width": "375 pixels (phone width)",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address and wait until the access check has failed.",
+      "Look at the heading, the line of text and the \"Try again\" button.",
+      "Try to reach the \"Try again\" button by scrolling, without scrolling sideways."
+    ],
+    "expected": "The heading, the line of text and the \"Try again\" button all fit within the screen width. The \"Try again\" button can be reached without sideways scrolling.",
+    "requirement": [
+      "APP-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-019-01",
+    "ac": "AC-U-019",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Sign-in page sets the browser tab title",
+    "preconditions": "The visitor is not signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/login",
+      "expected tab title": "Sign in — Competitor Lens"
+    },
+    "steps": [
+      "Open the base address followed by the address in the test data in a new browser tab.",
+      "Wait until the page has finished loading.",
+      "Read the title shown on the browser tab."
+    ],
+    "expected": "The browser tab shows the title \"Sign in — Competitor Lens\".",
+    "requirement": [
+      "APP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-020-01",
+    "ac": "AC-U-020",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Dashboard sets the browser tab title",
+    "preconditions": "The visitor is signed in with the approved test account.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)",
+      "expected tab title": "Dashboard — Competitor Lens"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address.",
+      "Read the title shown on the browser tab."
+    ],
+    "expected": "The browser tab shows the title \"Dashboard — Competitor Lens\".",
+    "requirement": [
+      "APP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-021-01",
+    "ac": "AC-U-021",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Admin page sets the browser tab title",
+    "preconditions": "The visitor is signed in with the administrator test account.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "address": "/admin",
+      "expected tab title": "Administration — Competitor Lens"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the base address followed by the address in the test data.",
+      "Read the title shown on the browser tab."
+    ],
+    "expected": "The browser tab shows the title \"Administration — Competitor Lens\".",
+    "requirement": [
+      "APP-FE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-022-01",
+    "ac": "AC-U-022",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Default title shows when the page sets none",
+    "preconditions": "No page of the app has set its own title yet. The app's HTML is read directly, before any page script runs.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "expected default title": "Competitor Lens"
+    },
+    "steps": [
+      "Open a new browser tab and open the base address page source (view source).",
+      "Find the page title in the source."
+    ],
+    "expected": "The page title in the app's HTML is \"Competitor Lens\".",
+    "requirement": [
+      "APP-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-023-01",
+    "ac": "AC-U-023",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Sharing description carries the product line",
+    "preconditions": "The app's address is available to a link-preview tool that reads the page details.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "expected preview title": "Competitor Lens",
+      "expected preview description": "A focused competitor research workspace for marketers who want clarity about software markets. Access by invitation and approval."
+    },
+    "steps": [
+      "Open the base address in a link-preview tool, or view the page source and find the sharing tags.",
+      "Read the title and the description in the preview details."
+    ],
+    "expected": "The preview shows the title \"Competitor Lens\". The description reads \"A focused competitor research workspace for marketers who want clarity about software markets. Access by invitation and approval.\"",
+    "requirement": [
+      "APP-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-024-01",
+    "ac": "AC-U-024",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Tab title from the dashboard stays after moving to the awaiting-approval page",
+    "preconditions": "The visitor is signed in with the approved test account and has the dashboard open with the tab title \"Dashboard — Competitor Lens\".",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/pending",
+      "expected tab title": "Dashboard — Competitor Lens"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address and check the browser tab title.",
+      "Open the base address followed by the address in the test data.",
+      "Wait until the page has finished moving.",
+      "Read the title shown on the browser tab."
+    ],
+    "expected": "The visitor is taken to the start page of the app. The browser tab still shows \"Dashboard — Competitor Lens\".",
+    "requirement": [
+      "APP-FE-10"
+    ],
+    "blocked_by": [
+      "Q-02"
+    ]
+  },
+  {
+    "id": "APP-TC-U-025-01",
+    "ac": "AC-U-025",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-05",
+    "title": "Tab title from the previous page stays on the not-found page",
+    "preconditions": "The visitor has the sign-in page open with the tab title \"Sign in — Competitor Lens\".",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "first address": "/login",
+      "address": "/this-page-does-not-exist",
+      "expected tab title": "Sign in — Competitor Lens"
+    },
+    "steps": [
+      "Open the base address followed by the first address in the test data and check the browser tab title.",
+      "In the same tab, type the address in the test data in the address bar and press Enter.",
+      "Wait until the page has finished loading.",
+      "Read the title shown on the browser tab."
+    ],
+    "expected": "The not-found page is shown. The browser tab shows the title \"Sign in — Competitor Lens\".",
+    "requirement": [
+      "APP-FE-10"
+    ],
+    "blocked_by": [
+      "Q-02"
+    ]
+  },
+  {
+    "id": "APP-TC-U-026-01",
+    "ac": "AC-U-026",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-02",
+    "title": "A page that fails shows the Something went wrong screen",
+    "preconditions": "The visitor is signed in with the approved test account and has a page open. The page fails while it is being shown (test setup: force that page to fail).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address.",
+      "Wait until the page fails and the error screen appears."
+    ],
+    "expected": "The heading \"Something went wrong\" is shown. The line \"This part of the app hit an error. The rest of the app is still running.\" is shown. A \"Try again\" button is shown.",
+    "requirement": [
+      "APP-FE-15",
+      "APP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-027-01",
+    "ac": "AC-U-027",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-02",
+    "title": "Try again shows the page again",
+    "preconditions": "The Something went wrong screen is showing for the start page. The failure is cleared for this test (test setup), so the page renders on the next try.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Select the \"Try again\" button."
+    ],
+    "expected": "The start page is shown again. The heading \"Something went wrong\" and its line of text are no longer shown.",
+    "requirement": [
+      "APP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-028-01",
+    "ac": "AC-U-028",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-02",
+    "title": "Repeated failure returns the Something went wrong screen",
+    "preconditions": "The visitor has pressed \"Try again\" and the page is still failing (test setup: keep the failure in place).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Select the \"Try again\" button.",
+      "Wait until the page fails again."
+    ],
+    "expected": "The Something went wrong screen is shown again. The heading and the line of text are the same as before: \"Something went wrong\" and \"This part of the app hit an error. The rest of the app is still running.\"",
+    "requirement": [
+      "APP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-029-01",
+    "ac": "AC-U-029",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-02",
+    "title": "Released build hides technical detail",
+    "preconditions": "The app is running as a released build (not development mode). A page fails (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "build": "released build"
+    },
+    "steps": [
+      "Open the app's released build at the base address.",
+      "Cause a page to fail (test setup).",
+      "Read the Something went wrong screen."
+    ],
+    "expected": "The heading \"Something went wrong\" is shown. The Something went wrong screen shows no technical error text.",
+    "requirement": [
+      "APP-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-030-01",
+    "ac": "AC-U-030",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-02",
+    "title": "Development build shows the technical error text",
+    "preconditions": "The app is running in development mode. A page fails (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "build": "development mode"
+    },
+    "steps": [
+      "Open the app in development mode at the base address.",
+      "Cause a page to fail (test setup).",
+      "Read the Something went wrong screen."
+    ],
+    "expected": "The Something went wrong screen shows the technical error text of the failure. The technical error text is shown in a grey box above the \"Try again\" button.",
+    "requirement": [
+      "APP-FE-17"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-031-01",
+    "ac": "AC-U-031",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-02",
+    "title": "Moving to another address clears the Something went wrong screen",
+    "preconditions": "The Something went wrong screen is showing for one page. The failure applies only to that page (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "address": "/login"
+    },
+    "steps": [
+      "Look at the Something went wrong screen.",
+      "Click in the address bar, type the address in the test data and press Enter.",
+      "Wait until the page has finished loading."
+    ],
+    "expected": "The Sign in page is shown. The Something went wrong screen is no longer shown.",
+    "requirement": [
+      "APP-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-032-01",
+    "ac": "AC-U-032",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-02",
+    "title": "Something went wrong screen fits a phone-width screen",
+    "preconditions": "The Something went wrong screen is showing on a phone-width screen (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "viewport width": "375 pixels (phone width)"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Look at the heading, the line of text and the \"Try again\" button."
+    ],
+    "expected": "The heading \"Something went wrong\" fits within the screen width. The line \"This part of the app hit an error. The rest of the app is still running.\" fits within the screen width. The \"Try again\" button fits within the screen width.",
+    "requirement": [
+      "APP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-033-01",
+    "ac": "AC-U-033",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-02",
+    "title": "Keyboard user presses Try again with Enter",
+    "preconditions": "The Something went wrong screen is showing. The visitor uses only the keyboard.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "key": "Enter"
+    },
+    "steps": [
+      "Press the Tab key until the \"Try again\" button has keyboard focus.",
+      "Press the key in the test data."
+    ],
+    "expected": "The page is shown again.",
+    "requirement": [
+      "APP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-033-02",
+    "ac": "AC-U-033",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-02",
+    "title": "Keyboard user presses Try again with Space",
+    "preconditions": "The Something went wrong screen is showing. The visitor uses only the keyboard.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "key": "Space"
+    },
+    "steps": [
+      "Press the Tab key until the \"Try again\" button has keyboard focus.",
+      "Press the key in the test data."
+    ],
+    "expected": "The page is shown again.",
+    "requirement": [
+      "APP-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-034-01",
+    "ac": "AC-U-034",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-02",
+    "title": "The error is recorded in the developer console",
+    "preconditions": "The visitor has the browser's developer console open on the Console view. A page fails (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL"
+    },
+    "steps": [
+      "Open the browser's developer console at the Console view.",
+      "Cause a page to fail (test setup).",
+      "Read the new entries in the console."
+    ],
+    "expected": "The console shows the error message. The console shows the place in the page where the error happened.",
+    "requirement": [
+      "APP-FE-19"
+    ],
+    "blocked_by": [
+      "Q-08"
+    ]
+  },
+  {
+    "id": "APP-TC-U-035-01",
+    "ac": "AC-U-035",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Notifications appear at the top of a phone-width screen",
+    "preconditions": "The visitor is on a phone-width screen. The administrator is signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "viewport width": "375 pixels (phone width)",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Sign in with the administrator test account on the Sign in page.",
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Look at where the notification appears on the screen."
+    ],
+    "expected": "The notification appears at the top of the screen. The notification spans the screen width.",
+    "requirement": [
+      "APP-FE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-036-01",
+    "ac": "AC-U-036",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-03",
+    "title": "Notifications appear at the bottom right of a wide screen",
+    "preconditions": "The visitor is on a desktop-width screen. The administrator is signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "viewport width": "1280 pixels (desktop width)",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)"
+    },
+    "steps": [
+      "Set the browser window to the viewport width in the test data.",
+      "Sign in with the administrator test account on the Sign in page.",
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Look at where the notification appears and measure its width."
+    ],
+    "expected": "The notification appears in the bottom right corner of the screen. The notification is no wider than 420 pixels.",
+    "requirement": [
+      "APP-FE-20"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-037-01",
+    "ac": "AC-U-037",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "A new notification replaces the one showing",
+    "preconditions": "The visitor is signed in with the approved test account.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "first title": "Analysis started",
+      "second title": "Report download failed"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Submit a valid research input on the dashboard so that \"Analysis started\" is shown.",
+      "While it is still showing, cause a report download to fail so that \"Report download failed\" is shown.",
+      "Look at the notification area."
+    ],
+    "expected": "Only the notification \"Report download failed\" is shown. The notification \"Analysis started\" is no longer on the screen.",
+    "requirement": [
+      "APP-FE-21"
+    ],
+    "blocked_by": [
+      "Q-06"
+    ]
+  },
+  {
+    "id": "APP-TC-U-038-01",
+    "ac": "AC-U-038",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Notification shows a bold title and a description below it",
+    "preconditions": "The administrator is signed in.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The title \"Settings saved\" is shown in bold. The description \"The competitor maximum and default have been updated.\" sits under the title.",
+    "requirement": [
+      "APP-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-039-01",
+    "ac": "AC-U-039",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Close control dismisses the notification",
+    "preconditions": "A notification is showing.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)"
+    },
+    "steps": [
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Select the close control (the X icon) on the notification."
+    ],
+    "expected": "The notification leaves the screen.",
+    "requirement": [
+      "APP-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-040-01",
+    "ac": "AC-U-040",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-03",
+    "title": "Swiping a notification away dismisses it",
+    "preconditions": "A notification is showing on a touch screen.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)",
+      "gesture": "swipe to the side"
+    },
+    "steps": [
+      "Cause a notification to be shown on a touch screen (or touch emulation), using the trigger in the test data.",
+      "Place a finger on the notification and swipe it to the side."
+    ],
+    "expected": "The notification leaves the screen.",
+    "requirement": [
+      "APP-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-041-01",
+    "ac": "AC-U-041",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-03",
+    "title": "Keyboard user reaches the close control with Enter",
+    "preconditions": "A notification is showing. The visitor uses only the keyboard.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)",
+      "key": "Enter"
+    },
+    "steps": [
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Press the Tab key until the close control of the notification has keyboard focus.",
+      "Press the key in the test data."
+    ],
+    "expected": "The notification leaves the screen.",
+    "requirement": [
+      "APP-FE-22"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "APP-TC-U-041-02",
+    "ac": "AC-U-041",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-03",
+    "title": "Keyboard user reaches the close control with Space",
+    "preconditions": "A notification is showing. The visitor uses only the keyboard.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)",
+      "key": "Space"
+    },
+    "steps": [
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Press the Tab key until the close control of the notification has keyboard focus.",
+      "Press the key in the test data."
+    ],
+    "expected": "The notification leaves the screen.",
+    "requirement": [
+      "APP-FE-22"
+    ],
+    "blocked_by": [
+      "Q-04"
+    ]
+  },
+  {
+    "id": "APP-TC-U-042-01",
+    "ac": "AC-U-042",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-03",
+    "title": "Notification leaves the screen after its default display time",
+    "preconditions": "A notification is showing and the visitor does not interact with it.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "trigger": "saving the competitor settings successfully (see APP-TC-U-051-01)"
+    },
+    "steps": [
+      "Cause a notification to be shown, using the trigger in the test data.",
+      "Do not touch the notification or the page. Note the time the notification appeared.",
+      "Wait until its default display time has passed.",
+      "Look at the notification area."
+    ],
+    "expected": "After its default display time has passed, the notification is no longer on the screen.",
+    "requirement": [
+      "APP-FE-23"
+    ],
+    "blocked_by": [
+      "Q-05"
+    ]
+  },
+  {
+    "id": "APP-TC-U-043-01",
+    "ac": "AC-U-043",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Accepted comparison shows \"Analysis started\"",
+    "preconditions": "The visitor is signed in with the approved test account and is on the dashboard.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address (the dashboard).",
+      "Enter the research input in the test data.",
+      "Submit the research input."
+    ],
+    "expected": "The notification \"Analysis started\" is shown. Its description reads \"We’re gathering evidence for your comparison.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-044-01",
+    "ac": "AC-U-044",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Finished comparison shows \"Analysis complete\"",
+    "preconditions": "The visitor is signed in with the approved test account. A comparison started by this user has finished successfully (test setup: let the run complete).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Wait until the comparison has finished successfully.",
+      "Look at the notification area."
+    ],
+    "expected": "The notification \"Analysis complete\" is shown. Its description reads \"Your comparison results are ready.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-045-01",
+    "ac": "AC-U-045",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Failed comparison shows \"Analysis failed\" with the error text from the run",
+    "preconditions": "The visitor is signed in with the approved test account. A comparison started by this user finishes with a failure, and the run returns error text (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Wait until the comparison has finished with a failure.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Analysis failed\" is shown. The description shows the error text returned by the run, exactly as the run returned it.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-045-02",
+    "ac": "AC-U-045",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Failed comparison with no error text shows the default description",
+    "preconditions": "The visitor is signed in with the approved test account. A comparison started by this user finishes with a failure, and the run returns no error text (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Wait until the comparison has finished with a failure.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Analysis failed\" is shown. The description reads \"The comparison could not be completed.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-046-01",
+    "ac": "AC-U-046",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Rejected research input shows a check message",
+    "preconditions": "The visitor is signed in with the approved test account and is on the dashboard.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "an input the dashboard cannot accept (the dashboard's own validation decides which input this is)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address (the dashboard).",
+      "Enter the research input in the test data.",
+      "Submit the research input."
+    ],
+    "expected": "The notification \"Check your research input\" is shown. The description shows the reason the input was not accepted.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-047-01",
+    "ac": "AC-U-047",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Non-admin with no comparisons left sees Daily limit reached before sending",
+    "preconditions": "The visitor is signed in with the approved test account, which is not an administrator. The account has no comparisons left today (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address (the dashboard).",
+      "Enter the research input in the test data.",
+      "Submit the research input."
+    ],
+    "expected": "The notification \"Daily limit reached\" is shown. Its description reads \"Your available comparisons reset with the daily allowance.\" No comparison is started: no \"Analysis started\" notification appears.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-048-01",
+    "ac": "AC-U-048",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Server refusal for the daily limit shows Daily limit reached with the server message",
+    "preconditions": "The visitor is signed in with the approved test account. The server refuses the comparison because the user has reached the limit for the past 24 hours, and the refusal includes a message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Daily limit reached\" is shown. The description shows the server's message exactly as the server gave it.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-048-02",
+    "ac": "AC-U-048",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Server refusal for the daily limit with no server message shows the default description",
+    "preconditions": "The visitor is signed in with the approved test account. The server refuses the comparison because the user has reached the limit for the past 24 hours, and the refusal includes no message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Daily limit reached\" is shown. The description reads \"You have reached your comparison limit for the past 24 hours.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-049-01",
+    "ac": "AC-U-049",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Other server refusal shows Analysis could not start with the server message",
+    "preconditions": "The visitor is signed in with the approved test account. The server refuses the comparison for a reason other than the limit, and the refusal includes a message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Analysis could not start\" is shown. The description shows the server's message exactly as the server gave it.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-049-02",
+    "ac": "AC-U-049",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Other server refusal with no server message shows the error's own message",
+    "preconditions": "The visitor is signed in with the approved test account. The server refuses the comparison for a reason other than the limit, gives no message, and the error has its own message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Analysis could not start\" is shown. The description shows the error's own message.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-049-03",
+    "ac": "AC-U-049",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Other server refusal with no message of any kind shows the default description",
+    "preconditions": "The visitor is signed in with the approved test account. The server refuses the comparison for a reason other than the limit, and neither the server nor the error gives a message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "research input": "a valid research input (the values are set by the dashboard spec)"
+    },
+    "steps": [
+      "Start a comparison as in APP-TC-U-043-01.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Analysis could not start\" is shown. The description reads \"Please check your input and try again.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-050-01",
+    "ac": "AC-U-050",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Failed report download shows Report download failed with the error message",
+    "preconditions": "The visitor is signed in with the approved test account. A report download fails with an error message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Ask to download a comparison report whose download fails.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Report download failed\" is shown. The description shows the error message.",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-050-02",
+    "ac": "AC-U-050",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Failed report download with no error message shows the default description",
+    "preconditions": "The visitor is signed in with the approved test account. A report download fails and gives no error message (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Ask to download a comparison report whose download fails.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Report download failed\" is shown. The description reads \"Please try again.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-051-01",
+    "ac": "AC-U-051",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Saved admin settings show Settings saved",
+    "preconditions": "The administrator is signed in and the save succeeds.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "competitor maximum": "a new valid value (chosen by the tester within the settings rules)",
+      "competitor default": "a new valid value (chosen by the tester within the settings rules)"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the administration page.",
+      "Change the competitor maximum and the competitor default to the values in the test data.",
+      "Save the changes.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Settings saved\" is shown. The description reads \"The competitor maximum and default have been updated.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-052-01",
+    "ac": "AC-U-052",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Settings that fail to save show Settings were not saved",
+    "preconditions": "The administrator is signed in. The save of the competitor settings fails (test setup: block the save request or the connection).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the administration page.",
+      "Change a competitor setting and save the changes.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Settings were not saved\" is shown. The description reads \"Check your connection and try again.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-053-01",
+    "ac": "AC-U-053",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Member change shows the member's name in the confirmation",
+    "preconditions": "The administrator is signed in. The change to a member's access is saved.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "member name": "env:APP_TEST_MEMBER_NAME"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the administration page at the users view.",
+      "Change the access of the member named in the test data and save the change.",
+      "Look at the confirmation notification."
+    ],
+    "expected": "A confirmation notification is shown. The description reads the member's name from the test data followed by \"’s membership record has been updated.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-054-01",
+    "ac": "AC-U-054",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Member change that fails shows Could not update member",
+    "preconditions": "The administrator is signed in. The change to a member's access is not saved (test setup: make the save fail).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the administration page at the users view.",
+      "Change the access of a member and save the change.",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Could not update member\" is shown. The description reads \"The change was not saved. Refresh and try again.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-055-01",
+    "ac": "AC-U-055",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SCR-APP-03",
+    "title": "Failed sign-out shows Sign-out failed",
+    "preconditions": "The visitor is signed in with the approved test account. The sign-out fails (test setup: make the sign-out request fail).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Select \"Sign out\".",
+      "Look at the title and the description of the notification."
+    ],
+    "expected": "The notification \"Sign-out failed\" is shown. The description reads \"Please try again.\"",
+    "requirement": [
+      "APP-FE-24"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-056-01",
+    "ac": "AC-U-056",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "A failed data request is tried once more before any error is shown",
+    "preconditions": "The visitor is signed in with the approved test account. The first data request for the page fails and the second succeeds (test setup: fail only the first request).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address.",
+      "Wait until the page has finished loading."
+    ],
+    "expected": "No error message is shown on the page. The page is shown without an error.",
+    "requirement": [
+      "APP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-057-01",
+    "ac": "AC-U-057",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "Data on screen refreshes when the visitor returns to the browser window",
+    "preconditions": "The visitor is signed in with the approved test account and has the start page open.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address and wait until it has loaded.",
+      "Switch to another window or tab.",
+      "Switch back to the app's browser window."
+    ],
+    "expected": "The data on the page is requested again from the system when the window is returned to. The page shows the refreshed data.",
+    "requirement": [
+      "APP-FE-25"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-058-01",
+    "ac": "AC-U-058",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "Dashboard passes the automated accessibility scan",
+    "preconditions": "The visitor is signed in with the approved test account. The dashboard is rendered for the automated check.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account (not an administrator)",
+      "email": "env:APP_TEST_APPROVED_EMAIL",
+      "password": "env:APP_TEST_APPROVED_PASSWORD",
+      "standards": "WCAG 2.0 A and AA, WCAG 2.1 AA, WCAG 2.2 AA",
+      "address": "/ (start page)"
+    },
+    "steps": [
+      "Sign in with the approved test account on the Sign in page.",
+      "Open the start page address and wait until the dashboard has loaded.",
+      "Run the project's automated accessibility scan on the dashboard against the standards in the test data.",
+      "Read the scan result.",
+      "Check the accessible name of the competitor count control with the browser's accessibility view."
+    ],
+    "expected": "The scan reports no violations. The competitor count control is named \"Competitors\" for screen readers.",
+    "requirement": [
+      "APP-FE-26"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-059-01",
+    "ac": "AC-U-059",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "Admin settings pass the automated accessibility scan",
+    "preconditions": "The administrator is signed in. The admin settings view is rendered for the automated check.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "standards": "WCAG 2.0 A and AA, WCAG 2.1 AA, WCAG 2.2 AA"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the administration page at the settings view.",
+      "Run the project's automated accessibility scan on the admin settings view against the standards in the test data.",
+      "Read the scan result.",
+      "Check the accessible names of the maximum and the default competitor fields with the browser's accessibility view."
+    ],
+    "expected": "The scan reports no violations. The maximum competitor field and the default competitor field each have a name for screen readers.",
+    "requirement": [
+      "APP-FE-26"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-060-01",
+    "ac": "AC-U-060",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "Admin users view passes the automated accessibility scan",
+    "preconditions": "The administrator is signed in. The admin users view is rendered for the automated check, with an AI service account listed (test setup).",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "account": "approved test account with the administrator role",
+      "email": "env:APP_TEST_ADMIN_EMAIL",
+      "password": "env:APP_TEST_ADMIN_PASSWORD",
+      "standards": "WCAG 2.0 A and AA, WCAG 2.1 AA, WCAG 2.2 AA",
+      "AI service account": "env:APP_TEST_AI_SERVICE_EMAIL"
+    },
+    "steps": [
+      "Sign in with the administrator test account on the Sign in page.",
+      "Open the administration page at the users view.",
+      "Run the project's automated accessibility scan on the admin users view against the standards in the test data.",
+      "Read the scan result.",
+      "Look at the row of the AI service account and at any control that could change its email."
+    ],
+    "expected": "The scan reports no violations. The AI service account row is marked as read-only. No control to change the AI service email is shown.",
+    "requirement": [
+      "APP-FE-26"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-061-01",
+    "ac": "AC-U-061",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "Frontend lint check covers accessibility and React hook rules",
+    "preconditions": "The frontend source is ready for the release check.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "check": "frontend lint check"
+    },
+    "steps": [
+      "Run the frontend lint check on the frontend source.",
+      "Read which rule groups the check applies."
+    ],
+    "expected": "The check covers accessibility rules and React hook rules. The check passes only when no warnings are reported.",
+    "requirement": [
+      "APP-FE-27"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "APP-TC-U-061-02",
+    "ac": "AC-U-061",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SCR-APP-06",
+    "title": "Frontend lint check fails on a warning with no error",
+    "preconditions": "A copy of the frontend source is used for this test, so the project itself is not changed (test setup). The copy contains one file that produces a warning and no error.",
+    "test_data": {
+      "base address": "env:APP_BASE_URL",
+      "check": "frontend lint check",
+      "input": "copy of the frontend source with one warning-only file (test setup)"
+    },
+    "steps": [
+      "Run the frontend lint check on the copy of the frontend source.",
+      "Read the result of the check.",
+      "Read whether any error is reported."
+    ],
+    "expected": "The check fails. The failure is reported although no error is reported.",
+    "requirement": [
+      "APP-FE-27"
+    ],
+    "blocked_by": []
+  }
+]

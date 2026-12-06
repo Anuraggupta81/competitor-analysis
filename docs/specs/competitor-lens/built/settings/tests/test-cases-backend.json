@@ -1,0 +1,1484 @@
+[
+  {
+    "id": "SET-TC-F-001-01",
+    "ac": "SET-AC-F-001",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Settings start at a maximum of 5 and a default of 2 when never saved",
+    "preconditions": "The two competitor-count records are absent from the application settings table (fresh database). ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "records_before_start": "none",
+      "expected_maximum": 5,
+      "expected_default": 2
+    },
+    "request": "GET /api/admin/settings",
+    "steps": [
+      "Set up: confirm that no competitor-count records exist in the application settings table.",
+      "Start the API.",
+      "Sign in as ada@example.com.",
+      "Send GET /api/admin/settings."
+    ],
+    "expected": "The maximum competitors setting is 5. The default competitors setting is 2. No last-updater email is shown (updatedByEmail is null).",
+    "requirement": [
+      "SET-BE-01",
+      "SET-BE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-002-01",
+    "ac": "SET-AC-F-002",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Saved competitor settings are still in place after a restart",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator and sam@example.com is an approved user.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "approved_user": "sam@example.com",
+      "saved_maximum": 3,
+      "saved_default": 2
+    },
+    "request": "PATCH /api/admin/settings, then GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 2 and confirm the save succeeds.",
+      "Restart the API.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "The maximum competitors setting is still 3. The default competitors setting is still 2.",
+    "requirement": [
+      "SET-BE-02",
+      "SET-BR-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-003-01",
+    "ac": "SET-AC-F-003",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Approved user sees the current limits, usage, provider and service email",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. The daily allowance is 10 comparisons (DAILY_LIMIT is 10). sam@example.com has created 2 comparisons in the last 24 hours.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "comparisons_created_last_24h": 2,
+      "daily_allowance": 10
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 5 and defaultCompetitors is 2. usedToday is 2 and remainingToday is 8 (dailyLimit is 10). The response includes the AI provider name (provider) and the AI service email (aiServiceEmail). Their values come from runtime configuration and are not fixed by this test.",
+    "requirement": [
+      "SET-BE-07",
+      "SET-BE-13",
+      "SET-BE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-004-01",
+    "ac": "SET-AC-F-004",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Remaining comparisons show zero once all ten are used",
+    "preconditions": "The daily allowance is 10 comparisons. sam@example.com has created 10 comparisons in the last 24 hours (test setup, timestamps 1 hour ago).",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "comparisons_created_last_24h": 10,
+      "daily_allowance": 10
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "usedToday is 10. remainingToday is 0.",
+    "requirement": [
+      "SET-BE-13",
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-005-01",
+    "ac": "SET-AC-F-005",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Comparisons older than 24 hours do not count toward today's allowance",
+    "preconditions": "The daily allowance is 10 comparisons. sam@example.com has 3 comparisons with a created time 25 hours before now and no others (test setup).",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "comparisons_created_25h_ago": 3,
+      "daily_allowance": 10
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "usedToday is 0. remainingToday is 10.",
+    "requirement": [
+      "SET-BE-13",
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-006-01",
+    "ac": "SET-AC-F-006",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "User with pending access is refused the competitor settings",
+    "preconditions": "pending.user@example.com is signed in with access still pending approval (test setup).",
+    "test_data": {
+      "user": "pending.user@example.com",
+      "expected_access_state": "pending"
+    },
+    "request": "GET /api/settings as pending.user@example.com",
+    "steps": [
+      "Sign in as pending.user@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "The request is refused with an access state of \"pending\". The response contains no maxCompetitors, defaultCompetitors or other settings values.",
+    "requirement": [
+      "SET-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-007-01",
+    "ac": "SET-AC-F-007",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "User with blocked access is refused the competitor settings",
+    "preconditions": "blocked.user@example.com is signed in with access blocked (test setup).",
+    "test_data": {
+      "user": "blocked.user@example.com",
+      "expected_access_state": "blocked"
+    },
+    "request": "GET /api/settings as blocked.user@example.com",
+    "steps": [
+      "Sign in as blocked.user@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "The request is refused with an access state of \"blocked\". The response contains no maxCompetitors, defaultCompetitors or other settings values.",
+    "requirement": [
+      "SET-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-008-01",
+    "ac": "SET-AC-F-008",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Visitor who is not signed in is refused the competitor settings",
+    "preconditions": "No user is signed in. The visitor sends the request without a session.",
+    "test_data": {
+      "user": "anonymous visitor"
+    },
+    "request": "GET /api/settings (no session)",
+    "steps": [
+      "Send GET /api/settings without signing in."
+    ],
+    "expected": "The request is refused with the message \"Sign in required.\" The response contains no maxCompetitors, defaultCompetitors or other settings values.",
+    "requirement": [
+      "SET-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-009-01",
+    "ac": "SET-AC-F-009",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Administrator sees the counts, description, last changer and time of the change",
+    "preconditions": "ada@example.com saved a maximum of 4 and a default of 3 on 1 December 2026, and that save is the latest record (test setup).",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maximum": 4,
+      "default": 3,
+      "saved_on": "1 December 2026"
+    },
+    "request": "GET /api/admin/settings",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send GET /api/admin/settings."
+    ],
+    "expected": "maxCompetitors is 4 and defaultCompetitors is 3. The description is \"How many competitors the AI searches for and compares, 1-10\". updatedByEmail is \"ada@example.com\". updatedAt is a date and time on 1 December 2026.",
+    "requirement": [
+      "SET-BE-08",
+      "SET-BE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-010-01",
+    "ac": "SET-AC-F-010",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Approved user who is not an administrator is refused the admin settings",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. sam@example.com is an approved user and not an administrator.",
+    "test_data": {
+      "user": "sam@example.com"
+    },
+    "request": "GET /api/admin/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/admin/settings."
+    ],
+    "expected": "The request is refused with the message \"Administrator access required.\" The response contains no admin competitor settings values.",
+    "requirement": [
+      "SET-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-011-01",
+    "ac": "SET-AC-F-011",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Administrator saves a maximum of 7 and a default of 3",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 7,
+      "defaultCompetitors": 3
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 7, \"defaultCompetitors\": 3}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 7 and defaultCompetitors 3."
+    ],
+    "expected": "The save succeeds (no error is returned). The returned settings show maxCompetitors 7 and defaultCompetitors 3.",
+    "requirement": [
+      "SET-BE-09",
+      "SET-BR-03",
+      "SET-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-012-01",
+    "ac": "SET-AC-F-012",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A save records the administrator who made it and the time of the save",
+    "preconditions": "The competitor settings were saved before, by grace@example.com, with a maximum of 5 and a default of 2.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 7,
+      "defaultCompetitors": 3
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 7, \"defaultCompetitors\": 3}, then GET /api/admin/settings",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Note the current time.",
+      "Send the update with maxCompetitors 7 and defaultCompetitors 3.",
+      "Note the current time again.",
+      "Send GET /api/admin/settings as ada@example.com."
+    ],
+    "expected": "updatedByEmail is \"ada@example.com\". updatedAt is between the two times noted around the save.",
+    "requirement": [
+      "SET-BE-09",
+      "SET-BE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-013-01",
+    "ac": "SET-AC-F-013",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Lowest allowed values, 1 and 1, are accepted",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 1,
+      "defaultCompetitors": 1
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 1, \"defaultCompetitors\": 1}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 1 and defaultCompetitors 1."
+    ],
+    "expected": "The save succeeds (no error is returned). The returned settings show maxCompetitors 1 and defaultCompetitors 1.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-014-01",
+    "ac": "SET-AC-F-014",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Highest allowed values, 10 and 10, are accepted",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 10,
+      "defaultCompetitors": 10
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 10, \"defaultCompetitors\": 10}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 10 and defaultCompetitors 10."
+    ],
+    "expected": "The save succeeds (no error is returned). The returned settings show maxCompetitors 10 and defaultCompetitors 10.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-015-01",
+    "ac": "SET-AC-F-015",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A default equal to the maximum, 3 and 3, is accepted",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 3
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 3}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 3."
+    ],
+    "expected": "The save succeeds (no error is returned). The returned settings show maxCompetitors 3 and defaultCompetitors 3.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-016-01",
+    "ac": "SET-AC-F-016",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A maximum of zero is refused",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 0,
+      "defaultCompetitors": 1
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 0, \"defaultCompetitors\": 1}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 0, defaultCompetitors 1.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Maximum and default competitors must be whole numbers from 1 to 10.\". The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-017-01",
+    "ac": "SET-AC-F-017",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A maximum of eleven is refused",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 11,
+      "defaultCompetitors": 2
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 11, \"defaultCompetitors\": 2}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 11, defaultCompetitors 2.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Maximum and default competitors must be whole numbers from 1 to 10.\". The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-018-01",
+    "ac": "SET-AC-F-018",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A decimal maximum of 2.5 is refused",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 2.5,
+      "defaultCompetitors": 2
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 2.5, \"defaultCompetitors\": 2}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 2.5, defaultCompetitors 2.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Maximum and default competitors must be whole numbers from 1 to 10.\". The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-019-01",
+    "ac": "SET-AC-F-019",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A save without a default is refused",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 5,
+      "defaultCompetitors": null
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 5}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 5, defaultCompetitors left empty.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Maximum and default competitors must be whole numbers from 1 to 10.\". The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-020-01",
+    "ac": "SET-AC-F-020",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A default of 4 above a maximum of 3 is refused",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 4
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 4}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 3, defaultCompetitors 4.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Default competitors cannot exceed the maximum.\". The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-020-02",
+    "ac": "SET-AC-F-020",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "API",
+    "title": "A default of 11 is refused by the range check, which runs before the maximum check",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "maxCompetitors": 10,
+      "defaultCompetitors": 11
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 10, \"defaultCompetitors\": 11}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 10, defaultCompetitors 11.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Maximum and default competitors must be whole numbers from 1 to 10.\". The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BE-09"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-021-01",
+    "ac": "SET-AC-F-021",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A refused save keeps the previous values and the previous administrator",
+    "preconditions": "ada@example.com saved a maximum of 5 and a default of 2, so ada@example.com is the last person to change the settings. grace@example.com is an administrator.",
+    "test_data": {
+      "previous_administrator": "ada@example.com",
+      "administrator": "grace@example.com",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 4
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 4} as grace@example.com",
+    "steps": [
+      "Sign in as grace@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 4.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values and updatedByEmail."
+    ],
+    "expected": "The save is refused with the message \"Default competitors cannot exceed the maximum.\" (same input and rule as SET-AC-F-020). The saved settings still show maxCompetitors 5 and defaultCompetitors 2. updatedByEmail is still \"ada@example.com\".",
+    "requirement": [
+      "SET-BR-03",
+      "SET-BR-06"
+    ],
+    "blocked_by": [
+      "SET-Q-01"
+    ]
+  },
+  {
+    "id": "SET-TC-F-022-01",
+    "ac": "SET-AC-F-022",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Approved user who is not an administrator cannot save the counts",
+    "preconditions": "maximum 5 and default 2 are stored. sam@example.com is an approved user and not an administrator.",
+    "test_data": {
+      "user": "sam@example.com",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 2
+    },
+    "request": "PATCH /api/admin/settings as sam@example.com with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 2}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 2.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Administrator access required.\" The saved settings still show maxCompetitors 5 and defaultCompetitors 2.",
+    "requirement": [
+      "SET-BE-10",
+      "SET-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-023-01",
+    "ac": "SET-AC-F-023",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Visitor who is not signed in cannot save the counts",
+    "preconditions": "No user is signed in. maximum 5 and default 2 are stored.",
+    "test_data": {
+      "user": "anonymous visitor",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 2
+    },
+    "request": "PATCH /api/admin/settings (no session) with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 2}",
+    "steps": [
+      "Send the update with maxCompetitors 3 and defaultCompetitors 2, without signing in.",
+      "Read the refusal message.",
+      "Send GET /api/admin/settings as ada@example.com and read the stored values."
+    ],
+    "expected": "The save is refused with the message \"Sign in required.\" The saved settings do not change: maxCompetitors is still 5 and defaultCompetitors is still 2.",
+    "requirement": [
+      "SET-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-024-01",
+    "ac": "SET-AC-F-024",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Approved users see a saved change on their next request",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. ada@example.com is an administrator and sam@example.com is an approved user.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "approved_user": "sam@example.com",
+      "maxCompetitors": 7,
+      "defaultCompetitors": 3
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 7, \"defaultCompetitors\": 3}, then GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 7 and defaultCompetitors 3.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 7. defaultCompetitors is 3.",
+    "requirement": [
+      "SET-BE-07",
+      "SET-BR-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-025-01",
+    "ac": "SET-AC-F-025",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "New comparison without a chosen count uses the default and records it",
+    "preconditions": "The default is 2 and the maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "default": 2,
+      "maximum": 5,
+      "request_body": "{\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}"
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"} (no competitorCount), then GET /api/comparisons/{comparisonId}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send the create request without a competitorCount.",
+      "Send GET /api/comparisons/{comparisonId} for the new comparison and read competitorCountUsed."
+    ],
+    "expected": "The comparison is recorded with competitorCountUsed 2. The comparison run is started with 2 competitors, as the comparison record shows.",
+    "requirement": [
+      "SET-BE-04",
+      "SET-BE-06",
+      "SET-BE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-026-01",
+    "ac": "SET-AC-F-026",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A count of 1 is accepted",
+    "preconditions": "The maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 1
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 1}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send the create request with competitorCount 1.",
+      "Send GET /api/comparisons/{comparisonId} for the new comparison and read competitorCountUsed."
+    ],
+    "expected": "The comparison is accepted and created. The comparison is recorded with 1 competitor.",
+    "requirement": [
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-027-01",
+    "ac": "SET-AC-F-027",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A count equal to the maximum, 5, is accepted",
+    "preconditions": "The maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 5
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 5}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send the create request with competitorCount 5.",
+      "Send GET /api/comparisons/{comparisonId} for the new comparison and read competitorCountUsed."
+    ],
+    "expected": "The comparison is accepted and created. The comparison is recorded with 5 competitors.",
+    "requirement": [
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-028-01",
+    "ac": "SET-AC-F-028",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A count one above the maximum, 6, is refused",
+    "preconditions": "The maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 6
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 6}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Note the number of comparisons sam@example.com has (GET /api/comparisons).",
+      "Send the create request with competitorCount 6.",
+      "Read the refusal message.",
+      "Send GET /api/comparisons again and compare the number of comparisons."
+    ],
+    "expected": "The request is refused with the message \"Choose between 1 and 5 competitors.\". No new comparison is created for sam@example.com (the number of comparisons is unchanged).",
+    "requirement": [
+      "SET-BR-04",
+      "SET-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-029-01",
+    "ac": "SET-AC-F-029",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A count of zero is refused",
+    "preconditions": "The maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 0
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 0}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Note the number of comparisons sam@example.com has (GET /api/comparisons).",
+      "Send the create request with competitorCount 0.",
+      "Read the refusal message.",
+      "Send GET /api/comparisons again and compare the number of comparisons."
+    ],
+    "expected": "The request is refused with the message \"Choose between 1 and 5 competitors.\". No new comparison is created for sam@example.com (the number of comparisons is unchanged).",
+    "requirement": [
+      "SET-BR-04",
+      "SET-BE-05"
+    ],
+    "blocked_by": [
+      "SET-Q-02"
+    ]
+  },
+  {
+    "id": "SET-TC-F-034-01",
+    "ac": "SET-AC-F-034",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A refused request creates no comparison",
+    "preconditions": "The maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 9
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 9}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Note the number of comparisons sam@example.com has (GET /api/comparisons).",
+      "Send the create request with competitorCount 9.",
+      "Read the refusal message.",
+      "Send GET /api/comparisons again and compare the number of comparisons."
+    ],
+    "expected": "The request is refused with the message \"Choose between 1 and 5 competitors.\". No new comparison is created for sam@example.com (the number of comparisons is unchanged).",
+    "requirement": [
+      "SET-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-030-01",
+    "ac": "SET-AC-F-030",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A count above a lowered maximum is refused",
+    "preconditions": "ada@example.com has lowered the maximum to 3 and the default to 2 (PATCH /api/admin/settings with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 2}). sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 4,
+      "administrator": "ada@example.com",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 2
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 4}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 2.",
+      "Sign in as sam@example.com.",
+      "Send the create request with competitorCount 4.",
+      "Read the refusal message."
+    ],
+    "expected": "The request is refused with the message \"Choose between 1 and 3 competitors.\"",
+    "requirement": [
+      "SET-BR-04",
+      "SET-BR-05",
+      "SET-BE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-031-01",
+    "ac": "SET-AC-F-031",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A count equal to a lowered maximum, 3, is accepted",
+    "preconditions": "ada@example.com has lowered the maximum to 3 and the default to 2. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "competitorCount": 3
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"...\", \"competitorCount\": 3}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send the create request with competitorCount 3.",
+      "Send GET /api/comparisons/{comparisonId} for the new comparison and read competitorCountUsed."
+    ],
+    "expected": "The comparison is accepted and created. The comparison is recorded with 3 competitors.",
+    "requirement": [
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-032-01",
+    "ac": "SET-AC-F-032",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A comparison created earlier keeps the count it was recorded with",
+    "preconditions": "sam@example.com's earlier comparison was recorded with competitorCountUsed 2 (test setup). The maximum is 5.",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "administrator": "ada@example.com",
+      "earlier_count": 2,
+      "new_maximum": 3
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 2}, then GET /api/comparisons/{comparisonId} as sam@example.com",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 2.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/comparisons/{comparisonId} for the earlier comparison."
+    ],
+    "expected": "The earlier comparison is still recorded with competitorCountUsed 2. It still lists 2 competitors.",
+    "requirement": [
+      "SET-BE-06",
+      "SET-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-033-01",
+    "ac": "SET-AC-F-033",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A changed default applies to the next comparison started without a count",
+    "preconditions": "The default is 2 and the maximum is 5. sam@example.com is an approved user with allowance remaining.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "approved_user": "sam@example.com",
+      "maxCompetitors": 5,
+      "defaultCompetitors": 4
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 5, \"defaultCompetitors\": 4}, then POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"} (no competitorCount)",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 5 and defaultCompetitors 4.",
+      "Sign in as sam@example.com.",
+      "Send the create request without a competitorCount.",
+      "Send GET /api/comparisons/{comparisonId} for the new comparison and read competitorCountUsed."
+    ],
+    "expected": "The comparison is recorded with competitorCountUsed 4.",
+    "requirement": [
+      "SET-BE-04",
+      "SET-BE-03",
+      "SET-BR-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-035-01",
+    "ac": "SET-AC-F-035",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A stored maximum of 12 is read as 10",
+    "preconditions": "Test setup changes the stored value directly in the database, outside the settings screen and endpoints. sam@example.com is an approved user.",
+    "test_data": {
+      "stored_competitor_count": "12",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count value to \"12\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 10.",
+    "requirement": [
+      "SET-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-035-02",
+    "ac": "SET-AC-F-035",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "API",
+    "title": "A stored maximum of 10 is read as 10 (upper boundary)",
+    "preconditions": "Test setup changes the stored value directly in the database, outside the settings screen and endpoints. sam@example.com is an approved user.",
+    "test_data": {
+      "stored_competitor_count": "10",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count value to \"10\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 10.",
+    "requirement": [
+      "SET-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-036-01",
+    "ac": "SET-AC-F-036",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A stored maximum of zero is read as one",
+    "preconditions": "Test setup changes the stored value directly in the database, outside the settings screen and endpoints. sam@example.com is an approved user.",
+    "test_data": {
+      "stored_competitor_count": "0",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count value to \"0\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 1.",
+    "requirement": [
+      "SET-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-036-02",
+    "ac": "SET-AC-F-036",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "API",
+    "title": "A stored maximum of 1 is read as 1 (lower boundary)",
+    "preconditions": "Test setup changes the stored value directly in the database, outside the settings screen and endpoints. sam@example.com is an approved user.",
+    "test_data": {
+      "stored_competitor_count": "1",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count value to \"1\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 1.",
+    "requirement": [
+      "SET-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-037-01",
+    "ac": "SET-AC-F-037",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A stored maximum of 1.5 is read as five",
+    "preconditions": "Test setup changes the stored value directly in the database, outside the settings screen and endpoints. sam@example.com is an approved user.",
+    "test_data": {
+      "stored_competitor_count": "1.5",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count value to \"1.5\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 5.",
+    "requirement": [
+      "SET-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-037-02",
+    "ac": "SET-AC-F-037",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "API",
+    "title": "A stored maximum that is not numeric, \"abc\", is read as five",
+    "preconditions": "Test setup changes the stored value directly in the database, outside the settings screen and endpoints. sam@example.com is an approved user.",
+    "test_data": {
+      "stored_competitor_count": "abc",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count value to \"abc\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 5.",
+    "requirement": [
+      "SET-BR-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-038-01",
+    "ac": "SET-AC-F-038",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A missing stored default is read as two when the maximum is 5",
+    "preconditions": "Test setup deletes the stored competitor_count_default record. The stored maximum is 5.",
+    "test_data": {
+      "stored_competitor_count_default": "missing",
+      "stored_competitor_count": "5",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: delete the competitor_count_default record.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "defaultCompetitors is 2.",
+    "requirement": [
+      "SET-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-039-01",
+    "ac": "SET-AC-F-039",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A missing stored default is read as one when the maximum is one",
+    "preconditions": "Test setup sets the maximum to 1 (PATCH /api/admin/settings with body {\"maxCompetitors\": 1, \"defaultCompetitors\": 1} as ada@example.com), then deletes the competitor_count_default record.",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "stored_competitor_count": "1",
+      "stored_competitor_count_default": "missing",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: save maxCompetitors 1 and defaultCompetitors 1 as ada@example.com, then delete the competitor_count_default record.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "defaultCompetitors is 1.",
+    "requirement": [
+      "SET-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-040-01",
+    "ac": "SET-AC-F-040",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A stored default above the maximum is read as the maximum",
+    "preconditions": "The maximum is 3. Test setup changes the stored competitor_count_default value to \"4\" outside the settings screen.",
+    "test_data": {
+      "stored_competitor_count": "3",
+      "stored_competitor_count_default": "4",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count_default value to \"4\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "defaultCompetitors is 3.",
+    "requirement": [
+      "SET-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-041-01",
+    "ac": "SET-AC-F-041",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "A stored default of zero is read as one",
+    "preconditions": "The maximum is 5. Test setup changes the stored competitor_count_default value to \"0\".",
+    "test_data": {
+      "stored_competitor_count": "5",
+      "stored_competitor_count_default": "0",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: change the stored competitor_count_default value to \"0\".",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "defaultCompetitors is 1.",
+    "requirement": [
+      "SET-BR-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-042-01",
+    "ac": "SET-AC-F-042",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "User who has used nine comparisons today can start a tenth",
+    "preconditions": "The daily allowance is 10 comparisons. sam@example.com has created 9 comparisons in the last 24 hours (test setup, timestamps 1 hour ago).",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "comparisons_created_last_24h": 9,
+      "request_body": "{\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}"
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send the create request."
+    ],
+    "expected": "The comparison is accepted and a new comparison is created for sam@example.com.",
+    "requirement": [
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-043-01",
+    "ac": "SET-AC-F-043",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "User who has used all ten comparisons today is refused",
+    "preconditions": "The daily allowance is 10 comparisons. sam@example.com has created 10 comparisons in the last 24 hours (test setup, timestamps 1 hour ago).",
+    "test_data": {
+      "approved_user": "sam@example.com",
+      "comparisons_created_last_24h": 10,
+      "request_body": "{\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}"
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Note the number of comparisons sam@example.com has (GET /api/comparisons).",
+      "Send the create request.",
+      "Read the refusal message.",
+      "Send GET /api/comparisons again and compare the number of comparisons."
+    ],
+    "expected": "The request is refused with the message \"Daily analysis limit reached (10 per rolling 24 hours).\" No new comparison is created for sam@example.com.",
+    "requirement": [
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-044-01",
+    "ac": "SET-AC-F-044",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "An administrator is not limited by the daily allowance",
+    "preconditions": "The daily allowance is 10 comparisons. ada@example.com has created 10 comparisons in the last 24 hours (test setup).",
+    "test_data": {
+      "administrator": "ada@example.com",
+      "comparisons_created_last_24h": 10,
+      "request_body": "{\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}"
+    },
+    "request": "POST /api/comparisons with body {\"inputType\": \"text\", \"inputValue\": \"Competitor comparison test description\"}",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the create request."
+    ],
+    "expected": "The comparison is accepted.",
+    "requirement": [
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-045-01",
+    "ac": "SET-AC-F-045",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "The configured daily allowance of 7 is reported",
+    "preconditions": "The DAILY_LIMIT configuration value is 7 and the API has been started with it.",
+    "test_data": {
+      "DAILY_LIMIT": 7,
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "dailyLimit is 7.",
+    "requirement": [
+      "SET-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-046-01",
+    "ac": "SET-AC-F-046",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "The daily allowance is 10 when DAILY_LIMIT is not configured",
+    "preconditions": "The DAILY_LIMIT configuration value is not set, and the API has been started without it.",
+    "test_data": {
+      "DAILY_LIMIT": "not set",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "dailyLimit is 10.",
+    "requirement": [
+      "SET-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-047-01",
+    "ac": "SET-AC-F-047",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "The daily allowance is 10 when DAILY_LIMIT is 0",
+    "preconditions": "The DAILY_LIMIT configuration value is 0, and the API has been started with it.",
+    "test_data": {
+      "DAILY_LIMIT": 0,
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "dailyLimit is 10.",
+    "requirement": [
+      "SET-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-047-02",
+    "ac": "SET-AC-F-047",
+    "type": "functional",
+    "priority": "Medium",
+    "screen": "API",
+    "title": "The daily allowance is 10 when DAILY_LIMIT is a negative number",
+    "preconditions": "The DAILY_LIMIT configuration value is -3, and the API has been started with it.",
+    "test_data": {
+      "DAILY_LIMIT": -3,
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "dailyLimit is 10.",
+    "requirement": [
+      "SET-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-048-01",
+    "ac": "SET-AC-F-048",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Saving the competitor counts does not change the daily allowance",
+    "preconditions": "The DAILY_LIMIT configuration value is 7. ada@example.com is an administrator.",
+    "test_data": {
+      "DAILY_LIMIT": 7,
+      "administrator": "ada@example.com",
+      "maxCompetitors": 3,
+      "defaultCompetitors": 2,
+      "approved_user": "sam@example.com"
+    },
+    "request": "PATCH /api/admin/settings with body {\"maxCompetitors\": 3, \"defaultCompetitors\": 2}, then GET /api/settings as sam@example.com",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 3 and defaultCompetitors 2.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "dailyLimit is still 7.",
+    "requirement": [
+      "SET-BE-12"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-049-01",
+    "ac": "SET-AC-F-049",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Approved user who is not an administrator cannot change the stored counts directly",
+    "preconditions": "Shared test users exist as listed in the test plan summary. Stored maximum is 5 and stored default is 2. sam@example.com is an approved user and not an administrator.",
+    "test_data": {
+      "user": "sam@example.com",
+      "attempted_value": 3,
+      "stored_competitor_count": "5"
+    },
+    "request": "Direct database update of competitor_count, run in a session with sam@example.com's application role",
+    "steps": [
+      "Set up: connect to the database in a session that carries sam@example.com's application role. This is not the settings screen and not the settings endpoints.",
+      "Attempt to update the stored competitor_count value to 3.",
+      "Send GET /api/settings as sam@example.com and read maxCompetitors."
+    ],
+    "expected": "The stored maximum competitors value does not change: it is still 5.",
+    "requirement": [
+      "SET-BE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-F-050-01",
+    "ac": "SET-AC-F-050",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Approved user still sees the defaults when the settings records are missing",
+    "preconditions": "Test setup deletes both competitor-count records (competitor_count and competitor_count_default).",
+    "test_data": {
+      "stored_records": "missing",
+      "approved_user": "sam@example.com"
+    },
+    "request": "GET /api/settings as sam@example.com",
+    "steps": [
+      "Set up: delete both competitor-count records.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings."
+    ],
+    "expected": "maxCompetitors is 5. defaultCompetitors is 2.",
+    "requirement": [
+      "SET-BE-07",
+      "SET-BR-01",
+      "SET-BR-02"
+    ],
+    "blocked_by": [
+      "SET-Q-04"
+    ]
+  },
+  {
+    "id": "SET-TC-F-051-01",
+    "ac": "SET-AC-F-051",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Administrator's settings request fails when the settings records are missing",
+    "preconditions": "Test setup deletes both competitor-count records (competitor_count and competitor_count_default).",
+    "test_data": {
+      "stored_records": "missing",
+      "administrator": "ada@example.com"
+    },
+    "request": "GET /api/admin/settings",
+    "steps": [
+      "Set up: delete both competitor-count records.",
+      "Sign in as ada@example.com.",
+      "Send GET /api/admin/settings."
+    ],
+    "expected": "The request fails with the message \"Something went wrong. Please try again.\"",
+    "requirement": [
+      "SET-BE-08"
+    ],
+    "blocked_by": [
+      "SET-Q-04"
+    ]
+  },
+  {
+    "id": "SET-TC-F-052-01",
+    "ac": "SET-AC-F-052",
+    "type": "functional",
+    "priority": "High",
+    "screen": "API",
+    "title": "Only the most recent save is kept",
+    "preconditions": "ada@example.com saved a maximum of 7 and a default of 3. grace@example.com then saved a maximum of 4 and a default of 2.",
+    "test_data": {
+      "first_administrator": "ada@example.com",
+      "first_save": "{\"maxCompetitors\": 7, \"defaultCompetitors\": 3}",
+      "second_administrator": "grace@example.com",
+      "second_save": "{\"maxCompetitors\": 4, \"defaultCompetitors\": 2}",
+      "approved_user": "sam@example.com"
+    },
+    "request": "PATCH /api/admin/settings as ada@example.com, then as grace@example.com, then GET /api/settings and GET /api/admin/settings",
+    "steps": [
+      "Sign in as ada@example.com.",
+      "Send the update with maxCompetitors 7 and defaultCompetitors 3.",
+      "Sign in as grace@example.com.",
+      "Send the update with maxCompetitors 4 and defaultCompetitors 2.",
+      "Sign in as sam@example.com.",
+      "Send GET /api/settings.",
+      "Send GET /api/admin/settings as grace@example.com and read updatedByEmail."
+    ],
+    "expected": "The approved user sees maxCompetitors 4 and defaultCompetitors 2. updatedByEmail is \"grace@example.com\" (read from the admin response; see open question TD-Q-02).",
+    "requirement": [
+      "SET-BR-06"
+    ],
+    "blocked_by": []
+  }
+]

@@ -1,0 +1,1385 @@
+[
+  {
+    "id": "SET-TC-U-001-01",
+    "ac": "SET-AC-U-001",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Settings tab shows heading, competitor count card, fields, help text and Save settings",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The heading \"Comparison settings\" is shown. The text \"Control how many alternatives are included in each new market comparison.\" is shown. A \"Competitor count\" card shows a \"Maximum competitors\" field and a \"Default competitors\" field. The \"Maximum competitors\" field shows the help text \"Choose a value from 1 to 10.\" The \"Default competitors\" field shows the help text \"Must not exceed the maximum.\" A \"Save settings\" button is shown.",
+    "requirement": [
+      "SET-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-002-01",
+    "ac": "SET-AC-U-002",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Read-only limits panel lists daily limit, AI provider, AI service email and the note",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The configured daily allowance is 10. An AI provider and an AI service email are configured.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "daily_limit": "10",
+      "ai_provider": "name of the active AI provider as configured",
+      "ai_service_email": "AI service address as configured (not fixed by the criteria)"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "A \"Read-only limits\" panel is shown. The panel lists \"Daily limit\" with the value 10. The panel lists \"AI provider\" with the name of the active provider. The panel lists \"AI service email\" with the service address. The panel shows the text \"Daily limits and service attribution are managed by the workspace configuration and cannot be changed here.\"",
+    "requirement": [
+      "SET-FE-02"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-003-01",
+    "ac": "SET-AC-U-003",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Both fields show the saved values when the Settings tab loads",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "saved_maximum": "5",
+      "saved_default": "2"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The \"Maximum competitors\" field shows 5. The \"Default competitors\" field shows 2.",
+    "requirement": [
+      "SET-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-004-01",
+    "ac": "SET-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Save settings is disabled when no value has been changed",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Do not change either field."
+    ],
+    "expected": "The \"Save settings\" button is disabled.",
+    "requirement": [
+      "SET-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-004-02",
+    "ac": "SET-AC-U-004",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Save settings becomes enabled when the maximum is changed to 6",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "new_maximum": "6"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 6."
+    ],
+    "expected": "The \"Save settings\" button is enabled.",
+    "requirement": [
+      "SET-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-005-01",
+    "ac": "SET-AC-U-005",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Default above the maximum shows the alert, marks the default invalid and blocks saving",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "3",
+      "default": "4"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 3.",
+      "Replace the value in the \"Default competitors\" field with 4."
+    ],
+    "expected": "The message \"Use whole numbers from 1 to 10, and keep the default at or below the maximum.\" appears on the Settings tab. The \"Default competitors\" field is marked as invalid. The \"Save settings\" button is disabled.",
+    "requirement": [
+      "SET-FE-04",
+      "SET-FE-05",
+      "SET-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-006-01",
+    "ac": "SET-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Maximum of 11 shows the alert and blocks saving",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "11"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 11."
+    ],
+    "expected": "The message \"Use whole numbers from 1 to 10, and keep the default at or below the maximum.\" appears. The \"Save settings\" button is disabled.",
+    "requirement": [
+      "SET-FE-04",
+      "SET-FE-05",
+      "SET-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-006-02",
+    "ac": "SET-AC-U-006",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Empty maximum shows the same alert and blocks saving",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": ""
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Clear the \"Maximum competitors\" field."
+    ],
+    "expected": "The message \"Use whole numbers from 1 to 10, and keep the default at or below the maximum.\" appears. The \"Save settings\" button is disabled.",
+    "requirement": [
+      "SET-FE-04",
+      "SET-FE-05",
+      "SET-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-006-03",
+    "ac": "SET-AC-U-006",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Maximum of 10 (upper limit of the range) is accepted without an alert",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "10",
+      "default": "2"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 10."
+    ],
+    "expected": "The message \"Use whole numbers from 1 to 10, and keep the default at or below the maximum.\" does not appear. The \"Save settings\" button is enabled.",
+    "requirement": [
+      "SET-FE-04",
+      "SET-FE-05",
+      "SET-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-006-04",
+    "ac": "SET-AC-U-006",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Maximum of 0 (below the range) shows the same alert and blocks saving",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "0"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 0."
+    ],
+    "expected": "The message \"Use whole numbers from 1 to 10, and keep the default at or below the maximum.\" appears. The \"Save settings\" button is disabled.",
+    "requirement": [
+      "SET-FE-04",
+      "SET-FE-05",
+      "SET-BR-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-007-01",
+    "ac": "SET-AC-U-007",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Successful save shows the Settings saved notice and the new values",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "7",
+      "default": "3"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 7.",
+      "Replace the value in the \"Default competitors\" field with 3.",
+      "Select \"Save settings\"."
+    ],
+    "expected": "A notice appears with the title \"Settings saved\". The notice says \"The competitor maximum and default have been updated.\" The \"Maximum competitors\" field shows 7. The \"Default competitors\" field shows 3. The \"Save settings\" button is disabled again.",
+    "requirement": [
+      "SET-FE-06",
+      "SET-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-008-01",
+    "ac": "SET-AC-U-008",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Failed save shows the Settings were not saved notice and keeps the typed values",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The Settings tab has loaded.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "7",
+      "default": "3"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 7.",
+      "Replace the value in the \"Default competitors\" field with 3.",
+      "Turn off the connection (set the browser to offline) before the next step.",
+      "Select \"Save settings\"."
+    ],
+    "expected": "A notice appears with the title \"Settings were not saved\". The notice says \"Check your connection and try again.\" The \"Maximum competitors\" field still shows 7. The \"Default competitors\" field still shows 3.",
+    "requirement": [
+      "SET-FE-07"
+    ],
+    "blocked_by": [
+      "SET-Q-09"
+    ]
+  },
+  {
+    "id": "SET-TC-U-009-01",
+    "ac": "SET-AC-U-009",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Both fields are disabled and Save settings shows progress while a save is in progress",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The save request is slowed so that it has not finished when the screen is checked.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "7",
+      "default": "3"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 7.",
+      "Replace the value in the \"Default competitors\" field with 3.",
+      "Select \"Save settings\".",
+      "While the save is still in progress, look at both fields and the \"Save settings\" button."
+    ],
+    "expected": "The \"Maximum competitors\" field is disabled. The \"Default competitors\" field is disabled. The \"Save settings\" button shows a progress indicator. The \"Save settings\" button is disabled.",
+    "requirement": [
+      "SET-FE-09",
+      "SET-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-010-01",
+    "ac": "SET-AC-U-010",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Placeholder shapes show in the card while the settings load",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The settings fetch is slowed so that it has not finished.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab while the settings are still loading."
+    ],
+    "expected": "Placeholder shapes are shown in the card. No \"Maximum competitors\" field is shown. No \"Default competitors\" field is shown.",
+    "requirement": [
+      "SET-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-011-01",
+    "ac": "SET-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Settings unavailable error card with a retry control when the settings cannot be loaded",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The settings cannot be fetched (the settings request fails).",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The title \"Settings unavailable\" is shown. The text \"Workspace settings could not be loaded. Your current configuration has not changed.\" is shown. A retry control is shown in the card.",
+    "requirement": [
+      "SET-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-011-02",
+    "ac": "SET-AC-U-011",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Retry control loads the settings and shows the saved values",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The first settings request fails and the next request succeeds.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Select the retry control in the card."
+    ],
+    "expected": "The \"Maximum competitors\" field is shown with 5. The \"Default competitors\" field is shown with 2.",
+    "requirement": [
+      "SET-FE-08"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-012-01",
+    "ac": "SET-AC-U-012",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Line under the save button names the last updater and the time of the save",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. Ada saved the settings on 1 December 2026.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "save_date": "1 December 2026"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The line under the \"Save settings\" button reads \"Last updated by ada@example.com\". The line is followed by the date of the save, 1 December 2026, and the time of the save.",
+    "requirement": [
+      "SET-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-013-01",
+    "ac": "SET-AC-U-013",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Line under the save button says no attribution is recorded when no administrator has changed the settings",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The settings have never been changed by an administrator.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The line under the \"Save settings\" button reads \"No update attribution recorded\".",
+    "requirement": [
+      "SET-FE-01"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-014-01",
+    "ac": "SET-AC-U-014",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Background refresh does not overwrite a value being typed",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "6"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 6.",
+      "Cause the settings to refresh in the background while the field still holds 6 (the test harness triggers a refetch of the settings data)."
+    ],
+    "expected": "The \"Maximum competitors\" field still shows 6.",
+    "requirement": [
+      "SET-FE-03"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-015-01",
+    "ac": "SET-AC-U-015",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Settings tab stacks into one column at phone width",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The screen is 375 pixels wide (phone).",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "width_px": "375"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The \"Competitor count\" card and the \"Read-only limits\" panel appear one above the other. The \"Save settings\" button is visible without scrolling sideways.",
+    "requirement": [
+      "SET-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-016-01",
+    "ac": "SET-AC-U-016",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "Settings tab shows the card and the read-only panel side by side at desktop width",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The screen is 1280 pixels wide (desktop).",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "width_px": "1280"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab."
+    ],
+    "expected": "The \"Competitor count\" card and the \"Read-only limits\" panel appear side by side.",
+    "requirement": [
+      "SET-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-017-01",
+    "ac": "SET-AC-U-017",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Keyboard user reaches both fields and Save settings in order and can start a save with Enter",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The Maximum competitors field holds 6 and the Default competitors field holds 2, so Save settings is enabled.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "6",
+      "default": "2"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Place keyboard focus on the page heading area (for example by clicking the heading text), without changing any field.",
+      "Press Tab.",
+      "Press Tab again.",
+      "Press Tab again.",
+      "Press Enter on the \"Save settings\" button."
+    ],
+    "expected": "After the first Tab, focus is on the \"Maximum competitors\" field. After the second Tab, focus is on the \"Default competitors\" field. After the third Tab, focus is on the \"Save settings\" button. After Enter, the save starts (both fields are disabled and the button shows a progress indicator).",
+    "requirement": [
+      "SET-FE-21",
+      "SET-FE-05"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-018-01",
+    "ac": "SET-AC-U-018",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Each field has a visible label and its help text is read out with it",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Check the label and the help text of each field with a screen reader or in the accessibility tree."
+    ],
+    "expected": "The \"Maximum competitors\" field has a visible label. The help text \"Choose a value from 1 to 10.\" is read out with the \"Maximum competitors\" field. The \"Default competitors\" field has a visible label. The help text \"Must not exceed the maximum.\" is read out with the \"Default competitors\" field.",
+    "requirement": [
+      "SET-FE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-019-01",
+    "ac": "SET-AC-U-019",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Invalid default is announced as invalid and the alert is read out with the field",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "3",
+      "default": "4"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Replace the value in the \"Maximum competitors\" field with 3.",
+      "Replace the value in the \"Default competitors\" field with 4.",
+      "Check the \"Default competitors\" field and the alert with a screen reader or in the accessibility tree."
+    ],
+    "expected": "The \"Default competitors\" field is announced as invalid. The alert \"Use whole numbers from 1 to 10, and keep the default at or below the maximum.\" is read out with the \"Default competitors\" field.",
+    "requirement": [
+      "SET-FE-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-020-01",
+    "ac": "SET-AC-U-020",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-01",
+    "title": "A visible focus ring surrounds whichever field or button has keyboard focus",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The saved maximum competitors is 5 and the saved default competitors is 2. The Maximum competitors field holds 6, so Save settings is enabled.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD",
+      "maximum": "6"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the admin workspace.",
+      "Select the Settings tab.",
+      "Place keyboard focus on the page heading area, without changing any field.",
+      "Press Tab until focus is on the \"Maximum competitors\" field, then check the focus.",
+      "Press Tab until focus is on the \"Default competitors\" field, then check the focus.",
+      "Press Tab until focus is on the \"Save settings\" button, then check the focus."
+    ],
+    "expected": "A visible focus ring surrounds the \"Maximum competitors\" field when it has focus. A visible focus ring surrounds the \"Default competitors\" field when it has focus. A visible focus ring surrounds the \"Save settings\" button when it has focus.",
+    "requirement": [
+      "SET-FE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-021-01",
+    "ac": "SET-AC-U-021",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-01",
+    "title": "Non-administrator does not see the Settings tab or the Save settings button",
+    "preconditions": "The approved, non-administrator account sam@example.com exists. Sam is signed out.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Try to reach the admin workspace."
+    ],
+    "expected": "No \"Settings\" tab is shown to sam@example.com. No \"Save settings\" button is shown.",
+    "requirement": [
+      "SET-FE-20",
+      "SET-BE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-022-01",
+    "ac": "SET-AC-U-022",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Picker shows the label, the Competitors field with its value, the controls and the range help",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "A group labelled \"Choose competitor count\" is shown. The group has a field labelled \"Competitors\" showing 2. The group has a \"Decrease competitors\" control and an \"Increase competitors\" control. The help text under the field reads \"Choose from 1 to 5.\"",
+    "requirement": [
+      "SET-FE-10",
+      "SET-FE-13"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-023-01",
+    "ac": "SET-AC-U-023",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Count starts at the stored default",
+    "preconditions": "Sam is an approved user. The stored default is 3 and the stored maximum is 5.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "stored_default": "3",
+      "stored_maximum": "5"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The \"Competitors\" field shows 3.",
+    "requirement": [
+      "SET-FE-13",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-024-01",
+    "ac": "SET-AC-U-024",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Increase control is disabled when the count reaches the maximum",
+    "preconditions": "Sam is an approved user. The stored maximum is 5 and the stored default is 4, so the count starts at 4.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "stored_default": "4",
+      "stored_maximum": "5"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Select \"Increase competitors\"."
+    ],
+    "expected": "The \"Competitors\" field shows 5. The \"Increase competitors\" control is disabled.",
+    "requirement": [
+      "SET-FE-10",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-025-01",
+    "ac": "SET-AC-U-025",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Decrease control is disabled when the count reaches one",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count starts at 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Select \"Decrease competitors\"."
+    ],
+    "expected": "The \"Competitors\" field shows 1. The \"Decrease competitors\" control is disabled.",
+    "requirement": [
+      "SET-FE-11",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-026-01",
+    "ac": "SET-AC-U-026",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "A typed number within the range is applied",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "typed_value": "4"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Type 4 into the \"Competitors\" field."
+    ],
+    "expected": "The \"Competitors\" field shows 4.",
+    "requirement": [
+      "SET-FE-11"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-026-02",
+    "ac": "SET-AC-U-026",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "A typed number equal to the maximum (5) is applied",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "typed_value": "5"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Type 5 into the \"Competitors\" field."
+    ],
+    "expected": "The \"Competitors\" field shows 5.",
+    "requirement": [
+      "SET-FE-11",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-027-01",
+    "ac": "SET-AC-U-027",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "A typed number above the maximum (9) is not applied",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "typed_value": "9"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Type 9 into the \"Competitors\" field."
+    ],
+    "expected": "The \"Competitors\" field still shows 2.",
+    "requirement": [
+      "SET-FE-11",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-027-02",
+    "ac": "SET-AC-U-027",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "A typed number one above the maximum (6) is not applied",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "typed_value": "6"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Type 6 into the \"Competitors\" field."
+    ],
+    "expected": "The \"Competitors\" field still shows 2.",
+    "requirement": [
+      "SET-FE-11",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-028-01",
+    "ac": "SET-AC-U-028",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Clearing the Competitors field returns it to the last applied count",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Clear the \"Competitors\" field."
+    ],
+    "expected": "The \"Competitors\" field shows 2 again.",
+    "requirement": [
+      "SET-FE-11",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-028-02",
+    "ac": "SET-AC-U-028",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "A typed zero is not applied",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "typed_value": "0"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Type 0 into the \"Competitors\" field."
+    ],
+    "expected": "The \"Competitors\" field still shows 2.",
+    "requirement": [
+      "SET-FE-11",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-029-01",
+    "ac": "SET-AC-U-029",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "When the maximum is one, both controls are disabled and the count shows one",
+    "preconditions": "Sam is an approved user. The stored maximum is 1 and the stored default is 1 (the default cannot exceed the maximum).",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "stored_maximum": "1",
+      "stored_default": "1"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The \"Competitors\" field shows 1. The \"Decrease competitors\" control is disabled. The \"Increase competitors\" control is disabled.",
+    "requirement": [
+      "SET-FE-12",
+      "SET-BR-04"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-030-01",
+    "ac": "SET-AC-U-030",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Picker and its input are locked while an analysis is being started",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The analysis creation request is slowed so that the analysis is still being created when the picker is checked.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "website": "https://example.com"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Enter \"https://example.com\" in the website field.",
+      "Press \"Analyze market\".",
+      "While the analysis is still being created, look at the picker and the analysis button."
+    ],
+    "expected": "The \"Competitors\" field is disabled. The \"Decrease competitors\" and \"Increase competitors\" controls are disabled. The analysis button reads \"Starting analysis…\"",
+    "requirement": [
+      "SET-FE-10"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-031-01",
+    "ac": "SET-AC-U-031",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Analysis starts with the count chosen in the picker and shows the Analysis started notice",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The count starts at 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "website": "https://example.com",
+      "chosen_count": "3"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Select \"Increase competitors\" once, so the count is 3.",
+      "Enter \"https://example.com\" in the website field.",
+      "Press \"Analyze market\"."
+    ],
+    "expected": "A notice appears with the title \"Analysis started\". The notice says \"We’re gathering evidence for your comparison.\"",
+    "requirement": [
+      "SET-FE-13",
+      "SET-FE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-032-01",
+    "ac": "SET-AC-U-032",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Headline states the stored maximum number of similar tools",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The headline line reads \"We’ll find up to 5 similar tools…\"",
+    "requirement": [
+      "SET-FE-14"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-033-01",
+    "ac": "SET-AC-U-033",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Workspace settings panel shows maximum, remaining allowance, AI service email and the note",
+    "preconditions": "Sam is an approved user. The stored maximum is 5. Sam has used 2 of 10 analyses today, so 8 remain.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "stored_maximum": "5",
+      "used_today": "2",
+      "daily_limit": "10",
+      "ai_service_email": "AI service address as configured (not fixed by the criteria)"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The \"Workspace settings\" panel shows \"Maximum competitors\" with 5. The panel shows \"Available today\" with 8. The panel shows \"AI service attribution\" with the AI service email. The panel shows the note \"Comparisons summarize publicly available product information, not private customer data.\" The panel does not show a default count.",
+    "requirement": [
+      "SET-FE-15"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-034-01",
+    "ac": "SET-AC-U-034",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Administrator sees the allowance as Unlimited and the exemption line",
+    "preconditions": "The administrator account ada@example.com exists. Ada is signed out. The stored maximum is 5.",
+    "test_data": {
+      "admin_email": "ada@example.com",
+      "admin_password": "env:TEST_ADMIN_PASSWORD"
+    },
+    "steps": [
+      "Sign in as ada@example.com with the admin password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The \"Workspace settings\" panel shows \"Available today\" with \"Unlimited\". The daily research panel says \"Administrator accounts are exempt from the daily limit.\"",
+    "requirement": [
+      "SET-FE-15",
+      "SET-FE-16",
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-035-01",
+    "ac": "SET-AC-U-035",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Daily research panel shows usage against the allowance",
+    "preconditions": "Sam is an approved user. Sam has used 3 of 10 analyses today.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "used_today": "3",
+      "daily_limit": "10"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The daily research panel reads \"3 of 10 analyses used today\". The daily research panel reads \"7 comparisons remaining today\". A progress bar shows 3 of 10 used.",
+    "requirement": [
+      "SET-FE-16"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-036-01",
+    "ac": "SET-AC-U-036",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "Remaining count uses the singular word when one remains",
+    "preconditions": "Sam is an approved user. Sam has used 9 of 10 analyses today.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "used_today": "9",
+      "daily_limit": "10"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The daily research panel reads \"9 of 10 analyses used today\". The daily research panel reads \"1 comparison remaining today\".",
+    "requirement": [
+      "SET-FE-16",
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-037-01",
+    "ac": "SET-AC-U-037",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Analysis button is disabled with a notice when no allowance is left",
+    "preconditions": "Sam is an approved user. Sam has used 10 of 10 analyses today.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "used_today": "10",
+      "daily_limit": "10"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The \"Analyze market\" button is disabled. The text \"Daily comparison limit reached.\" appears near the button. The daily research panel reads \"0 comparisons remaining today\".",
+    "requirement": [
+      "SET-FE-17",
+      "SET-BR-07"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-038-01",
+    "ac": "SET-AC-U-038",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Workspace unavailable message with a Retry button when settings cannot load",
+    "preconditions": "Sam is an approved user. The settings cannot be fetched (the settings request fails).",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The title \"Workspace unavailable\" is shown. The text \"We could not load your workspace settings. Try again shortly.\" is shown. A \"Retry\" button is shown.",
+    "requirement": [
+      "SET-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-038-02",
+    "ac": "SET-AC-U-038",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Retry button loads the settings and shows the analysis form",
+    "preconditions": "Sam is an approved user. The first settings request fails and the next request succeeds.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Press \"Retry\"."
+    ],
+    "expected": "The analysis form is shown, including the \"Competitors\" picker and the \"Analyze market\" button.",
+    "requirement": [
+      "SET-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-039-01",
+    "ac": "SET-AC-U-039",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "Placeholder shapes show in place of the analysis form while settings load",
+    "preconditions": "Sam is an approved user. The settings fetch is slowed so that it has not finished.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page while the settings are still loading."
+    ],
+    "expected": "Placeholder shapes are shown in place of the analysis form.",
+    "requirement": [
+      "SET-FE-18"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-040-01",
+    "ac": "SET-AC-U-040",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "Recent analysis shows the number of competitors recorded for it",
+    "preconditions": "Sam is an approved user. Sam has a recent analysis recorded with 5 competitors.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "recorded_count": "5"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Look at the recent list."
+    ],
+    "expected": "That analysis in the recent list shows \"5 competitors\".",
+    "requirement": [
+      "SET-FE-19",
+      "SET-BE-06"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-041-01",
+    "ac": "SET-AC-U-041",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "Recent analysis with no recorded count shows a dash",
+    "preconditions": "Sam is an approved user. Sam has a recent analysis with no recorded competitor count.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Look at the recent list."
+    ],
+    "expected": "That analysis in the recent list shows \"— competitors\".",
+    "requirement": [
+      "SET-FE-19"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-042-01",
+    "ac": "SET-AC-U-042",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Refused count shows the reason under the website field and a notice, and starts no analysis",
+    "preconditions": "Sam opened the analysis page when the stored maximum was 5, and the count is 4. Ada has then lowered the Maximum competitors to 3 (default 2) and saved. Sam has not reloaded the page.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "website": "https://example.com",
+      "count_at_submit": "4",
+      "maximum_now": "3"
+    },
+    "steps": [
+      "With the analysis page still open and the count at 4, enter \"https://example.com\" in the website field.",
+      "Press \"Analyze market\"."
+    ],
+    "expected": "The message \"Choose between 1 and 3 competitors.\" appears under the website field. A notice appears with the title \"Analysis could not start\" and the same message. No new analysis appears in the recent list.",
+    "requirement": [
+      "SET-FE-13"
+    ],
+    "blocked_by": [
+      "SET-Q-10"
+    ]
+  },
+  {
+    "id": "SET-TC-U-043-01",
+    "ac": "SET-AC-U-043",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "Analysis page stacks the workspace panel below the form at phone width",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The screen is 375 pixels wide (phone).",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "width_px": "375"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The analysis form is shown first. The \"Workspace settings\" panel appears below the form. The \"Decrease competitors\" and \"Increase competitors\" controls are at least 44 pixels square.",
+    "requirement": [
+      "SET-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-044-01",
+    "ac": "SET-AC-U-044",
+    "type": "ui",
+    "priority": "Medium",
+    "screen": "SET-SCR-02",
+    "title": "Analysis form and workspace panel appear side by side at desktop width",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. The screen is 1280 pixels wide (desktop).",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD",
+      "width_px": "1280"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page."
+    ],
+    "expected": "The analysis form and the \"Workspace settings\" panel appear side by side.",
+    "requirement": [
+      "SET-FE-22"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-045-01",
+    "ac": "SET-AC-U-045",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Keyboard user moves through the picker controls in order with a visible focus ring",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2. Keyboard focus is on the page heading area.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Press Tab until focus is on the \"Decrease competitors\" control.",
+      "Press Tab again.",
+      "Press Tab again."
+    ],
+    "expected": "Focus is on the \"Decrease competitors\" control, and a visible focus ring surrounds it. After the next Tab, focus is on the \"Competitors\" field. After the next Tab, focus is on the \"Increase competitors\" control, and a visible focus ring surrounds it.",
+    "requirement": [
+      "SET-FE-21"
+    ],
+    "blocked_by": []
+  },
+  {
+    "id": "SET-TC-U-046-01",
+    "ac": "SET-AC-U-046",
+    "type": "ui",
+    "priority": "High",
+    "screen": "SET-SCR-02",
+    "title": "Picker controls have accessible names and the field help text is linked to the field",
+    "preconditions": "Sam is an approved user. The saved maximum is 5 and the saved default is 2.",
+    "test_data": {
+      "user_email": "sam@example.com",
+      "user_password": "env:TEST_USER_PASSWORD"
+    },
+    "steps": [
+      "Sign in as sam@example.com with the user password from the test data.",
+      "Open the analysis page.",
+      "Check the \"Competitors\" field, its help text and the two controls with a screen reader or in the accessibility tree."
+    ],
+    "expected": "The \"Competitors\" field has a visible label. The help text \"Choose from 1 to 5.\" is read out with the \"Competitors\" field. The decrease control is announced as \"Decrease competitors\". The increase control is announced as \"Increase competitors\".",
+    "requirement": [
+      "SET-FE-21"
+    ],
+    "blocked_by": []
+  }
+]
