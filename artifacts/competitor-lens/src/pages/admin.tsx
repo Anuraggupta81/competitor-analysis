@@ -28,15 +28,16 @@ import {
 import { format } from "date-fns";
 import {
   Activity, ArrowLeft, ArrowRight, Check, ChevronDown, Database, Download, Globe2,
-  Eye, LoaderCircle, Search, Shield, ShieldCheck, UserCog, Users, X,
+  Eye, FileText, LoaderCircle, Search, Shield, ShieldCheck, UserCog, Users, X,
 } from "lucide-react";
 import { AuthGate } from "@/components/auth-gate";
 import { QueryError, Wordmark } from "@/components/brand";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { usePageMeta } from "@/lib/page-meta";
+import { AdminLegalManagement } from "@/components/admin-legal-management";
 
-type Tab = "users" | "comparisons" | "activity" | "vendorFailures" | "settings";
+type Tab = "users" | "comparisons" | "activity" | "vendorFailures" | "settings" | "legal";
 type VendorFailurePeriod = NonNullable<ListAdminVendorFailuresParams["period"]>;
 const PAGE_SIZE = 20;
 
@@ -153,6 +154,7 @@ function AdminWorkspace() {
     { key: "activity", label: "AI activity", icon: Activity },
     { key: "vendorFailures", label: "Vendor access", icon: Globe2 },
     { key: "settings", label: "Settings", icon: ShieldCheck },
+    { key: "legal", label: "Legal documents", icon: FileText },
   ];
   const total = tab === "comparisons" ? comparisonsQuery.data?.total ?? 0 : activityQuery.data?.total ?? 0;
   const isPagedLoading = tab === "comparisons" ? comparisonsQuery.isLoading : activityQuery.isLoading;
@@ -374,6 +376,7 @@ function AdminWorkspace() {
               </div>}
           </section>
         )}
+        {tab === "legal" && <AdminLegalManagement />}
       </main>
 
       {selectedComparison && <ComparisonDialog item={selectedComparison} onClose={() => setSelectedComparison(null)} />}

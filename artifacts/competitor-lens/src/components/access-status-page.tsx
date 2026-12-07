@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { getGetCurrentUserQueryKey, useGetCurrentUser, useLogout } from "@workspace/api-client-react";
 import { Wordmark } from "@/components/brand";
 import { useToast } from "@/hooks/use-toast";
+import { LegalDocumentLinks } from "@/components/legal-documents";
 
 export default function AccessStatusPage({ blocked = false }: { blocked?: boolean }) {
   const qc = useQueryClient();
@@ -57,6 +58,7 @@ export default function AccessStatusPage({ blocked = false }: { blocked?: boolea
           </aside>
         </section>
       </main>
+      <footer className="mx-auto max-w-5xl px-5 pb-10 sm:px-8"><LegalDocumentLinks className="border-t border-border pt-5" /></footer>
     </div>
   );
 }

@@ -27,7 +27,10 @@ export const db = runtimeDb;
 
 export class DbContextError extends Error {}
 
-const protectedTableNames = ["users", "comparisons", "scrape_cache", "ai_actor_mappings", "ai_audit_log", "app_settings"];
+const protectedTableNames = [
+  "users", "comparisons", "scrape_cache", "ai_actor_mappings", "ai_audit_log",
+  "app_settings", "legal_documents", "consent_events",
+];
 const applicationTableNames = [...protectedTableNames, "sessions"];
 
 export async function verifyRuntimeDatabaseRole(): Promise<void> {
@@ -78,6 +81,9 @@ async function setContext(tx: any, options: {
   actingForUserId?: number;
   comparisonId?: number;
   aiActorEmail?: string;
+  consentWrite?: boolean;
+  currentUserEmail?: string;
+  pendingEmail?: string;
 }): Promise<void> {
   await tx.execute(sql`
     SELECT
@@ -87,7 +93,10 @@ async function setContext(tx: any, options: {
       set_config('app.auth_callback', ${options.authCallback ? "true" : "false"}, true),
       set_config('app.acting_for_user_id', ${options.actingForUserId == null ? "" : String(options.actingForUserId)}, true),
       set_config('app.comparison_id', ${options.comparisonId == null ? "" : String(options.comparisonId)}, true),
-      set_config('app.ai_actor_email', ${options.aiActorEmail ?? ""}, true)
+      set_config('app.ai_actor_email', ${options.aiActorEmail ?? ""}, true),
+      set_config('app.consent_write', ${options.consentWrite ? "true" : "false"}, true),
+      set_config('app.current_user_email', ${options.currentUserEmail ?? ""}, true),
+      set_config('app.pending_email', ${options.pendingEmail ?? ""}, true)
   `);
 }
 
@@ -96,6 +105,7 @@ async function setContext(tx: any, options: {
 export async function withUserContext<T>(
   userId: number,
   work: (tx: any, user: User) => Promise<T>,
+  options: { consentWrite?: boolean } = {},
 ): Promise<T> {
   if (!Number.isSafeInteger(userId) || userId <= 0) throw new DbContextError("Invalid signed-in user.");
   return runtimeDb.transaction(async (tx) => {
@@ -105,7 +115,10 @@ export async function withUserContext<T>(
     if (!user || user.isServiceAccount || user.role === "service") {
       throw new DbContextError("Signed-in account is unavailable.");
     }
-    await setContext(tx, { userId, role: user.role });
+    await setContext(tx, {
+      userId, role: user.role, consentWrite: options.consentWrite,
+      currentUserEmail: user.email,
+    });
     return work(tx, user as User);
   });
 }
@@ -119,11 +132,41 @@ export async function withGoogleLoginContext<T>(work: (tx: any) => Promise<T>): 
   });
 }
 
-export async function setGoogleLoginUserScope(tx: any, userId: number): Promise<void> {
+export async function setGoogleLoginUserScope(
+  tx: any,
+  userId: number,
+  options: { role?: string; authCallback?: boolean; consentWrite?: boolean; currentUserEmail?: string } = {},
+): Promise<void> {
   if (!Number.isSafeInteger(userId) || userId <= 0) {
     throw new DbContextError("Invalid Google login user scope.");
   }
-  await setContext(tx, { userId, role: "oauth", authCallback: true });
+  await setContext(tx, {
+    userId, role: options.role ?? "oauth",
+    authCallback: options.authCallback ?? true,
+    consentWrite: options.consentWrite,
+    currentUserEmail: options.currentUserEmail,
+  });
+}
+
+export async function withPublicLegalContext<T>(work: (tx: any) => Promise<T>): Promise<T> {
+  return runtimeDb.transaction(async (tx) => {
+    await setContext(tx, { userId: 0, role: "public" });
+    return work(tx);
+  });
+}
+
+export async function withPendingConsentContext<T>(
+  email: string,
+  work: (tx: any) => Promise<T>,
+): Promise<T> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) throw new DbContextError("Pending consent requires a verified email.");
+  return runtimeDb.transaction(async (tx) => {
+    await setContext(tx, {
+      userId: 0, role: "legal_consent", consentWrite: true, pendingEmail: normalizedEmail,
+    });
+    return work(tx);
+  });
 }
 
 export async function withAiServiceContext<T>(

@@ -8,6 +8,7 @@ import {
   getGetCurrentUserQueryKey,
 } from "@workspace/api-client-react";
 import { LensMark, QueryError, Wordmark } from "@/components/brand";
+import { LegalDocumentLinks } from "@/components/legal-documents";
 import { goToLogin, usePageMeta } from "@/lib/page-meta";
 
 const ERRORS: Record<string, { title: string; body: string }> = {
@@ -17,6 +18,7 @@ const ERRORS: Record<string, { title: string; body: string }> = {
   oauth_failed: { title: "Google sign-in did not complete", body: "We could not finish signing you in with Google. Please try again." },
   invalid_state: { title: "Sign-in session expired", body: "The sign-in request expired or was opened in another tab. Start again from this page." },
   email_conflict: { title: "Email already linked", body: "This email is already associated with a different Google identity. Contact your administrator to resolve it." },
+  legal_unavailable: { title: "Sign-in is not open yet", body: "Please try again later." },
 };
 
 function GoogleG() {
@@ -137,6 +139,7 @@ export default function LoginPage() {
             <p>New accounts wait for administrator approval before they can use the workspace. Service accounts are not accepted.</p>
           </div>
           <LensMark className="mt-14 h-5 w-5 text-border" />
+          <LegalDocumentLinks className="mt-5 border-t border-border pt-4" />
         </div>
       </main>
     </div>

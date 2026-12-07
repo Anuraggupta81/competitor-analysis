@@ -45,12 +45,141 @@ export interface User {
   createdAt: string;
   /** @nullable */
   lastLoginAt: string | null;
+  /** @nullable */
+  pnVersion?: number | null;
+  /** @nullable */
+  pnAcceptedAt?: string | null;
+  /** @nullable */
+  tcVersion?: number | null;
+  /** @nullable */
+  tcAcceptedAt?: string | null;
 }
 
 export interface CurrentSession {
   user: User | null;
   canAccess: boolean;
   message: string;
+  consentRequired: boolean;
+  consentDeclined: boolean;
+  /** @nullable */
+  pnVersion: number | null;
+  /** @nullable */
+  pnAcceptedAt: string | null;
+  /** @nullable */
+  tcVersion: number | null;
+  /** @nullable */
+  tcAcceptedAt: string | null;
+  /** @nullable */
+  latestPnVersion: number | null;
+  /** @nullable */
+  latestTcVersion: number | null;
+}
+
+export type LegalDocumentType = typeof LegalDocumentType[keyof typeof LegalDocumentType];
+
+
+export const LegalDocumentType = {
+  privacy_notice: 'privacy_notice',
+  terms_conditions: 'terms_conditions',
+} as const;
+
+export type LegalDocumentStatus = typeof LegalDocumentStatus[keyof typeof LegalDocumentStatus];
+
+
+export const LegalDocumentStatus = {
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+export interface ActiveLegalDocument {
+  type: LegalDocumentType;
+  /** @minimum 1 */
+  version: number;
+  content: string;
+  createdAt: string;
+}
+
+export interface ActiveLegalDocumentsResponse {
+  documents: ActiveLegalDocument[];
+}
+
+export type LegalConsentRequestDecision = typeof LegalConsentRequestDecision[keyof typeof LegalConsentRequestDecision];
+
+
+export const LegalConsentRequestDecision = {
+  accept: 'accept',
+  decline: 'decline',
+} as const;
+
+export interface LegalConsentRequest {
+  decision: LegalConsentRequestDecision;
+  /** @minimum 1 */
+  pnVersion: number;
+  /** @minimum 1 */
+  tcVersion: number;
+}
+
+export type LegalConsentResponseDecision = typeof LegalConsentResponseDecision[keyof typeof LegalConsentResponseDecision];
+
+
+export const LegalConsentResponseDecision = {
+  accept: 'accept',
+  decline: 'decline',
+} as const;
+
+export interface LegalConsentResponse {
+  success: boolean;
+  decision: LegalConsentResponseDecision;
+  redirectTo: string;
+}
+
+export type AdminLegalDocument = ActiveLegalDocument & {
+  id: number;
+  status: LegalDocumentStatus;
+  createdByEmail: string;
+};
+
+export interface AdminLegalDocumentsResponse {
+  documents: AdminLegalDocument[];
+}
+
+export interface PublishLegalDocumentRequest {
+  docType: LegalDocumentType;
+  /**
+     * @minLength 1
+     * @maxLength 100000
+     */
+  content: string;
+}
+
+export interface AdminLegalDocumentResponse {
+  document: AdminLegalDocument;
+}
+
+export type AdminConsentEventAction = typeof AdminConsentEventAction[keyof typeof AdminConsentEventAction];
+
+
+export const AdminConsentEventAction = {
+  accepted: 'accepted',
+  declined: 'declined',
+} as const;
+
+export interface AdminConsentEvent {
+  id: number;
+  /** @nullable */
+  userId: number | null;
+  email: string;
+  docType: LegalDocumentType;
+  version: number;
+  action: AdminConsentEventAction;
+  createdAt: string;
+}
+
+export interface AdminConsentEventsResponse {
+  items: AdminConsentEvent[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export type AdminUserRole = typeof AdminUserRole[keyof typeof AdminUserRole];
@@ -503,6 +632,22 @@ export type ComparisonDetail = ComparisonListItem & ({
 export interface HealthStatus {
   status: string;
 }
+
+export type ListAdminConsentEventsParams = {
+/**
+ * @minimum 1
+ */
+userId?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
+ * @minimum 0
+ */
+offset?: number;
+};
 
 export type ListAdminComparisonsParams = {
 /**

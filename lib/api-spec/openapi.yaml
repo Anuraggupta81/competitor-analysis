@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: legal
+    description: Public legal documents and user consent
   - name: comparisons
     description: User-scoped competitor analysis
   - name: settings
@@ -45,6 +47,85 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Success"
+  /legal/active:
+    get:
+      operationId: getActiveLegalDocuments
+      tags: [legal]
+      responses:
+        "200":
+          description: Active Privacy Notice and Terms & Conditions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveLegalDocumentsResponse"
+  /legal/consent:
+    post:
+      operationId: submitLegalConsent
+      tags: [legal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LegalConsentRequest"
+      responses:
+        "200":
+          description: Consent decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LegalConsentResponse"
+        "401": { description: Sign-in or verified pending identity required }
+        "409": { description: The submitted document versions are no longer active }
+  /admin/legal-documents:
+    get:
+      operationId: listAdminLegalDocuments
+      responses:
+        "200":
+          description: Legal document versions and active status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLegalDocumentsResponse"
+        "403": { description: Administrator access required }
+    post:
+      operationId: publishAdminLegalDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishLegalDocumentRequest"
+      responses:
+        "201":
+          description: New document version published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLegalDocumentResponse"
+        "400": { description: Invalid document type or content }
+        "403": { description: Administrator access required }
+  /admin/consent-events:
+    get:
+      operationId: listAdminConsentEvents
+      parameters:
+        - in: query
+          name: userId
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - in: query
+          name: offset
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: Paged consent event audit history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminConsentEventsResponse"
+        "403": { description: Administrator access required }
   /admin/users:
     get:
       operationId: listAdminUsers
@@ -342,7 +423,7 @@ components:
         success: { type: boolean }
     CurrentSession:
       type: object
-      required: [user, canAccess, message]
+      required: [user, canAccess, message, consentRequired, consentDeclined, pnVersion, pnAcceptedAt, tcVersion, tcAcceptedAt, latestPnVersion, latestTcVersion]
       properties:
         user:
           anyOf:
@@ -350,6 +431,14 @@ components:
             - type: "null"
         canAccess: { type: boolean }
         message: { type: string }
+        consentRequired: { type: boolean }
+        consentDeclined: { type: boolean }
+        pnVersion: { type: ["integer", "null"] }
+        pnAcceptedAt: { type: ["string", "null"] }
+        tcVersion: { type: ["integer", "null"] }
+        tcAcceptedAt: { type: ["string", "null"] }
+        latestPnVersion: { type: ["integer", "null"] }
+        latestTcVersion: { type: ["integer", "null"] }
     User:
       type: object
       required: [id, email, name, avatarUrl, role, status, isServiceAccount, createdAt, lastLoginAt]
@@ -363,6 +452,93 @@ components:
         isServiceAccount: { type: boolean }
         createdAt: { type: string }
         lastLoginAt: { type: ["string", "null"] }
+        pnVersion: { type: ["integer", "null"] }
+        pnAcceptedAt: { type: ["string", "null"] }
+        tcVersion: { type: ["integer", "null"] }
+        tcAcceptedAt: { type: ["string", "null"] }
+    LegalDocumentType:
+      type: string
+      enum: [privacy_notice, terms_conditions]
+    LegalDocumentStatus:
+      type: string
+      enum: [active, inactive]
+    ActiveLegalDocument:
+      type: object
+      required: [type, version, content, createdAt]
+      properties:
+        type: { $ref: "#/components/schemas/LegalDocumentType" }
+        version: { type: integer, minimum: 1 }
+        content: { type: string }
+        createdAt: { type: string }
+    ActiveLegalDocumentsResponse:
+      type: object
+      required: [documents]
+      properties:
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/ActiveLegalDocument" }
+    LegalConsentRequest:
+      type: object
+      required: [decision, pnVersion, tcVersion]
+      properties:
+        decision: { type: string, enum: [accept, decline] }
+        pnVersion: { type: integer, minimum: 1 }
+        tcVersion: { type: integer, minimum: 1 }
+    LegalConsentResponse:
+      type: object
+      required: [success, decision, redirectTo]
+      properties:
+        success: { type: boolean }
+        decision: { type: string, enum: [accept, decline] }
+        redirectTo: { type: string }
+    AdminLegalDocument:
+      allOf:
+        - $ref: "#/components/schemas/ActiveLegalDocument"
+        - type: object
+          required: [id, status, createdByEmail]
+          properties:
+            id: { type: integer }
+            status: { $ref: "#/components/schemas/LegalDocumentStatus" }
+            createdByEmail: { type: string }
+    AdminLegalDocumentsResponse:
+      type: object
+      required: [documents]
+      properties:
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/AdminLegalDocument" }
+    PublishLegalDocumentRequest:
+      type: object
+      required: [docType, content]
+      properties:
+        docType: { $ref: "#/components/schemas/LegalDocumentType" }
+        content: { type: string, minLength: 1, maxLength: 100000 }
+    AdminLegalDocumentResponse:
+      type: object
+      required: [document]
+      properties:
+        document: { $ref: "#/components/schemas/AdminLegalDocument" }
+    AdminConsentEvent:
+      type: object
+      required: [id, userId, email, docType, version, action, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: ["integer", "null"] }
+        email: { type: string }
+        docType: { $ref: "#/components/schemas/LegalDocumentType" }
+        version: { type: integer }
+        action: { type: string, enum: [accepted, declined] }
+        createdAt: { type: string }
+    AdminConsentEventsResponse:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminConsentEvent" }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
     AdminUser:
       type: object
       required: [id, email, name, avatarUrl, role, status, isServiceAccount, createdAt, lastLoginAt, activeAiEmail]

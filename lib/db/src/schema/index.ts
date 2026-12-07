@@ -5,3 +5,5 @@ export * from "./ai-actor-mappings";
 export * from "./ai-audit-log";
 export * from "./app-settings";
 export * from "./sessions";
+export * from "./legal-documents";
+export * from "./consent-events";

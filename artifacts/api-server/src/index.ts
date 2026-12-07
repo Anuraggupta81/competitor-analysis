@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { seedServiceAccount } from "./lib/identities";
 import { seedApplicationSettings } from "./lib/application-settings";
+import { seedInitialLegalDocuments } from "./lib/legal-seed";
 import { startStuckComparisonSweeper, sweepStuckComparisons } from "./lib/stuck-comparisons";
 import { verifyRuntimeDatabaseRole } from "@workspace/db";
 
@@ -22,6 +23,7 @@ if (Number.isNaN(port) || port <= 0) {
 await verifyRuntimeDatabaseRole();
 await seedServiceAccount();
 await seedApplicationSettings();
+await seedInitialLegalDocuments();
 await sweepStuckComparisons();
 startStuckComparisonSweeper();
 

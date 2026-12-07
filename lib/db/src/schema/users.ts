@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, pgEnum, pgPolicy, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, check, integer, pgEnum, pgPolicy, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
 export const userRole = pgEnum("user_role", ["admin", "user", "service"]);
@@ -15,6 +15,10 @@ export const usersTable = pgTable("users", {
   role: userRole("role").notNull().default("user"),
   status: userStatus("status").notNull().default("pending"),
   isServiceAccount: boolean("is_service_account").notNull().default(false),
+  pnVersion: integer("pn_version"),
+  pnAcceptedAt: timestamp("pn_accepted_at", { withTimezone: true }),
+  tcVersion: integer("tc_version"),
+  tcAcceptedAt: timestamp("tc_accepted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
 }, (t) => [
@@ -36,20 +40,45 @@ export const usersTable = pgTable("users", {
   }),
   pgPolicy("users_google_callback_update", {
     for: "update", to: "public",
-    using: sql`current_setting('app.context_set', true) = 'true' AND current_setting('app.auth_callback', true) = 'true' AND ${t.isServiceAccount} = false`,
-    withCheck: sql`current_setting('app.context_set', true) = 'true' AND current_setting('app.auth_callback', true) = 'true' AND ${t.isServiceAccount} = false AND ${t.role} <> 'service'`,
+    using: sql`current_setting('app.context_set', true) = 'true'
+      AND current_setting('app.auth_callback', true) = 'true'
+      AND current_setting('app.consent_write', true) IS DISTINCT FROM 'true'
+      AND ${t.isServiceAccount} = false`,
+    withCheck: sql`current_setting('app.context_set', true) = 'true'
+      AND current_setting('app.auth_callback', true) = 'true'
+      AND current_setting('app.consent_write', true) IS DISTINCT FROM 'true'
+      AND ${t.isServiceAccount} = false AND ${t.role} <> 'service'`,
   }),
   pgPolicy("users_admin_update", {
     for: "update", to: "public",
-    using: sql`current_setting('app.context_set', true) = 'true' AND current_setting('app.current_role', true) = 'admin' AND ${t.isServiceAccount} = false`,
+    using: sql`current_setting('app.context_set', true) = 'true'
+      AND current_setting('app.current_role', true) = 'admin'
+      AND current_setting('app.consent_write', true) IS DISTINCT FROM 'true'
+      AND ${t.isServiceAccount} = false`,
     withCheck: sql`current_setting('app.context_set', true) = 'true'
       AND current_setting('app.current_role', true) = 'admin'
+      AND current_setting('app.consent_write', true) IS DISTINCT FROM 'true'
       AND ${t.isServiceAccount} = false AND ${t.role} <> 'service'
       AND NOT (${t.id}::text = current_setting('app.current_user_id', true)
         AND (${t.role} <> 'admin' OR ${t.status} = 'blocked'))`,
   }),
+  pgPolicy("users_self_consent_update", {
+    for: "update", to: "public",
+    using: sql`current_setting('app.context_set', true) = 'true'
+      AND ${t.id}::text = current_setting('app.current_user_id', true)
+      AND current_setting('app.current_role', true) IN ('user', 'admin')
+      AND current_setting('app.consent_write', true) = 'true'
+      AND ${t.isServiceAccount} = false`,
+    withCheck: sql`current_setting('app.context_set', true) = 'true'
+      AND ${t.id}::text = current_setting('app.current_user_id', true)
+      AND current_setting('app.current_role', true) IN ('user', 'admin')
+      AND current_setting('app.consent_write', true) = 'true'
+      AND ${t.isServiceAccount} = false AND ${t.role} <> 'service'`,
+  }),
 ]).enableRLS();
 
-export const insertUserSchema = createInsertSchema(usersTable).omit({ id: true, createdAt: true });
+export const insertUserSchema = createInsertSchema(usersTable).omit({
+  id: true, createdAt: true, pnVersion: true, pnAcceptedAt: true, tcVersion: true, tcAcceptedAt: true,
+});
 export type User = typeof usersTable.$inferSelect;
 export type InsertUser = typeof usersTable.$inferInsert;

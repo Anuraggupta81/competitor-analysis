@@ -1,6 +1,7 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import {
   aiActorMappingsTable,
+  consentEventsTable,
   ownerDb,
   setGoogleLoginUserScope,
   usersTable,
@@ -8,6 +9,14 @@ import {
   type User,
 } from "@workspace/db";
 import { isAdminEmail, serviceEmail } from "./auth-config";
+import {
+  activeLegalDocuments,
+  consentEventsFor,
+  hasBothActiveLegalDocuments,
+  legalVersionsMatch,
+  StaleLegalVersionsError,
+  type ConsentVersions,
+} from "./legal-consent";
 
 export class LoginRefused extends Error {
   constructor(public readonly reason: "service_account" | "email_conflict") {
@@ -62,7 +71,27 @@ export async function seedServiceAccount(): Promise<void> {
 
 type GoogleIdentity = { googleId: string; email: string; name: string; avatarUrl: string | null };
 
-export async function recordGoogleLogin(identity: GoogleIdentity) {
+export async function findGoogleUser(identity: GoogleIdentity): Promise<User | null> {
+  const email = identity.email.toLowerCase().trim();
+  if (email === serviceEmail()) throw new LoginRefused("service_account");
+  return withGoogleLoginContext(async (tx) => {
+    const existing: User[] = await tx.select().from(usersTable)
+      .where(or(eq(usersTable.googleId, identity.googleId), eq(usersTable.email, email)));
+    if (existing.some((user) => user.isServiceAccount || user.role === "service")) {
+      throw new LoginRefused("service_account");
+    }
+    const user = existing.find((candidate) => candidate.googleId === identity.googleId);
+    if (existing.some((candidate) => candidate.id !== user?.id)) {
+      throw new LoginRefused("email_conflict");
+    }
+    return user ?? null;
+  });
+}
+
+export async function recordGoogleLogin(
+  identity: GoogleIdentity,
+  acceptedVersions?: ConsentVersions,
+) {
   const email = identity.email.toLowerCase().trim();
   if (email === serviceEmail()) throw new LoginRefused("service_account");
   return withGoogleLoginContext(async (tx) => {
@@ -93,6 +122,29 @@ export async function recordGoogleLogin(identity: GoogleIdentity) {
         userId: saved.id, userEmail: saved.email, aiActorEmail: serviceEmail(), assignedBy: "system:google_login",
       });
     }
-    return saved;
+    if (!acceptedVersions) return saved;
+
+    const documents = await activeLegalDocuments(tx);
+    if (!hasBothActiveLegalDocuments(documents) || !legalVersionsMatch(documents, acceptedVersions)) {
+      throw new StaleLegalVersionsError();
+    }
+    await setGoogleLoginUserScope(tx, saved.id, {
+      role: saved.role,
+      authCallback: false,
+      consentWrite: true,
+      currentUserEmail: saved.email,
+    });
+    const acceptedAt = new Date();
+    const [consentedUser] = await tx.update(usersTable).set({
+      pnVersion: acceptedVersions.pnVersion,
+      pnAcceptedAt: acceptedAt,
+      tcVersion: acceptedVersions.tcVersion,
+      tcAcceptedAt: acceptedAt,
+    }).where(eq(usersTable.id, saved.id)).returning();
+    if (!consentedUser) throw new Error("Consent could not be saved for this account.");
+    await tx.insert(consentEventsTable).values(
+      consentEventsFor(documents, saved.email, "accepted", saved.id),
+    );
+    return consentedUser;
   });
 }

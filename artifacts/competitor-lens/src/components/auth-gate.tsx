@@ -13,7 +13,11 @@ export function AuthGate({ mode, children }: { mode: AccessMode; children: React
   useEffect(() => {
     if (!session.isSuccess) return;
     if (!user) {
-      setLocation("/login", { replace: true });
+      setLocation(session.data?.consentRequired ? "/consent" : "/login", { replace: true });
+      return;
+    }
+    if (session.data?.consentRequired) {
+      setLocation("/consent", { replace: true });
       return;
     }
     if (user.status === "blocked") {
@@ -28,10 +32,10 @@ export function AuthGate({ mode, children }: { mode: AccessMode; children: React
       if (mode === "pending" || mode === "blocked") setLocation("/", { replace: true });
       else if (mode === "admin" && user.role !== "admin") setLocation("/", { replace: true });
     }
-  }, [session.isSuccess, user, mode, setLocation]);
+  }, [session.isSuccess, user, mode, session.data?.consentRequired, setLocation]);
 
   const allowed = user?.status === "approved" && session.data?.canAccess &&
-    (mode !== "admin" || user.role === "admin");
+    !session.data?.consentRequired && (mode !== "admin" || user.role === "admin");
   const statusAllowed = (mode === "pending" && user?.status === "pending") ||
     (mode === "blocked" && user?.status === "blocked");
 

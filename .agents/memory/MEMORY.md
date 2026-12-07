@@ -2,3 +2,4 @@
 - [PostgreSQL RLS provisioning](rls-policy-provisioning.md) — `drizzle-kit push` alone did not install/update predicates; run the provisioner and restricted-login tests.
 - [API authorization regression tests](api-auth-regression-tests.md) — keep approved non-admin paths in integration coverage so broad admin guards cannot silently block them.
 - [AI provider failure handling](ai-provider-failures.md) — retry malformed output, not transport, authentication, model, or quota failures.
+- [Initial legal document drafts](legal-documents-v1.md) — the owner approved the attached PN and T&C drafts as immutable version 1, including their placeholders.

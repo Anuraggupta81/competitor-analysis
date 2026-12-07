@@ -25,9 +25,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActiveLegalDocumentsResponse,
   AdminAiActivityResponse,
   AdminComparisonDetail,
   AdminComparisonsResponse,
+  AdminConsentEventsResponse,
+  AdminLegalDocumentResponse,
+  AdminLegalDocumentsResponse,
   AdminSettings,
   AdminUser,
   AdminUserUpdate,
@@ -39,11 +43,15 @@ import type {
   ComparisonSettings,
   CurrentSession,
   HealthStatus,
+  LegalConsentRequest,
+  LegalConsentResponse,
   ListAdminAiActivityParams,
   ListAdminComparisonsParams,
+  ListAdminConsentEventsParams,
   ListAdminVendorFailuresParams,
   MyComparisonsResponse,
   NewComparisonInput,
+  PublishLegalDocumentRequest,
   Success,
   UpdateAppSettingsInput
 } from './api.schemas';
@@ -332,6 +340,462 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getLogoutMutationOptions(options), queryClient);
     }
+
+export const getGetActiveLegalDocumentsUrl = () => {
+
+
+
+
+  return `/api/legal/active`
+}
+
+export const getActiveLegalDocuments = async ( options?: Parameters<typeof customFetch>[1]): Promise<ActiveLegalDocumentsResponse> => {
+
+  return customFetch<ActiveLegalDocumentsResponse>(getGetActiveLegalDocumentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetActiveLegalDocumentsQueryKey = () => {
+    return [
+    `/api/legal/active`
+    ] as const;
+    }
+
+
+export const getGetActiveLegalDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetActiveLegalDocumentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getActiveLegalDocuments>>> = ({ signal }) => getActiveLegalDocuments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetActiveLegalDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveLegalDocuments>>>
+export type GetActiveLegalDocumentsQueryError = ErrorType<unknown>
+
+
+export function useGetActiveLegalDocuments<TData = Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getActiveLegalDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getActiveLegalDocuments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetActiveLegalDocuments<TData = Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getActiveLegalDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getActiveLegalDocuments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetActiveLegalDocuments<TData = Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetActiveLegalDocuments<TData = Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetActiveLegalDocumentsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitLegalConsentUrl = () => {
+
+
+
+
+  return `/api/legal/consent`
+}
+
+export const submitLegalConsent = async (legalConsentRequest: LegalConsentRequest, options?: Parameters<typeof customFetch>[1]): Promise<LegalConsentResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<LegalConsentResponse>(getSubmitLegalConsentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(legalConsentRequest)
+  }
+);}
+
+
+
+
+
+export const getSubmitLegalConsentMutationKey = () => ['submitLegalConsent'] as const;
+
+export const getSubmitLegalConsentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitLegalConsent>>, TError,SubmitLegalConsentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitLegalConsent>>, TError,SubmitLegalConsentMutationVariables, TContext> => {
+
+const mutationKey = getSubmitLegalConsentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitLegalConsent>>, SubmitLegalConsentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitLegalConsent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitLegalConsentMutationResult = NonNullable<Awaited<ReturnType<typeof submitLegalConsent>>>
+    export type SubmitLegalConsentMutationBody = BodyType<LegalConsentRequest>
+    export type SubmitLegalConsentMutationError = ErrorType<void>
+    export type SubmitLegalConsentMutationVariables = {data: BodyType<LegalConsentRequest>}
+
+    export const useSubmitLegalConsent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitLegalConsent>>, TError,SubmitLegalConsentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitLegalConsent>>,
+        TError,
+        SubmitLegalConsentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitLegalConsentMutationOptions(options), queryClient);
+    }
+
+export const getListAdminLegalDocumentsUrl = () => {
+
+
+
+
+  return `/api/admin/legal-documents`
+}
+
+export const listAdminLegalDocuments = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminLegalDocumentsResponse> => {
+
+  return customFetch<AdminLegalDocumentsResponse>(getListAdminLegalDocumentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminLegalDocumentsQueryKey = () => {
+    return [
+    `/api/admin/legal-documents`
+    ] as const;
+    }
+
+
+export const getListAdminLegalDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminLegalDocumentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminLegalDocuments>>> = ({ signal }) => listAdminLegalDocuments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminLegalDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminLegalDocuments>>>
+export type ListAdminLegalDocumentsQueryError = ErrorType<void>
+
+
+export function useListAdminLegalDocuments<TData = Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminLegalDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminLegalDocuments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminLegalDocuments<TData = Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminLegalDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminLegalDocuments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminLegalDocuments<TData = Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListAdminLegalDocuments<TData = Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminLegalDocuments>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminLegalDocumentsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPublishAdminLegalDocumentUrl = () => {
+
+
+
+
+  return `/api/admin/legal-documents`
+}
+
+export const publishAdminLegalDocument = async (publishLegalDocumentRequest: PublishLegalDocumentRequest, options?: Parameters<typeof customFetch>[1]): Promise<AdminLegalDocumentResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminLegalDocumentResponse>(getPublishAdminLegalDocumentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(publishLegalDocumentRequest)
+  }
+);}
+
+
+
+
+
+export const getPublishAdminLegalDocumentMutationKey = () => ['publishAdminLegalDocument'] as const;
+
+export const getPublishAdminLegalDocumentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAdminLegalDocument>>, TError,PublishAdminLegalDocumentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishAdminLegalDocument>>, TError,PublishAdminLegalDocumentMutationVariables, TContext> => {
+
+const mutationKey = getPublishAdminLegalDocumentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishAdminLegalDocument>>, PublishAdminLegalDocumentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  publishAdminLegalDocument(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishAdminLegalDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof publishAdminLegalDocument>>>
+    export type PublishAdminLegalDocumentMutationBody = BodyType<PublishLegalDocumentRequest>
+    export type PublishAdminLegalDocumentMutationError = ErrorType<void>
+    export type PublishAdminLegalDocumentMutationVariables = {data: BodyType<PublishLegalDocumentRequest>}
+
+    export const usePublishAdminLegalDocument = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishAdminLegalDocument>>, TError,PublishAdminLegalDocumentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof publishAdminLegalDocument>>,
+        TError,
+        PublishAdminLegalDocumentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublishAdminLegalDocumentMutationOptions(options), queryClient);
+    }
+
+export const getListAdminConsentEventsUrl = (params?: ListAdminConsentEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/consent-events?${stringifiedParams}` : `/api/admin/consent-events`
+}
+
+export const listAdminConsentEvents = async (params?: ListAdminConsentEventsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminConsentEventsResponse> => {
+
+  return customFetch<AdminConsentEventsResponse>(getListAdminConsentEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminConsentEventsQueryKey = (params?: ListAdminConsentEventsParams,) => {
+    return [
+    `/api/admin/consent-events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminConsentEventsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminConsentEvents>>, TError = ErrorType<void>>(params?: ListAdminConsentEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminConsentEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminConsentEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminConsentEvents>>> = ({ signal }) => listAdminConsentEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminConsentEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminConsentEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminConsentEvents>>>
+export type ListAdminConsentEventsQueryError = ErrorType<void>
+
+
+export function useListAdminConsentEvents<TData = Awaited<ReturnType<typeof listAdminConsentEvents>>, TError = ErrorType<void>>(
+ params: undefined |  ListAdminConsentEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminConsentEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminConsentEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminConsentEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminConsentEvents<TData = Awaited<ReturnType<typeof listAdminConsentEvents>>, TError = ErrorType<void>>(
+ params?: ListAdminConsentEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminConsentEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminConsentEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminConsentEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminConsentEvents<TData = Awaited<ReturnType<typeof listAdminConsentEvents>>, TError = ErrorType<void>>(
+ params?: ListAdminConsentEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminConsentEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListAdminConsentEvents<TData = Awaited<ReturnType<typeof listAdminConsentEvents>>, TError = ErrorType<void>>(
+ params?: ListAdminConsentEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminConsentEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminConsentEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListAdminUsersUrl = () => {
 

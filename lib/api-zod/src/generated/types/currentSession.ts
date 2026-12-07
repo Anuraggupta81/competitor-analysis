@@ -11,4 +11,18 @@ export interface CurrentSession {
   user: User | null;
   canAccess: boolean;
   message: string;
+  consentRequired: boolean;
+  consentDeclined: boolean;
+  /** @nullable */
+  pnVersion: number | null;
+  /** @nullable */
+  pnAcceptedAt: string | null;
+  /** @nullable */
+  tcVersion: number | null;
+  /** @nullable */
+  tcAcceptedAt: string | null;
+  /** @nullable */
+  latestPnVersion: number | null;
+  /** @nullable */
+  latestTcVersion: number | null;
 }

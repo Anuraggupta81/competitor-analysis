@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './activeLegalDocument';
+export * from './activeLegalDocumentsResponse';
 export * from './adminAiActivity';
 export * from './adminAiActivityAction';
 export * from './adminAiActivityResponse';
@@ -17,6 +19,12 @@ export * from './adminComparisonDetailSwot';
 export * from './adminComparisonInputType';
 export * from './adminComparisonsResponse';
 export * from './adminComparisonStatus';
+export * from './adminConsentEvent';
+export * from './adminConsentEventAction';
+export * from './adminConsentEventsResponse';
+export * from './adminLegalDocument';
+export * from './adminLegalDocumentResponse';
+export * from './adminLegalDocumentsResponse';
 export * from './adminSettings';
 export * from './adminUser';
 export * from './adminUserRole';
@@ -46,8 +54,15 @@ export * from './executiveSummarySource';
 export * from './featureCoverage';
 export * from './featureMatrix';
 export * from './healthStatus';
+export * from './legalConsentRequest';
+export * from './legalConsentRequestDecision';
+export * from './legalConsentResponse';
+export * from './legalConsentResponseDecision';
+export * from './legalDocumentStatus';
+export * from './legalDocumentType';
 export * from './listAdminAiActivityParams';
 export * from './listAdminComparisonsParams';
+export * from './listAdminConsentEventsParams';
 export * from './listAdminVendorFailuresParams';
 export * from './listAdminVendorFailuresPeriod';
 export * from './myComparisonsResponse';
@@ -56,6 +71,7 @@ export * from './pricingTier';
 export * from './productComparison';
 export * from './productComparisonEvidenceStatus';
 export * from './providerName';
+export * from './publishLegalDocumentRequest';
 export * from './searchGrounding';
 export * from './searchGroundingSource';
 export * from './success';

@@ -20,6 +20,7 @@ import { CompetitorCountPicker } from "@/components/competitor-count-picker";
 import { SearchGroundingPanel } from "@/components/search-grounding";
 import { useToast } from "@/hooks/use-toast";
 import { usePageMeta } from "@/lib/page-meta";
+import { LegalDocumentLinks } from "@/components/legal-documents";
 
 const EXAMPLES = ["notion.so", "hubspot.com", "mailchimp.com", "figma.com"];
 const STEPS = ["Finding competitors", "Reading websites", "Comparing products", "Building SWOT", "Done"];
@@ -186,6 +187,7 @@ export default function DashboardPage() {
             </button>
             {menuOpen && <div className="absolute right-0 top-12 z-40 w-52 rounded-xl border border-border bg-card p-2 shadow-xl" data-testid="menu-account">
               <div className="border-b border-border px-3 py-2"><p className="truncate text-xs font-semibold">{user.name}</p><p className="truncate font-mono text-[10px] text-muted-foreground">{user.email}</p></div>
+              <LegalDocumentLinks className="px-3 py-2" />
               <button onClick={() => logout.mutate()} disabled={logout.isPending} data-testid="button-signout" className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50"><LogOut className="h-4 w-4" />{logout.isPending ? "Signing out…" : "Sign out"}</button>
             </div>}
           </div>

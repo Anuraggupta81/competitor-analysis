@@ -5,21 +5,25 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { asc, count, eq, inArray, sql } from "drizzle-orm";
 import {
   aiActorMappingsTable,
   aiAuditLogTable,
   appSettingsTable,
+  consentEventsTable,
   comparisonsTable,
+  legalDocumentsTable,
   ownerDb,
   ownerPool,
   runtimePool,
   usersTable,
+  withUserContext,
 } from "@workspace/db";
 import { serviceEmail } from "../lib/auth-config";
 import { recordGoogleLogin } from "../lib/identities";
 import { assertTestAuthGate } from "../lib/test-auth-gate.mjs";
 import { sweepStuckComparisons } from "../lib/stuck-comparisons";
+import { legalConsentIsRequired, publishLegalDocumentInTransaction } from "../lib/legal-consent";
 
 type ApiBody = Record<string, any>;
 type TestSession = { email: string; cookie: string; sid: string };
@@ -133,10 +137,18 @@ async function jsonRequest(
   return { response, body };
 }
 
-async function createSession(server: ApiServer, email: string, testSecret: string): Promise<TestSession> {
+async function statusRequest(server: ApiServer, session: TestSession, route: string, method: string): Promise<number> {
+  const response = await fetch(`${server.baseUrl}${route}`, {
+    method,
+    headers: { "x-forwarded-proto": "https", cookie: session.cookie },
+  });
+  return response.status;
+}
+
+async function createSession(server: ApiServer, email: string, testSecret: string, requireConsent = false): Promise<TestSession> {
   const { response, body } = await jsonRequest(server, null, "/api/__test/auth/session", {
     method: "POST",
-    body: { email },
+    body: { email, ...(requireConsent ? { requireConsent: true } : {}) },
     testSecret,
   });
   assert.equal(response.status, 201, body.error ?? "Test session creation failed.");
@@ -154,6 +166,23 @@ async function createSession(server: ApiServer, email: string, testSecret: strin
   assert.equal(current.body.user?.status, "approved",
     `seeded test user resolved as ${current.body.user?.role ?? "no role"}/${current.body.user?.status ?? "no status"}`);
   return session;
+}
+
+async function createPendingConsentSession(server: ApiServer, email: string, testSecret: string): Promise<TestSession> {
+  const { response, body } = await jsonRequest(server, null, "/api/__test/auth/pending-consent", {
+    method: "POST",
+    body: { email },
+    testSecret,
+  });
+  assert.equal(response.status, 201, body.error ?? "Pending consent session creation failed.");
+  const setCookie = response.headers.get("set-cookie");
+  assert.ok(setCookie, "pending consent session did not set a PostgreSQL-backed cookie");
+  const cookie = setCookie.split(";")[0]!;
+  const value = decodeURIComponent(cookie.slice(cookie.indexOf("=") + 1));
+  const unsigned = value.startsWith("s:") ? value.slice(2) : value;
+  const signatureSeparator = unsigned.lastIndexOf(".");
+  assert.ok(signatureSeparator > 0, "pending consent cookie did not contain a signed session id");
+  return { email, cookie, sid: unsigned.slice(0, signatureSeparator) };
 }
 
 async function seedTestUser(email: string, role: "admin" | "user", actorEmail: string): Promise<TestUser> {
@@ -238,7 +267,7 @@ test("Phase 3 authenticated API integration on app_runtime", {
   const testSecret = randomBytes(32).toString("base64url");
   const suffix = randomUUID();
   const emailFor = (label: string) => `phase3-${label}-${suffix}@example.invalid`;
-  const testEmails = ["user-a", "user-b", "admin", "history-admin", "failure-admin", "google-callback", "live-stripe"].map(emailFor);
+  const testEmails = ["user-a", "user-b", "admin", "history-admin", "failure-admin", "google-callback", "live-stripe", "consent-declined", "consent-accepted", "consent-existing"].map(emailFor);
   const sessions: TestSession[] = [];
   const tracked: TrackedComparison[] = [];
   const comparisonIds: number[] = [];
@@ -275,12 +304,21 @@ test("Phase 3 authenticated API integration on app_runtime", {
       .where(eq(appSettingsTable.key, "competitor_count")).limit(1);
     assert.ok(storedSetting, "competitor_count setting was not seeded");
     settingBefore = storedSetting;
+    const activeLegalDocuments = await ownerDb.select({
+      docType: legalDocumentsTable.docType,
+      version: legalDocumentsTable.version,
+    }).from(legalDocumentsTable).where(eq(legalDocumentsTable.status, "active"));
+    assert.equal(activeLegalDocuments.length, 2, "both active legal documents must be seeded");
+    const pnVersion = activeLegalDocuments.find((document) => document.docType === "privacy_notice")?.version;
+    const tcVersion = activeLegalDocuments.find((document) => document.docType === "terms_conditions")?.version;
+    assert.ok(pnVersion && tcVersion, "active Privacy Notice and Terms & Conditions must be available");
 
     const admin = await seedTestUser(testEmails[2]!, "admin", actorEmail);
     const userA = await seedTestUser(testEmails[0]!, "user", actorEmail);
     const userB = await seedTestUser(testEmails[1]!, "user", actorEmail);
     const historyAdmin = await seedTestUser(testEmails[3]!, "admin", actorEmail);
     const failureAdmin = await seedTestUser(testEmails[4]!, "admin", actorEmail);
+    const consentUser = await seedTestUser(testEmails[9]!, "user", actorEmail);
 
     await scenario(t, "Google callback preserves one active AI mapping across repeat sign-ins", async () => {
       const identity = {
@@ -305,7 +343,139 @@ test("Phase 3 authenticated API integration on app_runtime", {
     const userBSession = await createSession(primary, userB.email, testSecret);
     const historySession = await createSession(primary, historyAdmin.email, testSecret);
     const failureSession = await createSession(primary, failureAdmin.email, testSecret);
-    sessions.push(adminSession, userASession, userBSession, historySession, failureSession);
+    const consentSession = await createSession(primary, consentUser.email, testSecret, true);
+    sessions.push(adminSession, userASession, userBSession, historySession, failureSession, consentSession);
+
+    await scenario(t, "public legal endpoint returns both current Markdown documents", async () => {
+      const result = await jsonRequest(primary!, null, "/api/legal/active");
+      assert.equal(result.response.status, 200);
+      assert.equal(result.body.documents?.length, 2);
+      assert.deepEqual(
+        result.body.documents.map((document: ApiBody) => document.type).sort(),
+        ["privacy_notice", "terms_conditions"],
+      );
+      assert.ok(result.body.documents.every((document: ApiBody) => typeof document.content === "string" && document.content.length > 0));
+    });
+
+    await scenario(t, "first-time decline creates no user and keeps protected APIs blocked", async () => {
+      const email = testEmails[7]!;
+      const session = await createPendingConsentSession(primary!, email, testSecret);
+      sessions.push(session);
+      const current = await jsonRequest(primary!, session, "/api/auth/me");
+      assert.equal(current.response.status, 200);
+      assert.equal(current.body.user, null);
+      assert.equal(current.body.consentRequired, true);
+
+      const protectedResponse = await jsonRequest(primary!, session, "/api/comparisons");
+      assert.equal(protectedResponse.response.status, 403);
+      assert.equal(protectedResponse.body.error, "consent_required");
+
+      const declined = await jsonRequest(primary!, session, "/api/legal/consent", {
+        method: "POST",
+        body: { decision: "decline", pnVersion, tcVersion },
+      });
+      assert.equal(declined.response.status, 200, declined.body.error ?? "Decline was not recorded.");
+      assert.equal(declined.body.decision, "decline");
+
+      const users = await ownerDb.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, email));
+      assert.equal(users.length, 0);
+      const events = await ownerDb.select().from(consentEventsTable).where(eq(consentEventsTable.email, email));
+      assert.equal(events.length, 2);
+      assert.ok(events.every((event) => event.action === "declined" && event.userId === null));
+      const stillBlocked = await jsonRequest(primary!, session, "/api/settings");
+      assert.equal(stillBlocked.response.status, 403);
+      assert.equal(stillBlocked.body.error, "consent_required");
+    });
+
+    await scenario(t, "first-time acceptance creates a pending user and two acceptance events", async () => {
+      const email = testEmails[8]!;
+      const session = await createPendingConsentSession(primary!, email, testSecret);
+      sessions.push(session);
+      const accepted = await jsonRequest(primary!, session, "/api/legal/consent", {
+        method: "POST",
+        body: { decision: "accept", pnVersion, tcVersion },
+      });
+      assert.equal(accepted.response.status, 200, accepted.body.error ?? "Acceptance was not recorded.");
+      assert.equal(accepted.body.redirectTo, "/pending");
+      const [user] = await ownerDb.select().from(usersTable).where(eq(usersTable.email, email));
+      assert.ok(user);
+      assert.equal(user.status, "pending");
+      assert.equal(user.pnVersion, pnVersion);
+      assert.equal(user.tcVersion, tcVersion);
+      assert.ok(user.pnAcceptedAt && user.tcAcceptedAt);
+      const events = await ownerDb.select().from(consentEventsTable).where(eq(consentEventsTable.email, email));
+      assert.equal(events.length, 2);
+      assert.ok(events.every((event) => event.action === "accepted" && event.userId === user.id));
+    });
+
+    await scenario(t, "returning user remains blocked until current versions are accepted", async () => {
+      const blocked = await jsonRequest(primary!, consentSession, "/api/comparisons");
+      assert.equal(blocked.response.status, 403);
+      assert.equal(blocked.body.error, "consent_required");
+
+      const stale = await jsonRequest(primary!, consentSession, "/api/legal/consent", {
+        method: "POST",
+        body: { decision: "accept", pnVersion: pnVersion + 1, tcVersion },
+      });
+      assert.equal(stale.response.status, 409);
+
+      const accepted = await jsonRequest(primary!, consentSession, "/api/legal/consent", {
+        method: "POST",
+        body: { decision: "accept", pnVersion, tcVersion },
+      });
+      assert.equal(accepted.response.status, 200, accepted.body.error ?? "Current consent was not saved.");
+      const [updated] = await ownerDb.select().from(usersTable).where(eq(usersTable.id, consentUser.id));
+      assert.equal(updated?.pnVersion, pnVersion);
+      assert.equal(updated?.tcVersion, tcVersion);
+      assert.ok(updated?.pnAcceptedAt && updated.tcAcceptedAt);
+      const allowed = await jsonRequest(primary!, consentSession, "/api/settings");
+      assert.equal(allowed.response.status, 200);
+    });
+
+    await scenario(t, "publishing a legal version atomically replaces the active row", async () => {
+      const activePn = activeLegalDocuments.find((document) => document.docType === "privacy_notice");
+      assert.ok(activePn);
+      const nextDocuments = activeLegalDocuments.map((document) =>
+        document.docType === "privacy_notice" ? { ...document, version: document.version + 1 } : document);
+      assert.equal(legalConsentIsRequired({ pnVersion, tcVersion }, activeLegalDocuments), false);
+      assert.equal(legalConsentIsRequired({ pnVersion, tcVersion }, nextDocuments), true);
+
+      await withUserContext(admin.id, async (tx) => {
+        await tx.execute(sql`SAVEPOINT legal_publish_integration_test`);
+        try {
+          const published = await publishLegalDocumentInTransaction(
+            tx, "privacy_notice", "# Temporary test version", admin.email,
+          );
+          assert.equal(published.version, activePn.version + 1);
+          assert.equal(published.status, "active");
+          const privacyHistory = await tx.select({
+            version: legalDocumentsTable.version,
+            status: legalDocumentsTable.status,
+          }).from(legalDocumentsTable).where(eq(legalDocumentsTable.docType, "privacy_notice"));
+          assert.equal(privacyHistory.filter((document: { status: string }) => document.status === "active").length, 1);
+          assert.ok(privacyHistory.some((document: { version: number; status: string }) => document.version === activePn.version && document.status === "inactive"));
+        } finally {
+          await tx.execute(sql`ROLLBACK TO SAVEPOINT legal_publish_integration_test`);
+        }
+      });
+      const current = await ownerDb.select({
+        version: legalDocumentsTable.version,
+        status: legalDocumentsTable.status,
+      }).from(legalDocumentsTable).where(eq(legalDocumentsTable.docType, "privacy_notice"));
+      assert.equal(current.filter((document: { status: string }) => document.status === "active").length, 1);
+      assert.ok(current.some((document: { version: number; status: string }) => document.version === activePn.version && document.status === "active"));
+      assert.ok(!current.some((document: { version: number; status: string }) => document.version === activePn.version + 1));
+    });
+
+    await scenario(t, "non-admin cannot publish legal documents and no update/delete API exists", async () => {
+      const denied = await jsonRequest(primary!, userASession, "/api/admin/legal-documents", {
+        method: "POST",
+        body: { docType: "privacy_notice", content: "# Not allowed" },
+      });
+      assert.equal(denied.response.status, 403);
+      assert.equal(await statusRequest(primary!, adminSession, "/api/admin/legal-documents/1", "PATCH"), 404);
+      assert.equal(await statusRequest(primary!, adminSession, "/api/admin/legal-documents/1", "DELETE"), 404);
+    });
 
     const seededCount = await jsonRequest(primary, adminSession, "/api/admin/settings", {
       method: "PATCH",
@@ -919,6 +1089,7 @@ test("Phase 3 authenticated API integration on app_runtime", {
         await ownerDb.delete(aiAuditLogTable).where(inArray(aiAuditLogTable.comparisonId, ownedIds));
         await ownerDb.delete(comparisonsTable).where(inArray(comparisonsTable.id, ownedIds));
       }
+      await ownerDb.delete(consentEventsTable).where(inArray(consentEventsTable.email, testEmails));
       if (userIds.length) {
         await ownerDb.delete(aiActorMappingsTable).where(inArray(aiActorMappingsTable.userId, userIds));
       }

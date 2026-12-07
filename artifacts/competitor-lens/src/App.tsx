@@ -9,6 +9,7 @@ import DashboardPage from '@/pages/dashboard';
 import AdminPage from '@/pages/admin';
 import PendingPage from '@/pages/pending';
 import BlockedPage from '@/pages/blocked';
+import ConsentPage from '@/pages/consent';
 import { AuthGate } from '@/components/auth-gate';
 import {
   Route,
@@ -28,6 +29,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/login" component={LoginPage} />
+          <Route path="/consent" component={ConsentPage} />
           <Route path="/pending" component={PendingPage} />
           <Route path="/blocked" component={BlockedPage} />
           <Route path="/admin" component={AdminPage} />

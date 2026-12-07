@@ -5,6 +5,7 @@ import { logger } from "./lib/logger";
 import { sessionMiddleware } from "./middlewares/session";
 import { authApiRouter, googleAuthRouter } from "./routes/auth";
 import { mountTestAuthRouter } from "./lib/test-auth-gate.mjs";
+import { consentGate } from "./middlewares/consent-gate";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -33,6 +34,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(sessionMiddleware);
 app.use("/auth", googleAuthRouter);
+app.use("/api", consentGate);
 app.use("/api/auth", authApiRouter);
 await mountTestAuthRouter(app, {
   NODE_ENV: process.env.NODE_ENV,

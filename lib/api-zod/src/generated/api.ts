@@ -25,15 +25,131 @@ export const GetCurrentUserResponse = zod.object({
   "status": zod.enum(['pending', 'approved', 'blocked']),
   "isServiceAccount": zod.boolean(),
   "createdAt": zod.string(),
-  "lastLoginAt": zod.string().nullable()
+  "lastLoginAt": zod.string().nullable(),
+  "pnVersion": zod.int().nullish(),
+  "pnAcceptedAt": zod.string().nullish(),
+  "tcVersion": zod.int().nullish(),
+  "tcAcceptedAt": zod.string().nullish()
 }),zod.null()]),
   "canAccess": zod.boolean(),
-  "message": zod.string()
+  "message": zod.string(),
+  "consentRequired": zod.boolean(),
+  "consentDeclined": zod.boolean(),
+  "pnVersion": zod.int().nullable(),
+  "pnAcceptedAt": zod.string().nullable(),
+  "tcVersion": zod.int().nullable(),
+  "tcAcceptedAt": zod.string().nullable(),
+  "latestPnVersion": zod.int().nullable(),
+  "latestTcVersion": zod.int().nullable()
 })
 
 
 export const LogoutResponse = zod.object({
   "success": zod.boolean()
+})
+
+
+
+
+
+export const GetActiveLegalDocumentsResponse = zod.object({
+  "documents": zod.array(zod.object({
+  "type": zod.enum(['privacy_notice', 'terms_conditions']),
+  "version": zod.int().min(1),
+  "content": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+
+
+
+
+export const SubmitLegalConsentBody = zod.object({
+  "decision": zod.enum(['accept', 'decline']),
+  "pnVersion": zod.int().min(1),
+  "tcVersion": zod.int().min(1)
+})
+
+export const SubmitLegalConsentResponse = zod.object({
+  "success": zod.boolean(),
+  "decision": zod.enum(['accept', 'decline']),
+  "redirectTo": zod.string()
+})
+
+
+
+
+
+export const ListAdminLegalDocumentsResponse = zod.object({
+  "documents": zod.array(zod.object({
+  "type": zod.enum(['privacy_notice', 'terms_conditions']),
+  "version": zod.int().min(1),
+  "content": zod.string(),
+  "createdAt": zod.string()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdByEmail": zod.string()
+})))
+})
+
+
+export const publishAdminLegalDocumentBodyContentMax = 100000;
+
+
+
+export const PublishAdminLegalDocumentBody = zod.object({
+  "docType": zod.enum(['privacy_notice', 'terms_conditions']),
+  "content": zod.string().min(1).max(publishAdminLegalDocumentBodyContentMax)
+})
+
+
+
+
+export const PublishAdminLegalDocumentResponse = zod.object({
+  "document": zod.object({
+  "type": zod.enum(['privacy_notice', 'terms_conditions']),
+  "version": zod.int().min(1),
+  "content": zod.string(),
+  "createdAt": zod.string()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['active', 'inactive']),
+  "createdByEmail": zod.string()
+}))
+})
+
+
+
+export const listAdminConsentEventsQueryLimitDefault = 25;
+export const listAdminConsentEventsQueryLimitMax = 100;
+
+export const listAdminConsentEventsQueryOffsetDefault = 0;
+export const listAdminConsentEventsQueryOffsetMin = 0;
+
+
+
+export const ListAdminConsentEventsQueryParams = zod.object({
+  "userId": zod.coerce.number().int().min(1).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listAdminConsentEventsQueryLimitMax).default(listAdminConsentEventsQueryLimitDefault),
+  "offset": zod.coerce.number().int().min(listAdminConsentEventsQueryOffsetMin).default(listAdminConsentEventsQueryOffsetDefault)
+})
+
+export const ListAdminConsentEventsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "userId": zod.int().nullable(),
+  "email": zod.string(),
+  "docType": zod.enum(['privacy_notice', 'terms_conditions']),
+  "version": zod.int(),
+  "action": zod.enum(['accepted', 'declined']),
+  "createdAt": zod.string()
+})),
+  "total": zod.int(),
+  "limit": zod.int(),
+  "offset": zod.int()
 })
 
 

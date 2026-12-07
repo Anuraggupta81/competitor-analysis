@@ -20,4 +20,12 @@ export interface User {
   createdAt: string;
   /** @nullable */
   lastLoginAt: string | null;
+  /** @nullable */
+  pnVersion?: number | null;
+  /** @nullable */
+  pnAcceptedAt?: string | null;
+  /** @nullable */
+  tcVersion?: number | null;
+  /** @nullable */
+  tcAcceptedAt?: string | null;
 }

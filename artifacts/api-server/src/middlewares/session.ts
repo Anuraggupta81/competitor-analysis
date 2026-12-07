@@ -6,6 +6,15 @@ declare module "express-session" {
   interface SessionData {
     userId?: number;
     oauth?: { state: string; verifier: string; nonce: string; createdAt: number; redirectUri: string };
+    pendingIdentity?: {
+      googleId: string;
+      email: string;
+      name: string;
+      avatarUrl: string | null;
+      createdAt: number;
+    };
+    consentRequired?: boolean;
+    consentDeclined?: boolean;
   }
 }
 
@@ -22,7 +31,10 @@ async function withSessionContext<T>(work: (client: any) => Promise<T>): Promise
         set_config('app.auth_callback','false',true),
         set_config('app.acting_for_user_id','',true),
         set_config('app.comparison_id','',true),
-        set_config('app.ai_actor_email','',true)`,
+        set_config('app.ai_actor_email','',true),
+        set_config('app.consent_write','false',true),
+        set_config('app.current_user_email','',true),
+        set_config('app.pending_email','',true)`,
     );
     const result = await work(client);
     await client.query("COMMIT");
