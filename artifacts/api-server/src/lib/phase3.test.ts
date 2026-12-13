@@ -76,6 +76,34 @@ test("Firecrawl is the combined search and analysis provider", () => {
   }
 });
 
+test("Gemini analysis can use Firecrawl for competitor discovery", () => {
+  const oldProvider = process.env.AI_PROVIDER;
+  const oldSearchProvider = process.env.SEARCH_PROVIDER;
+  const oldGeminiKey = process.env.GEMINI_API_KEY;
+  const oldGeminiModel = process.env.GEMINI_MODEL;
+  try {
+    process.env.AI_PROVIDER = "gemini";
+    process.env.SEARCH_PROVIDER = "firecrawl";
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    process.env.GEMINI_MODEL = "gemini-3.8-flash";
+
+    const provider = createAnalysisProvider();
+    assert.equal(provider.name, "gemini");
+    assert.equal(provider.model, "gemini-3.8-flash");
+    assert.equal(provider.searchProviderName, "firecrawl");
+    assert.equal(provider.searchModel, "Firecrawl Search + spark-2");
+  } finally {
+    if (oldProvider === undefined) delete process.env.AI_PROVIDER;
+    else process.env.AI_PROVIDER = oldProvider;
+    if (oldSearchProvider === undefined) delete process.env.SEARCH_PROVIDER;
+    else process.env.SEARCH_PROVIDER = oldSearchProvider;
+    if (oldGeminiKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = oldGeminiKey;
+    if (oldGeminiModel === undefined) delete process.env.GEMINI_MODEL;
+    else process.env.GEMINI_MODEL = oldGeminiModel;
+  }
+});
+
 test("mock provider mode bypasses all external search and AI configuration", () => {
   const provider = createAnalysisProvider("mock");
   assert.equal(provider.name, "mock");

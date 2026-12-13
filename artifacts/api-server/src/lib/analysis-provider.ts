@@ -163,8 +163,8 @@ export function createAnalysisProvider(
   if (name === "mock") return new MockAnalysisProvider();
 
   const searchProviderName = getSearchProviderName();
-  if (name === "firecrawl" || searchProviderName === "firecrawl") {
-    if (name !== "firecrawl" || searchProviderName !== "firecrawl") {
+  if (name === "firecrawl") {
+    if (searchProviderName !== "firecrawl") {
       throw new Error("Set both AI_PROVIDER and SEARCH_PROVIDER to firecrawl to use Firecrawl for the full pipeline.");
     }
     return createFirecrawlAnalysisProvider({
@@ -173,10 +173,19 @@ export function createAnalysisProvider(
     });
   }
 
+  if (searchProviderName === "firecrawl" && name !== "gemini") {
+    throw new Error("Firecrawl discovery can be paired with Gemini analysis by setting AI_PROVIDER=gemini.");
+  }
+
   const analysis = createProviderAdapter(name, { signal: options.signal });
-  const discovery = searchProviderName === "gemini"
-    ? createGeminiGroundedSearchProvider({ signal: options.signal })
-    : createTavilySearchProvider(createProviderAdapter("gemini", { signal: options.signal }), {
+  const discovery = searchProviderName === "firecrawl"
+    ? createFirecrawlAnalysisProvider({
+        signal: options.signal,
+        ...(options.firecrawlProxy ? { proxy: options.firecrawlProxy } : {}),
+      })
+    : searchProviderName === "gemini"
+      ? createGeminiGroundedSearchProvider({ signal: options.signal })
+      : createTavilySearchProvider(createProviderAdapter("gemini", { signal: options.signal }), {
         signal: options.signal,
       });
 
