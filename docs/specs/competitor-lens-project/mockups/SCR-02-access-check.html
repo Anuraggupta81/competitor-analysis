@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-02 Access check – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-02 · Access check gate · FR-15, FR-16, FR-17</p>
+<h1>Access check</h1>
+<p class="help">The gate wraps the workspace, the pending page, the blocked page and the admin page. It shows one of these three states while it decides where the visitor goes.</p>
+
+<section class="state" id="loading">
+  <p class="state-title">State: checking access (placeholder)</p>
+  <div class="card">
+    <span class="spec-note">FR-16</span>
+    <div class="skeleton" style="width:40%;height:14px"></div>
+    <div class="skeleton" style="width:70%;height:28px;margin-top:20px"></div>
+    <div class="skeleton tall" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<section class="state" id="failed">
+  <p class="state-title">State: access check failed</p>
+  <div class="card" style="max-width:520px" role="alert">
+    <span class="spec-note">FR-16</span>
+    <h2>We couldn't confirm your access</h2>
+    <p>Your session could not be checked. Retry to continue securely.</p>
+    <button class="primary">Try again</button>
+  </div>
+</section>
+
+<section class="state" id="retrying">
+  <p class="state-title">State: retrying</p>
+  <div class="card" style="max-width:520px" role="alert">
+    <span class="spec-note">FR-16</span>
+    <h2>We couldn't confirm your access</h2>
+    <p>Your session could not be checked. Retry to continue securely.</p>
+    <button class="primary" disabled>Retrying</button>
+  </div>
+</section>
+
+<section class="state" id="routing-rules">
+  <p class="state-title">Routing rules (text only; no screen is shown)</p>
+  <div class="card">
+    <span class="spec-note">FR-15</span>
+    <ul>
+      <li>No signed-in person: go to <code>/login</code>.</li>
+      <li>Pending person: go to <code>/pending</code> (SCR-04).</li>
+      <li>Blocked person: go to <code>/blocked</code> (SCR-05).</li>
+      <li>Approved person opening <code>/pending</code> or <code>/blocked</code>: go to <code>/</code> (SCR-06).</li>
+      <li>Approved person without the admin role opening <code>/admin</code>: go to <code>/</code>.</li>
+      <li>Consent still required: go to <code>/consent</code> (SCR-03).</li>
+    </ul>
+  </div>
+</section>
+</main>
+</body>
+</html>

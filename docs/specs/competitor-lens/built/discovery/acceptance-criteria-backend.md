@@ -7,23 +7,11 @@ Scope: `requirements-backend.md` (DSC-BE-xx, DSC-BR-xx). These criteria describe
 ```gherkin
 Feature: Choosing the discovery provider  # DSC-BE-01 · DSC-BE-02 · DSC-BE-03
 
-  Scenario: Discovery uses Tavily when no search provider is chosen  # DSC-AC-F-001 · DSC-BE-01
-    Given the search provider setting is not set
-    When an approved user starts a comparison from a website
-    Then the competitors are found with the Tavily search
-    And the comparison records Tavily as the search provider
+  # Retired: AC-F-001 described a removed search provider.
 
-  Scenario: Discovery uses Google search grounding when Gemini is chosen  # DSC-AC-F-002 · DSC-BE-01
-    Given the search provider setting is set to "gemini"
-    When an approved user starts a comparison from a website
-    Then the competitors are found with Google search grounding
-    And the Tavily search is not called
+  # Retired: AC-F-002 described a removed search provider.
 
-  Scenario: An unknown search provider stops the comparison with a clear message  # DSC-AC-F-003 · DSC-BE-01
-    Given the search provider setting is set to "bing"
-    When an approved user starts a comparison from a website
-    Then the comparison stops
-    And the message "SEARCH_PROVIDER must be tavily or gemini." is recorded
+  # Retired: AC-F-003 described a removed search provider.
 
   Scenario: Mock analysis makes no search call  # DSC-AC-F-004 · DSC-BE-02
     Given the analysis provider setting is set to "mock"
@@ -31,14 +19,9 @@ Feature: Choosing the discovery provider  # DSC-BE-01 · DSC-BE-02 · DSC-BE-03
     Then no request is sent to any search provider
     And the comparison uses the built-in sample competitors
 
-  Scenario: A missing Tavily key stops the comparison with no fallback  # DSC-AC-F-005 · DSC-BE-03
-    Given the search provider is Tavily
-    And no Tavily key is configured
-    When an approved user starts a comparison from a website
-    Then the comparison stops with the message "Missing required secret TAVILY_API_KEY."
-    And Google search grounding is not used instead
+  # Retired: AC-F-005 described a removed search provider.
 
-Feature: Building the Tavily search query  # DSC-BE-04 · DSC-BE-05 · DSC-BE-06 · DSC-BR-02 · DSC-BR-03
+Feature: Building the Firecrawl search query  # DSC-BE-04 · DSC-BE-05 · DSC-BE-06 · DSC-BR-02 · DSC-BR-03
 
   Scenario: A website is searched by its domain name without the www prefix  # DSC-AC-F-006 · DSC-BE-04
     Given an approved user submits the website "https://www.Notion.so/pricing"
@@ -52,60 +35,23 @@ Feature: Building the Tavily search query  # DSC-BE-04 · DSC-BE-05 · DSC-BE-06
     And the search query does not contain the phone number
     And the search query is at most 900 characters long
 
-  Scenario: The number of results requested grows with the competitor count up to ten  # DSC-AC-F-008 · DSC-BE-06 · DSC-BR-03
-    Given the competitor count is 1
-    When the Tavily search request is sent
-    Then the request asks for 5 results
-    Given the competitor count is 2
-    When the Tavily search request is sent
-    Then the request asks for 7 results
-    Given the competitor count is 4
-    When the Tavily search request is sent
-    Then the request asks for 10 results
-    Given the competitor count is 10
-    When the Tavily search request is sent
-    Then the request asks for 10 results
+  # Retired: AC-F-008 described a removed search provider.
 
-  Scenario: The Tavily search uses basic depth and never the research mode  # DSC-AC-F-009 · DSC-BE-06
-    Given the search provider is Tavily
-    When the competitor search request is sent
-    Then the request uses basic search depth
-    And the request does not ask for an answer or raw page content
-    And the research mode is never used
+  # Retired: AC-F-009 described a removed search provider.
 
 Feature: Retries, timeouts and search errors  # DSC-BE-07 · DSC-BE-08 · DSC-BR-14
 
-  Scenario: A dropped Tavily connection is retried once and then succeeds  # DSC-AC-F-010 · DSC-BE-07 · DSC-BR-14
-    Given the first Tavily request fails with a network error
-    When the second Tavily request returns valid results
-    Then the comparison continues with those results
-    And exactly two Tavily requests were sent
+  # Retired: AC-F-010 described a removed search provider.
 
-  Scenario: Two Tavily timeouts stop the comparison before any structuring  # DSC-AC-F-011 · DSC-BE-07 · DSC-BR-10
-    Given the Tavily search does not respond within 30 seconds on either attempt
-    When the competitor search runs
-    Then the comparison stops with the message "Tavily Search timed out after 30 seconds."
-    And Gemini is not asked to structure any results
+  # Retired: AC-F-011 described a removed search provider.
 
-  Scenario: Two network failures stop the comparison with a retry message  # DSC-AC-F-012 · DSC-BE-07
-    Given the Tavily search cannot be reached on either attempt
-    When the competitor search runs
-    Then the comparison stops with the message "Tavily Search could not be reached after a retry."
+  # Retired: AC-F-012 described a removed search provider.
 
-  Scenario: A comparison that reaches its own time limit during the search reports the time limit  # DSC-AC-F-013 · DSC-BE-07 · Open question Q-05
-    Given the comparison's own time limit is reached while the search is waiting for Tavily
-    When the search is stopped
-    Then the comparison stops with the message "The comparison exceeded its five-minute time limit."
+  # Retired: AC-F-013 described a removed search provider.
 
-  Scenario: A rate-limit response is reported once and not retried  # DSC-AC-F-014 · DSC-BE-08 · DSC-BR-14
-    Given the Tavily search answers with a rate-limit response saying "monthly credits used up"
-    When the competitor search runs
-    Then the search is sent only once
-    And the comparison stops with a message that starts "Tavily monthly credits used up"
-    And the audit record keeps the status 429
-    And the response body text is not copied into the audit record
+  # Retired: AC-F-014 described a removed search provider.
 
-Feature: Cleaning up Tavily results  # DSC-BE-09 · DSC-BE-10 · DSC-BR-06 · DSC-BR-07
+Feature: Cleaning up Firecrawl results  # DSC-BE-09 · DSC-BE-10 · DSC-BR-06 · DSC-BR-07
 
   Scenario: Results that point to the same page are kept once  # DSC-AC-F-015 · DSC-BE-09 · DSC-BR-06
     Given the search returns "https://vendor.example/a?ref=1" and "https://vendor.example/a?ref=2"
@@ -129,23 +75,11 @@ Feature: Cleaning up Tavily results  # DSC-BE-09 · DSC-BE-10 · DSC-BR-06 · DS
     Then the stored result text shows "[redacted email]" in place of the address
     And each result title is cut to at most 500 characters
 
-  Scenario: A search with no usable results stops with a helpful message  # DSC-AC-F-019 · DSC-BE-10
-    Given the search returns only results with broken addresses
-    When the results are cleaned up
-    Then the comparison stops with the message "Tavily found no usable search results. Try a more specific product description."
+  # Retired: AC-F-019 described a removed search provider.
 
-  Scenario: A search response larger than 2 MB is refused  # DSC-AC-F-020 · DSC-BE-09 · DSC-BR-10
-    Given the search response is larger than 2,000,000 bytes
-    When the results are read
-    Then the comparison stops with the message "Tavily Search returned an oversized response."
+  # Retired: AC-F-020 described a removed search provider.
 
-  Scenario: A search response that is not valid JSON or has no results list is refused  # DSC-AC-F-021 · DSC-BE-09
-    Given the search response is not valid JSON
-    When the results are read
-    Then the comparison stops with the message "Tavily Search returned invalid JSON."
-    Given the search response is valid JSON but has no results list
-    When the results are read
-    Then the comparison stops with the message "Tavily Search returned an invalid results list."
+  # Retired: AC-F-021 described a removed search provider.
 
 Feature: Structuring and validating discovery results  # DSC-BE-11 · DSC-BE-13 · DSC-BE-14 · DSC-BR-04 · DSC-BR-05 · DSC-BR-08
 
@@ -220,11 +154,7 @@ Feature: Google search grounding  # DSC-BE-12 · DSC-BR-12
 
 Feature: What is saved for a discovery result  # DSC-BE-15 · DSC-BE-16
 
-  Scenario: A Tavily comparison saves its sources, queries and citation addresses  # DSC-AC-F-032 · DSC-BE-15
-    Given a comparison was discovered with Tavily
-    When the discovery step completes
-    Then the saved competitor data includes each product's citation addresses
-    And the saved competitor data includes the search sources and search queries
+  # Retired: AC-F-032 described a removed search provider.
 
   Scenario: A Gemini comparison saves only names, addresses and one-line descriptions  # DSC-AC-F-033 · DSC-BE-15 · DSC-BE-16
     Given a comparison was discovered with Google search grounding
@@ -259,10 +189,7 @@ Feature: The search suggestion held for a Gemini comparison  # DSC-BE-16 · DSC-
     When the server restarts
     Then the owner reading that comparison gets no suggestion block
 
-  Scenario: A Tavily comparison never has a suggestion block  # DSC-AC-F-038 · DSC-BE-16
-    Given a comparison was discovered with Tavily
-    When its owner reads the comparison
-    Then the response does not include a suggestion block
+  # Retired: AC-F-038 described a removed search provider.
 
   Scenario: Another approved user cannot read someone else's comparison  # DSC-AC-F-039 · DSC-BE-17
     Given a comparison belongs to approved user "sam@example.com"

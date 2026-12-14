@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-05 Access blocked – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-05 · Route /blocked · FR-10, FR-14, FR-18</p>
+<h1>Access blocked</h1>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (blocked)</p>
+  <div class="card">
+    <header class="topbar" style="margin:-18px -18px 16px;border-radius:14px 14px 0 0">
+      <span class="wordmark">Competitor Lens</span>
+      <button><span class="spec-note">FR-10</span>Sign out</button>
+    </header>
+    <div class="access-layout">
+      <div>
+        <span class="spec-note">FR-14</span>
+        <span class="pill bad">Access blocked</span>
+        <h2>This account cannot enter the workspace.</h2>
+        <p>Your account has been blocked from Competitor Lens. If you believe this is a mistake, contact your workspace administrator.</p>
+        <p class="help" style="font-family:ui-monospace,Consolas,monospace">sam.reyes@example.com</p>
+      </div>
+      <aside class="side-panel">
+        <span class="spec-note">FR-14</span>
+        <p style="font-size:20px">Membership is governed by your administrator.</p>
+        <p class="help" style="color:#a9c7c4">Competitor Lens · access control</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="signing-out">
+  <p class="state-title">State: signing out</p>
+  <div class="card">
+    <span class="spec-note">FR-10</span>
+    <button disabled>Signing out</button>
+  </div>
+</section>
+
+<section class="state" id="sign-out-failed">
+  <p class="state-title">State: sign-out failed (notice)</p>
+  <div class="card">
+    <span class="spec-note">FR-10</span>
+    <div class="notice bad" role="status"><strong>Sign-out failed</strong><p>Please try again.</p></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

@@ -99,7 +99,7 @@ Competitor Lens users sign in with a Google account. The backend starts a Google
 
 - **AUTH-BR-01:** Only Google identities whose email is verified by Google are accepted. An unverified email is treated as a failed sign-in (`oauth_failed`).
 - **AUTH-BR-02:** A person who signs in for the first time becomes a `user` with status `pending`. They cannot use the workspace until an administrator approves them. Their status is not changed by sign-in itself.
-- **AUTH-BR-03:** An email in the administrator list (`ADMIN_EMAILS`, comma-separated, matched case-insensitively after trimming) becomes role `admin` with status `approved` at every successful sign-in. This includes a previously blocked account with that email (see Q-03).
+- **AUTH-BR-03:** An email in the administrator list (`ADMIN_EMAILS`, comma-separated, matched case-insensitively after trimming) becomes role `admin` with status `approved` at the first successful sign-in only. A block or demotion by an administrator stands (Q-01, decided).
 - **AUTH-BR-04:** The AI service identity and any service identity cannot sign in interactively. This is checked before any user row is changed.
 - **AUTH-BR-05:** Email addresses are compared and stored in lower case. A stored email that matches the service identity is treated as anonymous for the current-user lookup.
 - **AUTH-BR-06:** Access to the workspace requires status `approved`. Pending and blocked users are denied by the approved guard and by the current-user `canAccess` value. Status is read fresh on every request, so a change takes effect on the next request.

@@ -81,7 +81,7 @@ Priority is "As built" for every row because this is an as-built spec. No priori
 
 ## 7. Open questions
 
-- **Q-01 (conflict – OpenAPI):** `lib/api-spec/openapi.yaml` lists a "409" response for the CSV download paths (owner and admin) but not for the PDF download paths (owner and admin). The code returns "409" for both formats. This spec follows the code. Confirm which should be documented.
+- **Q-01 (decided, Q-12):** The API contract documents 409 for both the CSV and the PDF download paths, as the code does.
 - **Q-02 (failed comparisons):** A failed comparison is refused with "The report is available after the comparison is complete.", the same text as for a running comparison. Confirm whether a failed comparison should get different wording, or any report at all.
 - **Q-03 (five-comparison window):** Owners lose download access to a comparison once six newer comparisons exist, because the window is the five most recent. Confirm that this is intended for downloads, not only for history.
 - **Q-04 (indistinguishable refusals):** A user cannot tell whether a comparison exists or belongs to someone else (RPT-BR-03). Confirm this is intended.

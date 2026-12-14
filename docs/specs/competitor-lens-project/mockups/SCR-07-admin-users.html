@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-07 Admin: Users – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-07 · Route /admin, tab Users · FR-27..FR-33, FR-115</p>
+<h1>Workspace oversight</h1>
+<p class="help">Shared admin frame for SCR-07..SCR-12. Sample accounts are fictional (example.com).</p>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (Users tab, 4 members)</p>
+  <nav class="tabs" aria-label="Admin sections"><span class="spec-note">FR-33</span>
+    <button aria-current="page">Users</button><button>All comparisons</button><button>AI activity</button><button>Vendor access</button><button>Settings</button><button>Legal documents</button>
+  </nav>
+  <div class="card" style="margin-top:16px">
+    <h2>Membership <span class="spec-note">FR-27</span></h2>
+    <p class="help">Approve access and manage roles. AI attribution is fixed and read-only.</p>
+    <div class="table-wrap" style="margin-top:10px">
+      <table>
+        <thead><tr><th>Member</th><th>Role</th><th>Status</th><th>AI email (read-only)</th><th>Created</th><th>Last login</th><th>Governance</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Priya Shah</strong> (you)<br><span class="help">priya.shah@example.com</span></td><td>admin</td><td><span class="pill good">approved</span></td><td>ai.service@example.com</td><td>02 Dec 2026 · 09:14</td><td>14 Dec 2026 · 08:02</td>
+            <td><div class="row-actions"><span class="spec-note">FR-29</span><button disabled title="You cannot block your own account">Block</button><button disabled title="You cannot demote your own account">Make user</button></div></td></tr>
+          <tr><td><strong>Maya Chen</strong><br><span class="help">maya.chen@example.com</span></td><td>user</td><td><span class="pill warn">pending</span></td><td>Not assigned</td><td>12 Dec 2026 · 16:40</td><td>Not recorded</td>
+            <td><div class="row-actions"><span class="spec-note">FR-28</span><button class="primary">Approve</button><button>Block</button><button>Make admin</button></div></td></tr>
+          <tr><td><strong>Sam Reyes</strong><br><span class="help">sam.reyes@example.com</span></td><td>user</td><td><span class="pill good">approved</span></td><td>ai.service@example.com</td><td>01 Dec 2026 · 11:05</td><td>13 Dec 2026 · 17:21</td>
+            <td><div class="row-actions"><span class="spec-note">FR-28</span><button>Block</button><button>Make admin</button></div></td></tr>
+          <tr><td><strong>AI Service</strong><br><span class="help">ai.service@example.com</span></td><td>service</td><td><span class="pill good">approved</span></td><td>ai.service@example.com</td><td>Not recorded</td><td>Not recorded</td>
+            <td><span class="help">Read-only</span><span class="spec-note">FR-29</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Service accounts are read-only and cannot be changed here.</p>
+  </div>
+</section>
+
+<section class="state" id="saving">
+  <p class="state-title">State: a change is being saved (every row action unavailable)</p>
+  <div class="card">
+    <span class="spec-note">FR-30</span>
+    <div class="row-actions"><button disabled>Approve</button><button disabled>Block</button><button disabled>Make admin</button></div>
+  </div>
+</section>
+
+<section class="state" id="saved-notice">
+  <p class="state-title">State: success notice after Approve</p>
+  <div class="notice good" role="status"><span class="spec-note">FR-28</span><strong>Access approved</strong><p>Maya Chen’s membership record has been updated.</p></div>
+</section>
+
+<section class="state" id="loading">
+  <p class="state-title">State: loading (five grey rows)</p>
+  <div class="card"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
+
+<section class="state" id="error">
+  <p class="state-title">State: member list cannot load</p>
+  <div class="card" role="alert"><span class="spec-note">FR-31</span>
+    <h3>Member list unavailable</h3>
+    <p class="help">We couldn't load membership records. Your permissions have not changed.</p>
+    <button>Try again</button>
+  </div>
+</section>
+
+<section class="state" id="empty">
+  <p class="state-title">State: empty</p>
+  <div class="card"><span class="spec-note">FR-31</span>
+    <h3>No members yet</h3>
+    <p class="help">Workspace accounts will appear here after a user signs in.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>

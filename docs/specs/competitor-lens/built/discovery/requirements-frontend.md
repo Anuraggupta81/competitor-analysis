@@ -23,7 +23,7 @@ When a comparison has search grounding, the comparison result shows a panel titl
 - The comparison input form, daily limit and workspace settings (other areas).
 - The progress steps, product tables, feature matrix, SWOT, summary and report exports on the same result (other areas).
 - Any editing, saving or sharing of sources (not built).
-- Search-suggestion creation and storage (backend, DSC-BE-12 to DSC-BE-17).
+- Search-suggestion creation and storage: removed (Q-23, decided).
 
 ## 4. Functional requirements
 

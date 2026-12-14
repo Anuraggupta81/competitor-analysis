@@ -35,7 +35,7 @@ Every requirement ID is listed in section 9 with the components, interfaces and 
 
 ## 2. Architecture at a glance
 
-The system is one Express API and one React single-page app, backed by one PostgreSQL database that is accessed through two logins. The API is the only component that talks to Google, Gemini, OpenAI, Tavily and the public vendor websites. The browser never calls an AI or search provider. Normal requests use the restricted `app_runtime` login, and every transaction first sets row-level security (RLS) context. The owner login is used only for migrations, provisioning and startup seeds.
+The system is one Express API and one React single-page app, backed by one PostgreSQL database that is accessed through two logins. The API is the only component that talks to Google, Gemini, OpenAI, Firecrawl and the public vendor websites. The browser never calls an AI or search provider. Normal requests use the restricted `app_runtime` login, and every transaction first sets row-level security (RLS) context. The owner login is used only for migrations, provisioning and startup seeds.
 
 ### 2.1 Containers
 
@@ -47,7 +47,7 @@ flowchart TB
   GOOG["Google OAuth (sign-in identity only)"]
   GEM["Gemini API (structuring, grounding, analysis)"]
   OAI["OpenAI API (analysis, when AI_PROVIDER=openai)"]
-  TAV["Tavily Search API (discovery, when SEARCH_PROVIDER=tavily)"]
+  TAV["Firecrawl Search API (discovery)"]
   WEB["Public vendor websites (HTTP on ports 80 and 443)"]
   Browser -->|"HTTPS, session cookie"| API
   Browser -->|"top-level redirect to sign-in"| GOOG
@@ -89,7 +89,7 @@ flowchart LR
     ANP["analysis-provider.ts: provider choice and output checks"]
     PADP["provider-adapters.ts: Gemini and OpenAI calls"]
     PERR["provider-errors.ts: safe error text"]
-    TAVP["tavily-search-provider.ts: Tavily Search"]
+    TAVP["firecrawl-analysis-provider.ts: Firecrawl Search"]
     MOCK["mock-analysis-provider.ts: sample output"]
     SUGG["search-suggestion-cache.ts: in-memory, 30 minutes"]
     WEBF["website-fetcher.ts: robots, pinning, cache"]
@@ -175,7 +175,7 @@ Each component is an existing module of the project. All rows are "Existing (as 
 | C-18 | Analysis provider selector | Reads `AI_PROVIDER` and `SEARCH_PROVIDER`; discovery structuring and grounding; server-side output checks (counts, hosts, citations, market-share wording); retries on invalid output | Existing (as built) | AIP-BE-01, AIP-BE-02, AIP-BE-06, AIP-BE-07, AIP-BE-12 to AIP-BE-14, AIP-BE-23 to AIP-BE-25, DSC-BE-01, DSC-BE-11, DSC-BE-13, DSC-BE-14, AIP-BR-01, AIP-BR-02, AIP-BR-04 to AIP-BR-06, DSC-BR-04, DSC-BR-05, DSC-BR-08, DSC-BR-14 |
 | C-19 | Provider adapters | Gemini and OpenAI calls with 90-second timeout and one transport retry; Gemini grounding; prompt framing of untrusted text; input redaction and caps | Existing (as built) | AIP-BE-04, AIP-BE-05, AIP-BE-08 to AIP-BE-10, AIP-BE-13, AIP-BE-15, AIP-BE-19 to AIP-BE-22, DSC-BE-12, DSC-BE-29, AIP-BR-03 |
 | C-20 | Provider error classifier | Maps HTTP status errors to safe messages, sanitises text, builds the audit error summary | Existing (as built) | AIP-BE-09, AIP-BE-16 to AIP-BE-18, AIP-BE-34, DSC-BE-08 |
-| C-21 | Tavily Search adapter | Single POST to Tavily Search (basic depth), 30-second timeout, one retry on network failure or timeout, result normalisation | Existing (as built) | DSC-BE-03 to DSC-BE-10, DSC-BR-02, DSC-BR-03, DSC-BR-06, DSC-BR-07, DSC-BR-10, AIP-BE-17 |
+| C-21 | Firecrawl Search adapter | Single POST to Firecrawl Search (basic depth), 30-second timeout, one retry on network failure or timeout, result normalisation | Existing (as built) | DSC-BE-03 to DSC-BE-10, DSC-BR-02, DSC-BR-03, DSC-BR-06, DSC-BR-07, DSC-BR-10, AIP-BE-17 |
 | C-22 | Mock provider | Sample output with 1.5-second pauses; used when `AI_PROVIDER=mock` | Existing (as built) | AIP-BE-03, DSC-BE-02, CMP-BE-19 |
 | C-23 | Search suggestion cache | In-memory Gemini suggestion HTML, 30 minutes, at most 256 entries, at most 100,000 characters each | Existing (as built) | DSC-BE-16, DSC-BE-17, DSC-BR-12 |
 | C-24 | Website reader | Target validation, robots.txt, IP pinning, redirects (max 3), 2 MB and 10-second limits, page list, text extraction, evidence status, 24-hour cache, test-only switches | Existing (as built) | DSC-BE-19 to DSC-BE-28, DSC-BE-31, DSC-BR-09 to DSC-BR-11, DSC-BR-13, SEC-BE-35, CMP-BE-11 |
@@ -196,7 +196,7 @@ Each component is an existing module of the project. All rows are "Existing (as 
 | C-34 | Google OAuth | Authenticates the person and returns a signed ID token; no Google API is called after sign-in | External | AUTH-BE-04, AUTH-BE-10, AUTH-BE-11, PLN-BE-05 |
 | C-35 | Gemini API | Structuring for discovery, Google Search grounding for discovery when `SEARCH_PROVIDER=gemini`, analysis when `AI_PROVIDER=gemini` | External | AIP-BE-04, AIP-BE-06, AIP-BE-07, AIP-BE-13, DSC-BE-11, DSC-BE-12 |
 | C-36 | OpenAI API | Analysis when `AI_PROVIDER=openai` (Responses API, strict JSON schema) | External | AIP-BE-05 |
-| C-37 | Tavily Search API | Competitor discovery when `SEARCH_PROVIDER=tavily`. Tavily Research is never called. | External | DSC-BE-03 to DSC-BE-10 |
+| C-37 | Firecrawl Search API | Competitor discovery when `SEARCH_PROVIDER=firecrawl`. | External | DSC-BE-03 to DSC-BE-10 |
 | C-38 | Public vendor websites | Homepage, `/pricing`, `/plans`, `/features`, and `robots.txt` on ports 80 and 443 | External | DSC-BE-19 to DSC-BE-23 |
 | C-39 | PostgreSQL | Users, comparisons, mappings, audit, cache, settings, sessions; RLS enforced | External (platform) | SEC-BE-10, SEC-BE-26, AUTH-BE-21, PLN-BE-01 |
 
@@ -301,7 +301,7 @@ erDiagram
 
 In-memory data (not in PostgreSQL): Gemini search-suggestion HTML (C-23, 30 minutes, lost on restart), robots rules (C-24, 1 hour in process), and sign-in attempt values held in the session.
 
-Transient data (never stored): Google grounding HTML and raw search sources for Gemini discovery, Tavily raw content, and the HTML of fetched pages beyond the cached extracted text.
+Transient data (never stored): Google grounding HTML and raw search sources for Gemini discovery, Firecrawl raw content, and the HTML of fetched pages beyond the cached extracted text.
 
 ### 3.3 Interfaces
 
@@ -413,7 +413,7 @@ The two browser routes are not in `openapi.yaml` (open question AUTH Q-05). The 
 
 #### 3.4.8 Secrets and logging
 
-- Secrets are read from the environment on each use. Messages name keys, never values (for example "Missing required secret TAVILY_API_KEY.").
+- Secrets are read from the environment on each use. Messages name keys, never values (for example "Missing required secret GEMINI_API_KEY.").
 - Logs drop authorization and cookie headers and query strings. OAuth codes are not logged. Provider error text is sanitised and cut to 320 characters, raw bodies are not stored (C-20, C-28).
 - The generic error handler returns one message and logs "Request failed" with no error detail (issue I-27).
 
@@ -435,9 +435,9 @@ The published service routes `/api` and `/auth` to the API. The production start
 | Service | Used for | Needed when | Failure behaviour |
 |---|---|---|---|
 | Google OAuth | Sign-in | Always, for sign-in | Refusal or `oauth_failed` redirect; app keeps running |
-| Gemini | Structuring, grounding, analysis | Analysis with `AI_PROVIDER=gemini`; Tavily structuring; Gemini grounding | Missing key fails the comparison; no fallback provider |
-| OpenAI | Analysis | `AI_PROVIDER=openai` | Missing key fails; Gemini key is still needed for Tavily structuring (decision D-21) |
-| Tavily Search | Discovery | `SEARCH_PROVIDER=tavily` (default) and `AI_PROVIDER` not `mock` | Missing key fails; no fallback to Gemini grounding |
+| Gemini | Structuring, grounding, analysis | Analysis with `AI_PROVIDER=gemini`; Gemini structuring; Gemini grounding | Missing key fails the comparison; no fallback provider |
+| OpenAI | Analysis | `AI_PROVIDER=openai` | Missing key fails; Gemini key is still needed for Gemini structuring (decision D-21) |
+| Firecrawl Search | Discovery | `SEARCH_PROVIDER=firecrawl` (default) and `AI_PROVIDER` not `mock` | Missing key fails; no fallback to Gemini grounding |
 | Public vendor websites | Evidence | Any non-mock comparison (also in mock, issue I-04) | Per-site unverified or incomplete evidence; comparison continues |
 
 #### 3.5.3 Configuration keys (names only)
@@ -453,8 +453,7 @@ The published service routes `/api` and `/auth` to the API. The production start
 | ADMIN_EMAILS | No | empty | per login | Comma-separated, case-insensitive |
 | AI_SERVICE_EMAIL | No | built-in address in `auth-config.ts` | per use | Production should set it (issue I-16) |
 | AI_PROVIDER | No | `gemini` | per comparison | `gemini`, `openai`, `mock` |
-| SEARCH_PROVIDER | No | `tavily` | per comparison | `tavily` or `gemini` |
-| TAVILY_API_KEY | When Tavily used | none | per comparison | Secret |
+| SEARCH_PROVIDER | No | `firecrawl` | per comparison | `firecrawl` |
 | GEMINI_API_KEY | When Gemini used | none | per call | Secret |
 | GEMINI_MODEL | No | `gemini-3.8-flash` | per call | Model name |
 | OPENAI_API_KEY | When OpenAI used | none | per call | Secret |
@@ -636,8 +635,8 @@ sequenceDiagram
   participant DB as Database access layer
   participant PG as PostgreSQL
   participant AP as Analysis provider selector
-  participant TV as Tavily Search adapter
-  participant TA as Tavily Search API
+  participant TV as Firecrawl Search adapter
+  participant TA as Firecrawl Search API
   participant PA as Provider adapters
   participant GM as Gemini API
   participant OA as OpenAI API
@@ -654,13 +653,13 @@ sequenceDiagram
     PL->>AP: create providers from AI_PROVIDER and SEARCH_PROVIDER
     Note over PL: Stage 1 find competitors
     PL->>DB: set progress step 1
-    alt SEARCH_PROVIDER tavily
+    alt SEARCH_PROVIDER firecrawl
       PL->>TV: search with basic depth, no raw content
       TV->>TA: POST search, 30-second timeout
       alt timeout or network failure
         TV->>TA: one retry
         alt still failing
-          TV-->>PL: "Tavily Search timed out" or "could not be reached after a retry"
+          TV-->>PL: "Firecrawl Search timed out" or "could not be reached after a retry"
         end
       else HTTP error
         TV-->>PL: provider error, no retry
@@ -702,7 +701,7 @@ sequenceDiagram
   end
 ```
 
-Failure paths shown: missing mapping, Tavily timeout and HTTP error, invalid model output after one repeat, validation failure, stage exception, deadline. Gemini grounding and OpenAI analysis failures follow the same record-failure path.
+Failure paths shown: missing mapping, Firecrawl timeout and HTTP error, invalid model output after one repeat, validation failure, stage exception, deadline. Gemini grounding and OpenAI analysis failures follow the same record-failure path.
 
 ### 4.4 Read comparison
 
@@ -1042,7 +1041,7 @@ Status is "as built" for every row. "Reason" gives the reason only where the cod
 | AB-08 | AI identity | Each user's own identity; one service identity | One fixed service identity, with mapping to the human | Attribution without impersonation (`replit.md`, AIP-BR-07) | as built |
 | AB-09 | Mapping history | Update in place; insert new row and deactivate old | Insert and deactivate; never delete | Product notes (`replit.md`) | as built |
 | AB-10 | Pipeline execution | Job queue; separate worker; in-process background after response | In-process background (`setImmediate`) | Not stated in docs. Sweeper covers interrupted runs | as built |
-| AB-11 | Discovery provider | Tavily Search; Gemini grounding; Tavily Research | Tavily Search by default; Gemini grounding by option; Research never used | Product notes (`replit.md`) | as built |
+| AB-11 | Discovery provider | Firecrawl Search; Gemini grounding; Firecrawl Research | Firecrawl Search by default; Gemini grounding by option; Research never used | Product notes (`replit.md`) | as built |
 | AB-12 | Analysis provider | Gemini; OpenAI; mock | Gemini by default; OpenAI by option; mock makes no AI calls (docs) | Product notes (`replit.md`). Mock still reads websites in code (issue I-04) | as built |
 | AB-13 | Output trust | Trust provider schema; server-side checks | Server-side strict checks; no repair of output | Counts exact and market-share rejected (AIP-BR-04, AIP-BR-05) | as built |
 | AB-14 | Prompt injection defence | Filter content; labelled framing plus schema checks | Framing and schema checks | Not stated beyond AIP-BE-22 | as built |
@@ -1088,7 +1087,7 @@ Each row below answers an open question recorded in an area spec or verified in 
 | D-18 | Should the website input refuse non-standard ports up front? (I-17, DSC Q-06) | Refuse at input; keep as is | Refuse at input | Decision needed |
 | D-19 | Should admin search escape `%` and `_`? (I-18, ADM Q-02) | Escape; keep wildcards | Escape | Decision needed |
 | D-20 | Should append-only rules be enforced in the database and checked at startup? (I-30, I-31, SEC Q-03, AIP Q-05) | Startup check for UPDATE rights; database trigger; accept | Both checks | Decision needed |
-| D-21 | Is a Gemini key required when the analysis is OpenAI or grounding is used? (AIP Q-07, I-21) | Keep; make Tavily structuring use another model | Keep and document | Decision needed |
+| D-21 | Is a Gemini key required when the analysis is OpenAI or grounding is used? (AIP Q-07, I-21) | Keep; make Gemini structuring use another model | Keep and document | Decision needed |
 | D-22 | Should report downloads and access changes be audited? (RPT Q-05, ACC Q-05) | Audit; accept | Audit, with an append-only log | Decision needed |
 | D-23 | Should a minimum-admin rule exist? (ACC Q-03) | Add rule; accept | Add rule | Decision needed |
 | D-24 | Should the comparison record the provider it actually ran? (CMP Q-08) | Submission value only; run value | Store the run value as well | Decision needed |
@@ -1129,7 +1128,7 @@ Every assumption recorded in an area spec is listed, with a global ID. The sourc
 | A-24 | A body that fails the contract is refused with the generic message before other checks | CMP-BE-01, CMP-BE-05 | CMP-BE A-08 | User sees a generic message for count errors (issue I-07) |
 | A-25 | Retrospective spec: Must for production behaviour, Could for test-only switches | DSC-BE-31 | DSC-BE A-01 | Priority label only |
 | A-26 | "Owner" is the approved user who started the comparison; the discovery area grants no admin access | DSC-BE-17 | DSC-BE A-02 | Admin visibility is set in ADM, not here |
-| A-27 | Tavily always needs `TAVILY_API_KEY` and `GEMINI_API_KEY` unless mock | DSC-BE-03, DSC-BE-11, AIP-BE-08 | DSC-BE A-04; `replit.md` | Missing Gemini key fails Tavily runs (risk R-19) |
+| A-27 | Firecrawl always needs the Firecrawl connector and `GEMINI_API_KEY` unless mock | DSC-BE-03, DSC-BE-11, AIP-BE-08 | DSC-BE A-04; `replit.md` | Missing Gemini key fails Firecrawl runs (risk R-19) |
 | A-28 | The comparison deadline is 280 seconds | DSC-BE-07, CMP-BR-09, AIP-BE-11 | DSC-BE A-05 | Timeout behaviour changes |
 | A-29 | The discovery count is passed in from the comparison record | DSC-BE-13 | DSC-BE A-06 | Count checks use the wrong value |
 | A-30 | "Fixed" service identity means one per deployment; configurable, with the startup migration | AIP-BE-26, AIP-BE-30 | AIP-BE A-01 | Changing the setting leaves old mappings moved by the seed |
@@ -1259,17 +1258,17 @@ Likelihood (L) and impact (I) are H, M or L. The "Mitigation in current design" 
 | R-16 | Many concurrent pipelines in one process exhaust memory or provider limits | L | M | CMP-BE-08, AB-10 | Per-user lock on creation only; no global cap | Add a global concurrency cap |
 | R-17 | Cost grows with user count, with admins exempt from the allowance | L | M | CMP-BR-02, CMP-BE-06 | Allowance for members | Set a budget alert per key |
 | R-18 | Transport retry doubles provider calls and extends latency | L | M | AIP-BE-15, AIP-BR-02 | 90-second limit, 280-second deadline | Decide D-03 |
-| R-19 | Gemini key is needed for Tavily structuring even when analysis uses OpenAI | M | M | AIP-BE-06, AIP-BE-08, DSC-BE-11 | Documented in `replit.md` | Decide D-21 |
+| R-19 | Gemini key is needed for Gemini structuring even when analysis uses OpenAI | M | M | AIP-BE-06, AIP-BE-08, DSC-BE-11 | Documented in `replit.md` | Decide D-21 |
 | R-20 | Mock mode still makes web requests (outbound calls and time) | M | L | AIP-BE-03, CMP-BE-19, I-04 | None | Decide D-04 |
 
 ### 7.4 Vendor availability and timeouts
 
 | ID | Risk | L | I | Area and IDs | Mitigation in current design | Recommended action |
 |---|---|---|---|---|---|---|
-| R-21 | Tavily outage stops discovery; there is no automatic fallback | M | H | DSC-BE-03, DSC-BE-07 | `SEARCH_PROVIDER=gemini` switch (manual) | Write a runbook for the switch |
+| R-21 | Firecrawl outage stops discovery; there is no automatic fallback | M | H | DSC-BE-03, DSC-BE-07 | `SEARCH_PROVIDER=gemini` switch (manual) | Write a runbook for the switch |
 | R-22 | Worst-case stage time is close to the 280-second deadline with retries | L | M | AIP-BE-10, AIP-BE-15, DSC-BE-07, CMP-BR-09 | Hard deadline aborts in-flight calls | Test the deadline path |
 | R-23 | A run interrupted by a restart shows "running" for up to 10 minutes | M | L | CMP-BE-20 | Startup sweep | None |
-| R-24 | The Tavily timeout message names the wrong limit | H | L | DSC-BE-07, I-06 | None | Decide D-06 |
+| R-24 | The Firecrawl timeout message names the wrong limit | H | L | DSC-BE-07, I-06 | None | Decide D-06 |
 
 ### 7.5 Prompt injection and model output
 
@@ -1314,7 +1313,7 @@ Each issue was checked in the code or the docs. Status is one of: Confirmed (the
 | I-03 | Retry rule conflicts with the memory note: the code retries timeouts and network failures once, and does not retry schema failures. The note says the reverse. | `provider-adapters.ts` lines 484 to 501; `analysis-provider.ts` lines 97 to 106; `.agents/memory/ai-provider-failures.md` line 6 | AIP-BE-14, AIP-BE-15, AIP Q-01, AIP Q-02 | Medium | Confirmed |
 | I-04 | Mock mode still reads vendor websites. `replit.md` says mock makes no AI or web-search calls. | `comparison-pipeline.ts` line 250 (reader called without a mock check); `visibleMockStep` at lines 175 to 177 | AIP-BE-03, AIP Q-03, CMP-BE-19 | Medium | Confirmed |
 | I-05 | Dashboard copy says the allowance "reset with the daily allowance". The code uses a rolling 24-hour window. | `artifacts/competitor-lens/src/pages/dashboard.tsx` line 126; `comparisons.ts` line 131; `application-settings.ts` line 96 | CMP-BR-01, CMP-FE-11, CMP Q-09 | Low | Confirmed |
-| I-06 | The aborted-by-deadline message for discovery says "five-minute time limit". The limit is 280 seconds. | `tavily-search-provider.ts` line 119; `comparison-pipeline.ts` line 22 (280000 ms) and the catch message (4 minutes 40 seconds) | DSC-BE-07, DSC Q-05, CMP-BR-09 | Low | Confirmed |
+| I-06 | The aborted-by-deadline message for discovery says "five-minute time limit". The limit is 280 seconds. | `firecrawl-analysis-provider.ts` line 119; `comparison-pipeline.ts` line 22 (280000 ms) and the catch message (4 minutes 40 seconds) | DSC-BE-07, DSC Q-05, CMP-BR-09 | Low | Confirmed |
 | I-07 | Competitor-count contract (1 to 10) and messages differ. Out-of-range values get the generic contract message, and the admin contract message differs from the code. | `lib/api-spec/openapi.yaml` line 314; `lib/api-zod/src/generated/api.ts` line 284; `comparisons.ts` line 112; `application-settings.ts` line 85; `settings.ts` lines 52 and 56 | CMP-BE-05, SET-BE-05, SET-BR-03, CMP Q-02, SET-Q-01, SET-Q-02 | Low | Confirmed |
 | I-08 | `replit.md` says logout destroys the session. The code marks the row expired. | `middlewares/session.ts` lines 76 to 80 | AUTH-BE-31, AUTH Q-01, SEC-BE-27 | Low | Confirmed |
 | I-10 | Code comment says the session layer fails closed without `SESSION_SECRET`. The code skips the middleware and starts anyway. | `session.ts` line 87 (comment) and line 91 (`next()`) | SEC-BE-30, SEC Q-05 | Low | Confirmed |
@@ -1359,7 +1358,7 @@ Each issue was checked in the code or the docs. Status is one of: Confirmed (the
 | ID | Claim checked | Result | Status |
 |---|---|---|---|
 | NR-01 | ADM Q-08 says the backend and frontend page sizes conflict for the user | The admin page always sends 20, so no user sees 25. Kept as I-22 for the API default only | Not reproduced as a user-visible defect |
-| NR-02 | DSC-BE-07 says the 30-second Tavily timeout yields a message naming five minutes for the whole pipeline | The pipeline message (4 minutes 40 seconds) is correct; only the discovery abort text says five minutes (I-06) | Not reproduced for the pipeline message |
+| NR-02 | DSC-BE-07 says the 30-second Firecrawl timeout yields a message naming five minutes for the whole pipeline | The pipeline message (4 minutes 40 seconds) is correct; only the discovery abort text says five minutes (I-06) | Not reproduced for the pipeline message |
 
 ### 8.4 Issues that are open in the spec but not verifiable from code
 

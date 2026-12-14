@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-10 Admin: Vendor access – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-10 · Route /admin, tab Vendor access · FR-111, FR-112, FR-113, FR-114</p>
+<h1>Workspace oversight</h1>
+<nav class="tabs" aria-label="Admin sections"><button>Users</button><button>All comparisons</button><button>AI activity</button><button aria-current="page">Vendor access</button><button>Settings</button><button>Legal documents</button></nav>
+
+<section class="state" id="default-below-threshold">
+  <p class="state-title">State: default, alert below threshold (4 qualifying records in 24 hours)</p>
+  <div class="card" style="margin-top:16px">
+    <h2>Repeated vendor access failures</h2>
+    <p class="help">Vendor sites ranked by the number of comparisons where their pages could not be fully read.</p>
+    <label for="period" style="margin-top:12px">Filter vendor failures by period</label>
+    <select id="period" style="max-width:260px"><option selected>All time</option><option>Last 7 days</option><option>Last 30 days</option><option>Last 90 days</option></select>
+    <div class="notice good" role="status" style="margin-top:12px"><span class="spec-note">FR-112</span>Vendor access failures are below the alert threshold</div>
+    <div class="table-wrap" style="margin-top:12px"><span class="spec-note">FR-111</span>
+      <table>
+        <thead><tr><th>Vendor site</th><th>Affected comparisons</th><th>Latest failure reason</th><th>Latest failure</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Alpha Docs</strong><br><a href="https://alphadocs.example" target="_blank" rel="noopener">https://alphadocs.example</a></td><td><span class="pill">3</span></td><td>Pricing page returned 403</td><td>13 Dec 2026 · 16:12</td></tr>
+          <tr><td><strong>Bravo Wiki</strong><br><a href="https://bravowiki.example" target="_blank" rel="noopener">https://bravowiki.example</a></td><td><span class="pill">1</span></td><td>No page-level failure reason was recorded.</td><td>11 Dec 2026 · 10:30</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">2 vendor sites with recorded read failures · all time</p>
+  </div>
+</section>
+
+<section class="state" id="default-elevated">
+  <p class="state-title">State: alert elevated (5 or more qualifying records in 24 hours)</p>
+  <div class="card">
+    <span class="spec-note">FR-112</span>
+    <div class="notice bad" role="status"><strong>Vendor access failures are elevated</strong></div>
+    <p class="footer-note">The alert ignores the period filter.</p>
+  </div>
+</section>
+
+<section class="state" id="empty">
+  <p class="state-title">State: no failures recorded</p>
+  <div class="card"><span class="spec-note">FR-111</span><h3>No vendor read failures recorded</h3><p class="help">Sites with unavailable pages will appear here when scrape audit records capture a failure.</p></div>
+</section>
+
+<section class="state" id="error">
+  <p class="state-title">State: summary cannot load</p>
+  <div class="card" role="alert"><span class="spec-note">FR-115</span><h3>Vendor failure summary unavailable</h3><p class="help">The scrape audit summary could not load. Check your connection and retry.</p><button>Try again</button></div>
+</section>
+</main>
+</body>
+</html>

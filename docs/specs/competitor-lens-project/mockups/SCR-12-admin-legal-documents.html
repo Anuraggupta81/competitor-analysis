@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-12 Admin: Legal documents – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-12 · Route /admin, tab Legal documents · FR-22, FR-23, FR-24</p>
+<h1>Workspace oversight</h1>
+<nav class="tabs" aria-label="Admin sections"><button>Users</button><button>All comparisons</button><button>AI activity</button><button>Vendor access</button><button>Settings</button><button aria-current="page">Legal documents</button></nav>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (both documents active; form empty)</p>
+  <div style="margin-top:16px">
+    <h2>Legal documents</h2>
+    <p class="help">Publish a new version by pasting Markdown. Publishing replaces the active version and prompts affected members to review it.</p>
+    <div class="grid-2" style="margin-top:12px">
+      <article class="card">
+        <h3>Privacy Notice <span class="pill good">v2</span></h3>
+        <p class="eyebrow">Active document</p>
+        <p class="help">Published by <strong>priya.shah@example.com</strong> · 3 Dec 2026</p>
+        <button>View</button>
+      </article>
+      <article class="card">
+        <h3>Terms &amp; Conditions <span class="pill good">v3</span></h3>
+        <p class="eyebrow">Active document</p>
+        <p class="help">Published by <strong>priya.shah@example.com</strong> · 10 Dec 2026</p>
+        <button>View</button>
+      </article>
+    </div>
+  </div>
+  <div class="split" style="margin-top:16px">
+    <section class="card" aria-label="Publish a legal document">
+      <p class="eyebrow">Version control</p>
+      <h2>Publish a new version</h2>
+      <span class="spec-note">FR-22</span>
+      <label for="legal-type" style="margin-top:10px">Document type</label>
+      <select id="legal-type"><option>Privacy Notice</option><option>Terms &amp; Conditions</option></select>
+      <label for="legal-markdown" style="margin-top:10px">Markdown content</label>
+      <textarea id="legal-markdown" aria-describedby="legal-markdown-hint" maxlength="100000" placeholder="# Document title&#10;&#10;Write the current terms in Markdown…"></textarea>
+      <p class="help" id="legal-markdown-hint">Markdown only; raw HTML is not rendered. 0 / 100,000 characters.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <span class="help">A publication creates a new version.</span>
+        <button class="primary" disabled>Publish version</button>
+      </div>
+    </section>
+    <section class="card" aria-label="Consent event history">
+      <h3>Consent events</h3>
+      <p class="help">A record of member decisions by document version.</p>
+      <span class="spec-note">FR-24</span>
+      <div class="table-wrap" style="margin-top:8px">
+        <div style="padding:10px 12px"><strong style="font-size:13px">maya.chen@example.com</strong><p class="help">Privacy Notice · v2 · <span style="color:#1d6b2f">accepted</span> · 12 Dec 2026</p></div>
+        <div style="padding:10px 12px;border-top:1px solid var(--line)"><strong style="font-size:13px">sam.reyes@example.com</strong><p class="help">Terms &amp; Conditions · v3 · <span style="color:#8a5a0e">declined</span> · 11 Dec 2026</p></div>
+      </div>
+      <p class="footer-note">1–2 of 2 · Previous and Next are disabled on this page.</p>
+    </section>
+  </div>
+  <section style="margin-top:16px"><h3>Version history</h3><p class="help">Every published version remains available for review.</p>
+    <div class="table-wrap"><table><thead><tr><th>Version</th><th>Status</th><th>Publisher</th><th>Published</th><th></th></tr></thead>
+      <tbody><tr><td>v3</td><td><span class="pill good">active</span></td><td>priya.shah@example.com</td><td>10 Dec 2026</td><td><button>View</button></td></tr><tr><td>v2</td><td><span class="pill">inactive</span></td><td>priya.shah@example.com</td><td>3 Dec 2026</td><td><button>View</button></td></tr></tbody></table></div>
+  </section>
+</section>
+
+<section class="state" id="confirm-publish">
+  <p class="state-title">State: confirmation before publishing</p>
+  <div class="scrim">
+    <div class="dialog" role="alertdialog" aria-labelledby="confirm-title">
+      <span class="spec-note">FR-22</span>
+      <h2 id="confirm-title">Confirm publication</h2>
+      <p>Publish Terms &amp; Conditions version 4? The previous active version will become inactive, and users will be asked to accept the new version.</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button>Review content</button><button class="primary">Confirm publish</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="no-consent-events">
+  <p class="state-title">State: no consent events yet</p>
+  <div class="card"><span class="spec-note">FR-24</span><p class="eyebrow">Consent events</p><h3>No consent events yet</h3><p class="help">Acceptances and declines will appear here.</p></div>
+</section>
+
+<section class="state" id="not-published">
+  <p class="state-title">State: a document type has no published version</p>
+  <div class="card"><span class="spec-note">FR-23</span><h3>Terms &amp; Conditions <span class="pill warn">Not published</span></h3><p class="help">Publish the first version to make this document available.</p><p class="help">Version history: No versions published yet.</p></div>
+</section>
+
+<section class="state" id="error">
+  <p class="state-title">State: version history cannot load</p>
+  <div class="card" role="alert"><span class="spec-note">FR-23</span><h3>Legal documents unavailable</h3><p class="help">The version history could not be loaded. No publication has been made.</p><button>Try again</button></div>
+</section>
+
+<section class="state" id="publish-failed">
+  <p class="state-title">State: publication failed (notice)</p>
+  <div class="notice bad" role="status"><span class="spec-note">FR-22</span><strong>Publication failed</strong><p>The document was not changed. Check the content and try again.</p></div>
+</section>
+
+<section class="state" id="published">
+  <p class="state-title">State: published (notice)</p>
+  <div class="notice good" role="status"><span class="spec-note">FR-22</span><strong>New version published</strong><p>Terms &amp; Conditions is now available to workspace members.</p></div>
+</section>
+</main>
+</body>
+</html>

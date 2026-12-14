@@ -39,7 +39,7 @@ The admin workspace page at `/admin` presents three of its sections to approved 
 
 | ID | Requirement | Priority | Notes | Source |
 |---|---|---|---|---|
-| ADM-FE-01 | The admin workspace is titled "Workspace oversight" and shows a tab bar of five sections in this order: Users, All comparisons, AI activity, Vendor access, Settings. This area covers the All comparisons, AI activity and Vendor access sections. | Must | Users and Settings out of scope | `artifacts/competitor-lens/src/pages/admin.tsx:150-156`, `180`, `189-197` |
+| ADM-FE-01 | The admin workspace is titled "Workspace oversight" and shows a tab bar of six sections in this order: Users, All comparisons, AI activity, Vendor access, Settings, Legal documents (Q-04, decided). This area covers the All comparisons, AI activity and Vendor access sections. | Must | Users and Settings out of scope | `artifacts/competitor-lens/src/pages/admin.tsx:150-156`, `180`, `189-197` |
 | ADM-FE-02 | Choosing a tab shows that section and goes back to the first page. Data for a section is requested only while that section is selected. | Must | | `artifacts/competitor-lens/src/pages/admin.tsx:126-134`, `149` |
 | ADM-FE-03 | The All comparisons section has the heading "All comparisons" and the note "Read-only records across every approved workspace member." Its table has the columns Input, Owner, Type, Provider, Status, Created, and an unlabelled action column. | Must | | `artifacts/competitor-lens/src/pages/admin.tsx:228-241` |
 | ADM-FE-04 | In each row the input value is shown on one line, cut short with the full value available as a tooltip. Below it is the record number, shown as `#` followed by the id. | Must | | `artifacts/competitor-lens/src/pages/admin.tsx:416` |
