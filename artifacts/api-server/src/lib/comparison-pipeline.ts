@@ -243,8 +243,9 @@ export async function runComparisonPipeline(request: PipelineRequest): Promise<v
 
     activeStep = 2;
     action = "scrape";
-    providerName = provider.name;
-    model = provider.model;
+    // Website retrieval uses the app's safe reader, not the analysis provider.
+    providerName = "safe_reader";
+    model = null;
     await setProgress(request.ownerUserId, request.comparisonId, actorEmail, activeStep);
     stageStartedAt = Date.now();
     const websiteEvidenceByUrl = await loadCachedWebsiteEvidence(

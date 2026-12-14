@@ -230,6 +230,18 @@ describe("changed workspace screens", () => {
     await expectWcag22AaClean(container);
   });
 
+  it("labels Gemini as the analysis provider rather than a demo search provider", async () => {
+    const previousProvider = api.settings.data.provider;
+    api.settings.data.provider = "gemini";
+    try {
+      renderWithQueryClient(<DashboardPage />);
+      expect(screen.getByTestId("badge-provider").textContent).toContain("Gemini analysis");
+      expect(screen.getByTestId("badge-provider").textContent).not.toContain("Demo");
+    } finally {
+      api.settings.data.provider = previousProvider;
+    }
+  });
+
   it("renders admin settings with labelled maximum/default controls and no axe violations", async () => {
     const user = userEvent.setup();
     const { container } = renderWithQueryClient(<AdminPage />);
