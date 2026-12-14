@@ -31,7 +31,7 @@ The approved-user dashboard shows who the AI work is attributed to and which pro
 | AIP-FE-01 | The workspace settings panel shows the label "AI service attribution" and the AI service identity email from the settings response. | Must | Shown to approved users only, because the dashboard requires approved access | `artifacts/competitor-lens/src/pages/dashboard.tsx` |
 | AIP-FE-02 | The result header shows, in order: "Analysed" with the processed date (or the created date when no processed date exists), the competitor count, and the provider label, separated by " · ". | Must | | `artifacts/competitor-lens/src/pages/dashboard.tsx` |
 | AIP-FE-03 | The result footer shows "Generated with" followed by the provider label, then " · updated" and the processed date when one exists, then the sentence "Validate material decisions against primary sources." | Must | The footer appears under the result content | `artifacts/competitor-lens/src/pages/dashboard.tsx` |
-| AIP-FE-04 | The provider label is chosen from the stored provider: "openai" shows "Live · OpenAI"; "gemini" shows "Demo · Gemini"; "tavily" shows "Live · Tavily"; any other value, including "mock" and no value, shows "Demo · Mock". | Must | "Demo · Gemini" conflicts with the live Gemini provider (see Open questions) | `artifacts/competitor-lens/src/pages/dashboard.tsx` |
+| AIP-FE-04 | The provider label reads 'Live · OpenAI', 'Demo · Gemini', 'Live · Firecrawl' or 'Demo · Mock' (Q-03, decided: keep these labels). | Must | — | — |
 | AIP-FE-05 | The dashboard has no control that changes the AI provider, the search provider, or the AI service identity. Attribution is read-only. | Should | Absence of controls, checked on the dashboard page | `artifacts/competitor-lens/src/pages/dashboard.tsx` |
 
 ## 5. Business rules
@@ -52,7 +52,7 @@ The approved-user dashboard shows who the AI work is attributed to and which pro
 
 - **Q-01 (label for Gemini):** The provider label for "gemini" is "Demo · Gemini", while the backend uses Gemini for live analysis. Is "Demo" the intended wording?
 - **Q-02 (label for mock):** Mock results show "Demo · Mock". Is "Demo" for both the mock and Gemini the intended grouping?
-- **Q-03 (Tavily label):** The "tavily" label exists, but a comparison's stored provider is always the analysis provider, so the Tavily label is not reached from the result view. Confirm whether it is needed.
+- **Q-03 (provider label):** The "firecrawl" label exists, but a comparison's stored provider is always the analysis provider, so the provider label is not reached from the result view. Confirm whether it is needed.
 - **Q-04 (missing processed date):** When no processed date exists, the header uses the created date and the footer omits "updated". Confirm this is intended.
 
 ## Traceability

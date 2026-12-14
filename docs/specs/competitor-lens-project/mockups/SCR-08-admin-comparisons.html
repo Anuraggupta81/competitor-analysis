@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-08 Admin: All comparisons – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-08 · Route /admin, tab All comparisons · FR-99, FR-107, FR-109, FR-110, FR-114</p>
+<h1>Workspace oversight</h1>
+<nav class="tabs" aria-label="Admin sections"><button>Users</button><button aria-current="page">All comparisons</button><button>AI activity</button><button>Vendor access</button><button>Settings</button><button>Legal documents</button></nav>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (list, first page)</p>
+  <div class="card" style="margin-top:16px">
+    <h2>All comparisons</h2>
+    <p class="help">Read-only records across every approved workspace member.</p>
+    <div class="grid-2" style="margin-top:10px">
+      <div><label for="q">Search comparisons</label><input id="q" placeholder="Filter by company or input…"></div>
+      <div><label for="who">Filter comparisons by user</label><select id="who"><option>All members</option><option>Maya Chen</option><option>Sam Reyes</option></select></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px"><span class="spec-note">FR-109</span>
+      <table>
+        <thead><tr><th>Input</th><th>Owner</th><th>Type</th><th>Provider</th><th>Status</th><th>Created</th><th><span class="help">Action</span></th></tr></thead>
+        <tbody>
+          <tr><td><strong title="https://northwind.example">https://northwind.example</strong><div class="help">#101</div></td><td>sam.reyes@example.com</td><td>url</td><td>firecrawl</td><td><span class="pill good">done</span></td><td>14 Dec 2026 · 09:02</td><td><button>Inspect</button></td></tr>
+          <tr><td><strong>Notes app for small teams</strong><div class="help">#100</div></td><td>maya.chen@example.com</td><td>text</td><td>gemini</td><td><span class="pill bad">failed</span></td><td>13 Dec 2026 · 17:40</td><td><button>Inspect</button></td></tr>
+          <tr><td><strong>alphadocs.example</strong><div class="help">#99</div></td><td>sam.reyes@example.com</td><td>url</td><td>firecrawl</td><td><span class="pill warn">running</span></td><td>13 Dec 2026 · 16:11</td><td><button>Inspect</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+      <span class="help">1–3 of 3 · Page 1 / 1</span>
+      <div><button disabled>Previous</button> <button disabled>Next</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="no-records">
+  <p class="state-title">State: no records for the filter</p>
+  <div class="card"><span class="spec-note">FR-109</span><h3>No comparisons match</h3><p class="help">Try a different member or search term. Comparisons will appear here as they are created.</p><p class="footer-note">Paging footer when there are none: "No records".</p></div>
+</section>
+
+<section class="state" id="detail-dialog">
+  <p class="state-title">State: comparison detail dialog (done, so PDF and CSV are shown)</p>
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-labelledby="detail-title" style="max-width:720px">
+      <p class="eyebrow">Read-only record · #101</p>
+      <h2 id="detail-title">Comparison detail</h2>
+      <span class="spec-note">FR-110</span><span class="spec-note">FR-107</span>
+      <dl class="kv">
+        <dt>Owner</dt><dd>sam.reyes@example.com</dd>
+        <dt>Input type</dt><dd>url</dd>
+        <dt>Provider</dt><dd>firecrawl</dd>
+        <dt>Status</dt><dd><span class="pill good">done</span></dd>
+        <dt>Created</dt><dd>14 Dec 2026 · 09:02</dd>
+        <dt>Processed by</dt><dd>Not recorded</dd>
+        <dt>Processed at</dt><dd>14 Dec 2026 · 09:06</dd>
+        <dt>Progress step</dt><dd>5</dd>
+      </dl>
+      <p><strong>Input</strong><br>https://northwind.example</p>
+      <p class="help">Summary: sample executive summary.</p>
+      <div style="display:flex;gap:8px;margin:8px 0"><button class="primary">PDF</button><button>CSV</button></div>
+      <p class="footer-note">Admin inspection is read-only. No controls can modify or delete comparison records.</p>
+      <button>Close comparison detail</button>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="detail-busy">
+  <p class="state-title">State: detail dialog while a file is prepared</p>
+  <div class="card"><span class="spec-note">FR-107</span><button disabled>Preparing…</button> <button disabled>CSV</button></div>
+</section>
+
+<section class="state" id="error">
+  <p class="state-title">State: comparisons cannot load</p>
+  <div class="card" role="alert"><span class="spec-note">FR-115</span><h3>Comparisons unavailable</h3><p class="help">The audit view could not load. Check your connection and retry.</p><button>Try again</button></div>
+</section>
+
+<section class="state" id="download-failed">
+  <p class="state-title">State: download failed (notice)</p>
+  <div class="notice bad" role="status"><span class="spec-note">FR-107</span><strong>Report download failed</strong><p>The report could not be downloaded.</p></div>
+</section>
+</main>
+</body>
+</html>

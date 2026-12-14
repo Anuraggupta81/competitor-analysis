@@ -19,10 +19,7 @@ Feature: Provider selection and discovery setup
     Then no comparison is saved
     And the request fails with an error that lists the allowed providers
 
-  Scenario: Competitor discovery uses the search service when no search setting is given  # AIP-AC-F-003 · AIP-BE-02 · AIP-BR-01
-    Given the search provider setting is not set
-    When a comparison starts discovery
-    Then the search is run by the Tavily search service
+  # Retired: AC-F-003 described a removed search provider.
 
 Feature: Mock provider
   The mock provider gives sample results without calling any AI or search service.  # AIP-BE-03 · AIP-BR-01
@@ -52,12 +49,7 @@ Feature: Analysis providers for comparison and SWOT
 Feature: Competitor discovery through search evidence
   Discovery finds the subject and competitors from search results, and every product must point to a source.  # AIP-BE-06 · AIP-BE-07
 
-  Scenario: Each discovered product cites a search result from Tavily  # AIP-AC-F-007 · AIP-BE-06 · AIP-BR-06
-    Given the search provider setting is "tavily"
-    And Tavily returns search results for the product
-    When a comparison runs discovery
-    Then every product in the list cites at least one search result link
-    And each cited link is one of the links the search returned
+  # Retired: AC-F-007 described a removed search provider.
 
   Scenario: Gemini Google Search discovery cites grounded sources  # AIP-AC-F-008 · AIP-BE-07 · AIP-BR-06
     Given the search provider setting is "gemini"
@@ -180,10 +172,7 @@ Feature: Quota and rate-limit messages
     When the comparison fails
     Then the user sees "Gemini quota reached for gemini-3.8-flash, try again in 30s."
 
-  Scenario: A Tavily monthly-credit report is shown as credits used up  # AIP-AC-F-024 · AIP-BE-17
-    Given Tavily reports that its monthly credits are used up
-    When the discovery stage fails
-    Then the user sees "Tavily monthly credits used up."
+  # Retired: AC-F-024 described a removed search provider.
 
   Scenario: A free-tier quota error tells the operator how to change the model or enable billing  # AIP-AC-F-052 · AIP-BE-17
     Given Gemini reports a free-tier quota error with no retry delay

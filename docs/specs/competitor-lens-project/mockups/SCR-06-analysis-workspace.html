@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-06 Analysis workspace – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-06 · Route / (Dashboard) · FR-07, FR-08, FR-37..FR-47, FR-58..FR-68, FR-98, FR-106, FR-120</p>
+<h1>Analysis workspace</h1>
+<p class="help">Sample data is fictional: product names Northwind Notes, Alpha Docs and Bravo Wiki. Page title: "Dashboard — Competitor Lens". Each state is a labelled section; the header and sidebar repeat in each state.</p>
+
+<section class="state" id="empty">
+  <p class="state-title">State: empty (no comparisons yet)</p>
+  <header class="topbar">
+    <span class="wordmark">Competitor Lens</span>
+    <nav aria-label="Workspace navigation"><span class="spec-note">FR-65</span><a href="#">Dashboard</a> · <a href="#">Admin</a> <span class="pill">Demo · Mock</span></nav>
+  </header>
+  <div class="app-shell" style="margin-top:16px">
+    <aside class="sidebar">
+      <span class="spec-note">FR-58</span>
+      <button class="primary" style="width:100%">New analysis</button>
+      <p class="eyebrow" style="margin-top:16px">Recent (last 5) <span class="help">0/5</span></p>
+      <p class="help">No comparisons yet</p>
+      <div class="card" style="margin-top:12px"><span class="spec-note">FR-38</span>
+        <p class="eyebrow">Daily research</p>
+        <p class="help">0 of 10 analyses used today</p>
+        <div class="bar"><span style="width:0%"></span></div>
+        <p class="help">10 comparisons remaining today</p>
+      </div>
+    </aside>
+    <section class="card">
+      <span class="spec-note">FR-40</span>
+      <p class="eyebrow">Market intelligence / Workspace</p>
+      <h2>See the field clearly.</h2>
+      <p class="help">A grounded comparison of the products shaping your category.</p>
+      <div class="notice" style="margin-top:12px"><span class="spec-note">FR-66</span><strong>Your next market view starts here.</strong><p>Enter a product URL or describe the category. Your research history and evidence-led comparison will be collected in this workspace.</p></div>
+    </section>
+  </div>
+</section>
+
+<section class="state" id="input-website">
+  <p class="state-title">State: default input, Website URL tab, count picker</p>
+  <div class="app-shell">
+    <aside class="sidebar"><span class="spec-note">FR-58</span>
+      <p class="eyebrow">Recent (last 5) <span class="help">2/5</span></p>
+      <ul><li>northwind.example <span class="pill good">done</span></li><li>alphadocs.example <span class="pill warn">running</span></li></ul>
+      <div class="card" style="margin-top:12px"><span class="spec-note">FR-38</span>
+        <p class="eyebrow">Daily research</p>
+        <p class="help">3 of 10 analyses used today</p>
+        <div class="bar"><span style="width:30%"></span></div>
+        <p class="help">7 comparisons remaining today</p>
+      </div>
+    </aside>
+    <section class="card">
+      <span class="spec-note">FR-40</span>
+      <h2>Start with a source</h2>
+      <div class="tabs" role="tablist" aria-label="Input type"><button role="tab" aria-selected="true">Website URL</button><button role="tab" aria-selected="false">Paste context</button></div>
+      <p style="margin-top:12px"><span class="spec-note">FR-42</span><label for="site">Product website URL</label>
+        <input id="site" value="https://northwind.example" placeholder="https://yourproduct.com"></p>
+      <div class="chips" aria-label="Examples"><span>notion.so</span><span>hubspot.com</span><span>mailchimp.com</span><span>figma.com</span></div>
+      <p><span class="spec-note">FR-39</span><span class="spec-note">FR-38</span></p>
+      <div class="count-picker" role="group" aria-labelledby="cnt-label">
+        <span id="cnt-label" style="font-weight:600">Competitors</span>
+        <button aria-label="Decrease competitors">−</button>
+        <input type="number" value="3" min="1" max="5" aria-label="Competitors">
+        <button aria-label="Increase competitors">+</button>
+      </div>
+      <p class="help">Choose from 1 to 5.</p>
+      <p class="help">Analysis uses your available daily allowance. No unsupported claims are invented.</p>
+      <button class="primary" style="margin-top:8px"><span class="spec-note">FR-45</span>Analyze market</button>
+    </section>
+  </div>
+</section>
+
+<section class="state" id="input-text-invalid">
+  <p class="state-title">State: Paste context tab with input outside 20 to 5,000 characters</p>
+  <div class="card" style="max-width:720px">
+    <span class="spec-note">FR-43</span><span class="spec-note">FR-45</span>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="false">Website URL</button><button role="tab" aria-selected="true">Paste context</button></div>
+    <label for="desc" style="margin-top:12px">Product description</label>
+    <textarea id="desc" aria-describedby="desc-hint desc-err" aria-invalid="true">Notes app for teams</textarea>
+    <p class="help" id="desc-hint">At least 20 characters · 21 / 5,000</p>
+    <p class="field-error" id="desc-err">Text must contain 20–5,000 characters.</p>
+    <button class="primary" disabled style="margin-top:8px">Analyze market</button>
+  </div>
+</section>
+
+<section class="state" id="limit-reached">
+  <p class="state-title">State: daily allowance used up (member, not administrator)</p>
+  <div class="card" style="max-width:720px">
+    <span class="spec-note">FR-38</span><span class="spec-note">FR-45</span>
+    <p class="eyebrow">Daily research</p>
+    <p>10 of 10 analyses used today</p>
+    <div class="bar"><span style="width:100%"></span></div>
+    <p class="help">0 comparison(s) remaining today</p>
+    <p class="field-error">Daily comparison limit reached.</p>
+    <button class="primary" disabled>Analyze market</button>
+    <div class="notice warn" style="margin-top:12px"><strong>Daily limit reached</strong><p>Your available comparisons reset with the daily allowance.</p></div>
+  </div>
+</section>
+
+<section class="state" id="running">
+  <p class="state-title">State: analysis running (step 2 of 5)</p>
+  <div class="card">
+    <span class="spec-note">FR-60</span>
+    <p class="eyebrow">Analysis progress</p>
+    <p class="help">Analysed input: https://northwind.example</p>
+    <p>Step 2 of 5: Reading websites</p>
+    <p class="help">Reading public homepages and pricing pages.</p>
+    <div class="steps" aria-label="Analysis progress">
+      <span class="done">Finding competitors</span><span class="active">Reading websites</span><span>Comparing products</span><span>Building SWOT</span><span>Done</span>
+    </div>
+    <h3>Competitors found so far</h3>
+    <ul><li>Alpha Docs (alphadocs.example)</li><li>Bravo Wiki (bravowiki.example)</li></ul>
+    <span class="spec-note">FR-60</span>
+  </div>
+</section>
+
+<section class="state" id="completed">
+  <p class="state-title">State: analysis complete (Summary tab; other tabs in the same state)</p>
+  <div class="card">
+    <span class="spec-note">FR-61</span><span class="spec-note">FR-64</span>
+    <p class="eyebrow">Analysed 14 Dec 2026 · 2 competitors · Live · Firecrawl</p>
+    <h2>Northwind Notes, in context.</h2>
+    <div class="metrics">
+      <div class="metric">Competitors<strong>2</strong></div>
+      <div class="metric">Typical price range<strong>Not available</strong></div>
+      <div class="metric">Free plans<strong>1 of 2</strong></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Comparison result sections" style="margin-top:14px"><button role="tab" aria-selected="true">Summary</button><button role="tab" aria-selected="false">Comparison</button><button role="tab" aria-selected="false">Feature matrix</button><button role="tab" aria-selected="false">SWOT analysis</button></div>
+    <h3>Executive summary</h3>
+    <p>Sample summary text. Each claim carries its own source links beneath it.</p>
+    <div class="notice" style="margin-top:10px"><span class="spec-note">FR-66</span><strong>Competitor search sources</strong>
+      <p class="help">Search queries: software competitors and alternatives to northwind.example</p>
+      <ul><li><a href="#">Alpha Docs – comparison guide</a> ↗</li><li><a href="#">Bravo Wiki – alternatives list</a> ↗</li></ul>
+    </div>
+    <h3>Products reviewed</h3>
+    <ul><li>Northwind Notes <span class="pill">Subject</span></li><li>Alpha Docs <span class="pill">Competitor</span></li><li>Bravo Wiki <span class="pill warn">Limited data</span></li></ul>
+    <p class="footer-note"><span class="spec-note">FR-64</span>Generated with Live · Firecrawl · updated 14 Dec 2026, 09:12. Validate material decisions against primary sources.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="spec-note">FR-106</span><button>Export PDF</button><button>Export CSV</button></div>
+  </div>
+</section>
+
+<section class="state" id="comparison-table-tab">
+  <p class="state-title">State: Comparison tab (table)</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Product</th><th>Pricing</th><th>Key features</th><th>Market position</th><th>Tone</th><th>Current offers</th><th>Evidence pages</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Northwind Notes</strong> <span class="pill">Subject</span></td><td>Sample</td><td>Sample</td><td>Sample</td><td>Sample</td><td>No current offer identified</td><td>northwind.example/pricing</td></tr>
+        <tr><td><strong>Bravo Wiki</strong> <span class="pill warn">Limited data</span></td><td>Sample</td><td>Sample</td><td>Sample</td><td>Sample</td><td>No current offer identified</td><td>No evidence pages saved</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="help"><span class="spec-note">FR-61</span>The subject row is highlighted. Pricing values show "Free plan", "Free trial" or "No free option identified".</p>
+</section>
+
+<section class="state" id="feature-matrix-tab">
+  <p class="state-title">State: Feature matrix tab</p>
+  <div class="table-wrap">
+    <table aria-label="Feature matrix">
+      <thead><tr><th>Feature</th><th>Northwind Notes</th><th>Alpha Docs</th></tr></thead>
+      <tbody>
+        <tr><td>Sample feature</td><td><span aria-label="Available">✓</span> <a href="#">source</a></td><td><span aria-label="Not identified">✕</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="help"><span class="spec-note">FR-61</span>Check = "Available"; cross = "Not identified"; each cell links its sources.</p>
+</section>
+
+<section class="state" id="swot-tab">
+  <p class="state-title">State: SWOT tab (no SWOT saved shown in the second block)</p>
+  <div class="card"><span class="spec-note">FR-61</span>
+    <h3>Overall comparison</h3><p>Sample overall block.</p>
+    <h3>Alpha Docs</h3>
+    <div class="grid-2"><div class="notice"><strong>Strengths</strong><p>Sample</p></div><div class="notice"><strong>Weaknesses</strong><p>Sample</p></div><div class="notice"><strong>Opportunities</strong><p>Sample</p></div><div class="notice"><strong>Threats</strong><p>Sample</p></div></div>
+  </div>
+  <div class="notice" style="margin-top:12px"><span class="spec-note">FR-61</span>No SWOT findings were saved for this comparison.</div>
+</section>
+
+<section class="state" id="limited-data">
+  <p class="state-title">State: limited data notice above the tabs</p>
+  <div class="notice warn"><span class="spec-note">FR-62</span><strong>Limited data for Bravo Wiki.</strong>
+    <p>Some pages could not be read, so their details are shown as placeholders and are not verified.</p></div>
+</section>
+
+<section class="state" id="failed">
+  <p class="state-title">State: analysis failed</p>
+  <div class="card"><span class="spec-note">FR-63</span>
+    <p class="eyebrow">Analysis failed</p>
+    <h2>Analysis stopped before completion</h2>
+    <p class="alert">Analysis timed out after 4 minutes 40 seconds. Please retry.</p>
+    <p class="help">If there is no saved error, the text reads: The source could not be processed. You can retry the original input.</p>
+    <button class="primary">Retry original input</button>
+  </div>
+  <div class="notice bad" style="margin-top:12px" role="status"><span class="spec-note">FR-63</span><strong>Analysis failed</strong><p>Analysis timed out after 4 minutes 40 seconds. Please retry.</p></div>
+</section>
+
+<section class="state" id="history-error">
+  <p class="state-title">State: history cannot load</p>
+  <aside class="sidebar" style="max-width:320px"><span class="spec-note">FR-58</span>
+    <p class="eyebrow">Recent (last 5)</p>
+    <p class="field-error">History unavailable.</p>
+    <button>Retry</button>
+  </aside>
+</section>
+
+<section class="state" id="comparison-not-found">
+  <p class="state-title">State: comparison not available to this member</p>
+  <div class="card" style="max-width:720px"><span class="spec-note">FR-59</span>
+    <h2>Comparison not found.</h2>
+    <p class="help">Shown for another member's comparison, one outside the last five, or an unknown number.</p>
+  </div>
+</section>
+
+<section class="state" id="workspace-unavailable">
+  <p class="state-title">State: workspace settings cannot load</p>
+  <div class="card" style="max-width:720px"><span class="spec-note">FR-41</span>
+    <h2>Workspace unavailable</h2>
+    <p>We could not load your workspace settings. Try again shortly.</p>
+    <button>Retry</button>
+  </div>
+</section>
+
+<section class="state" id="export-busy">
+  <p class="state-title">State: PDF being prepared</p>
+  <div class="card"><span class="spec-note">FR-106</span>
+    <button disabled>Preparing PDF…</button> <button disabled>Export CSV</button>
+  </div>
+</section>
+
+<section class="state" id="export-failed">
+  <p class="state-title">State: report download failed (notice)</p>
+  <div class="notice bad" role="status"><span class="spec-note">FR-106</span><strong>Report download failed</strong><p>The report could not be downloaded.</p></div>
+</section>
+</main>
+</body>
+</html>

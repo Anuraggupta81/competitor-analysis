@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-03 Legal review (consent) – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-03 · Route /consent · FR-19, FR-20, FR-21, FR-25</p>
+<h1>Legal review (consent)</h1>
+<p class="help">Document text below is a placeholder. The real text is whatever an administrator last published (SCR-12). Version numbers are examples.</p>
+
+<section class="state" id="review">
+  <p class="state-title">State: review (default; the dialog cannot be closed with Escape or an outside click)</p>
+  <div class="card">
+    <span class="spec-note">FR-20</span>
+    <p class="eyebrow">Before you continue</p>
+    <h2>Privacy Notice and Terms &amp; Conditions</h2>
+    <p class="help">Both documents are required to use this workspace. The versions and publication dates are shown below.</p>
+    <div class="tabs" role="tablist" aria-label="Required documents">
+      <button role="tab" aria-selected="true">Privacy Notice (v2)</button>
+      <button role="tab" aria-selected="false">Terms &amp; Conditions (v3)</button>
+    </div>
+    <p class="help" style="margin-top:12px">Privacy Notice · version 2 · published 3 December 2026</p>
+    <div class="legal-body">
+      <p><em>[Placeholder: Markdown content of the active Privacy Notice, as published by an administrator.]</em></p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px">
+      <button>Decline</button>
+      <button class="primary">Accept and continue</button>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="returning-user">
+  <p class="state-title">State: returning person whose accepted version is out of date</p>
+  <div class="card">
+    <span class="spec-note">FR-20</span>
+    <p class="eyebrow">Before you continue</p>
+    <h2>Privacy Notice and Terms &amp; Conditions</h2>
+    <div class="notice warn"><span class="spec-note">FR-20</span>We've updated these documents since you last accepted them.</div>
+    <p class="help" style="margin-top:12px">Privacy Notice · version 3 · published 10 December 2026</p>
+  </div>
+</section>
+
+<section class="state" id="decline-dialog">
+  <p class="state-title">State: decline dialog ("Please note")</p>
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-labelledby="decline-title">
+      <span class="spec-note">FR-19</span>
+      <h2 id="decline-title">Please note</h2>
+      <p>You need to accept the Privacy Notice and Terms &amp; Conditions to continue using this service.</p>
+      <p>If you choose not to accept, you won't be able to proceed. You can review the documents and make your decision at any time.</p>
+      <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:14px">
+        <button class="primary">Review documents</button>
+        <button>Sign out</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="submit-error">
+  <p class="state-title">State: decision could not be recorded</p>
+  <div class="card">
+    <span class="spec-note">FR-19</span>
+    <p class="alert" role="alert">Your decision could not be recorded. Check your connection and try again.</p>
+    <button class="primary">Accept and continue</button>
+  </div>
+</section>
+
+<section class="state" id="submitting">
+  <p class="state-title">State: recording decision</p>
+  <div class="card">
+    <span class="spec-note">FR-19</span>
+    <button class="primary" disabled>Recording decision…</button>
+    <button disabled style="margin-left:8px">Decline</button>
+  </div>
+</section>
+
+<section class="state" id="documents-unavailable">
+  <p class="state-title">State: current versions cannot be confirmed</p>
+  <div class="card" style="max-width:520px" role="alert">
+    <span class="spec-note">FR-19</span>
+    <h2>Documents unavailable</h2>
+    <p>We could not confirm the current versions. Retry before deciding so your consent is recorded accurately.</p>
+    <button>Retry</button>
+  </div>
+</section>
+
+<section class="state" id="documents-not-prepared">
+  <p class="state-title">State: no active documents yet</p>
+  <div class="card" style="max-width:520px">
+    <span class="spec-note">FR-26</span>
+    <h2>Documents are being prepared</h2>
+    <p>An administrator must publish both required documents before consent can be recorded.</p>
+    <button>Check again</button>
+  </div>
+</section>
+
+<section class="state" id="loading">
+  <p class="state-title">State: loading</p>
+  <div class="card">
+    <div class="skeleton" style="width:30%"></div>
+    <div class="skeleton tall" style="margin-top:16px;height:200px"></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-04 Pending approval – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-04 · Route /pending · FR-10, FR-13, FR-18, FR-25</p>
+<h1>Pending approval</h1>
+<p class="help">The page title is not set by this page; the last title stays (APP-FE-10). Each state is a labelled section.</p>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (waiting for approval)</p>
+  <div class="card">
+    <header class="topbar" style="margin:-18px -18px 16px;border-radius:14px 14px 0 0">
+      <span class="wordmark">Competitor Lens</span>
+      <button><span class="spec-note">FR-10</span>Sign out</button>
+    </header>
+    <div class="access-layout">
+      <div>
+        <span class="spec-note">FR-13</span>
+        <span class="pill warn">Awaiting approval</span>
+        <h2>Your request is with an administrator.</h2>
+        <p>Your account is ready for review. An administrator must approve membership before comparisons and workspace records become available. There's nothing else you need to do.</p>
+        <p class="help" style="font-family:ui-monospace,Consolas,monospace">maya.chen@example.com</p>
+      </div>
+      <aside class="side-panel">
+        <span class="spec-note">FR-13</span>
+        <p style="font-size:20px">Secure access is reviewed by your administrator.</p>
+        <p class="help" style="color:#a9c7c4">Competitor Lens · access control</p>
+      </aside>
+    </div>
+    <p class="footer-note"><span class="spec-note">FR-25</span>Privacy Notice v2 · Terms &amp; Conditions v3</p>
+  </div>
+</section>
+
+<section class="state" id="signing-out">
+  <p class="state-title">State: signing out</p>
+  <div class="card">
+    <span class="spec-note">FR-10</span>
+    <button disabled>Signing out</button>
+  </div>
+</section>
+
+<section class="state" id="sign-out-failed">
+  <p class="state-title">State: sign-out failed (notice)</p>
+  <div class="card">
+    <span class="spec-note">FR-10</span>
+    <div class="notice bad" role="status"><strong>Sign-out failed</strong><p>Please try again.</p></div>
+  </div>
+</section>
+
+<section class="state" id="phone-width">
+  <p class="state-title">State: phone width (375px): content stacks in one column, side panel below the text</p>
+  <div class="card" style="max-width:375px">
+    <span class="spec-note">FR-18</span>
+    <span class="pill warn">Awaiting approval</span>
+    <h2>Your request is with an administrator.</h2>
+    <p>Your account is ready for review. An administrator must approve membership before comparisons and workspace records become available. There's nothing else you need to do.</p>
+    <aside class="side-panel" style="margin-top:12px">
+      <p style="font-size:18px">Secure access is reviewed by your administrator.</p>
+      <p class="help" style="color:#a9c7c4">Competitor Lens · access control</p>
+    </aside>
+    <button style="margin-top:12px;width:100%">Sign out</button>
+  </div>
+</section>
+</main>
+</body>
+</html>

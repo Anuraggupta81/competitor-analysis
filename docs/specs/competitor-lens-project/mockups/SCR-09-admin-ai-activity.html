@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-09 Admin: AI activity – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-09 · Route /admin, tab AI activity · FR-97, FR-114, FR-115</p>
+<h1>Workspace oversight</h1>
+<nav class="tabs" aria-label="Admin sections"><button>Users</button><button>All comparisons</button><button aria-current="page">AI activity</button><button>Vendor access</button><button>Settings</button><button>Legal documents</button></nav>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (ledger, newest first, 20 per page)</p>
+  <div class="card" style="margin-top:16px">
+    <h2>AI activity ledger</h2>
+    <p class="help">Auditable records of automated work, attribution, and execution metadata.</p>
+    <p class="eyebrow">Read-only · newest first</p>
+    <div class="table-wrap" style="margin-top:10px"><span class="spec-note">FR-97</span>
+      <table>
+        <thead><tr><th>Actor email</th><th>User acted for</th><th>Action</th><th>Provider / model</th><th>Tokens</th><th>Pages read</th><th>Duration</th><th>Result</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr><td>ai.service@example.com</td><td>sam.reyes@example.com</td><td>scrape</td><td>firecrawl</td><td>1,240 in / 380 out</td><td>8</td><td>41.2 s</td><td><span class="pill good">Success</span></td><td>14 Dec 2026 · 09:03</td></tr>
+          <tr><td>ai.service@example.com</td><td>maya.chen@example.com</td><td>save result</td><td>gemini</td><td>0 in / 0 out</td><td>0</td><td>0.4 s</td><td><span class="pill bad">Failed</span><div class="help" title="Interrupted, please retry">Interrupted, please retry</div></td><td>13 Dec 2026 · 17:50</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+      <span class="help">1–2 of 2 · Page 1 / 1</span>
+      <div><button disabled>Previous</button> <button disabled>Next</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="empty">
+  <p class="state-title">State: no audit records yet</p>
+  <div class="card"><span class="spec-note">FR-97</span><h3>No AI activity recorded</h3><p class="help">Auditable AI work will appear here when workspace activity is recorded.</p></div>
+</section>
+
+<section class="state" id="error">
+  <p class="state-title">State: ledger cannot load</p>
+  <div class="card" role="alert"><span class="spec-note">FR-115</span><h3>AI activity unavailable</h3><p class="help">The audit ledger could not load. Check your connection and retry.</p><button>Try again</button></div>
+</section>
+</main>
+</body>
+</html>

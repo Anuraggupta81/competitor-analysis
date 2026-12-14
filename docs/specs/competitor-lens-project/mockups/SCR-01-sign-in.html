@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-01 Sign in – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-01 · Route /login · FR-01, FR-02, FR-06</p>
+<h1>Sign in</h1>
+<p class="help">Page title: "Sign in — Competitor Lens". Each state below is a labelled section. Notes tagged FR-nn are for reviewers; add class "hide-notes" to the body to hide them.</p>
+
+<section class="state" id="default-configured">
+  <p class="state-title">State: default (sign-in configured)</p>
+  <div class="sign-split">
+    <div class="identity">
+      <span class="spec-note">FR-01</span>
+      <p class="eyebrow" style="color:#7fd1c9">Market research workspace</p>
+      <p style="font-size:24px;line-height:1.2">See the market as it is, not as the pitch decks say.</p>
+    </div>
+    <div class="column">
+      <span class="spec-note">FR-01</span>
+      <h2>Welcome back</h2>
+      <p>Use your Google account to access your workspace.</p>
+      <button class="primary" style="width:100%">Sign in with Google</button>
+      <p class="footer-note">New accounts wait for administrator approval before they can use the workspace. Service accounts are not accepted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="not-configured">
+  <p class="state-title">State: not configured</p>
+  <div class="column card" style="max-width:520px">
+    <span class="spec-note">FR-01</span>
+    <h2>Welcome back</h2>
+    <button disabled style="width:100%">Sign in with Google</button>
+    <div class="notice warn" style="margin-top:12px">
+      <strong>Google sign-in is not configured yet</strong>
+      <p>An administrator needs to finish setup. This page checks again every 15 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="status-loading">
+  <p class="state-title">State: sign-in status loading</p>
+  <div class="card" style="max-width:520px">
+    <span class="spec-note">FR-01</span>
+    <div class="skeleton" style="height:44px"></div>
+  </div>
+</section>
+
+<section class="state" id="status-error">
+  <p class="state-title">State: sign-in status cannot be fetched</p>
+  <div class="card" style="max-width:520px" role="alert">
+    <span class="spec-note">FR-01</span>
+    <h3>Could not reach Competitor Lens</h3>
+    <p class="help">We could not check sign-in availability. Check your connection and retry.</p>
+    <button>Try again</button>
+  </div>
+</section>
+
+<section class="state" id="navigating">
+  <p class="state-title">State: navigating to Google</p>
+  <div class="card" style="max-width:520px">
+    <span class="spec-note">FR-02</span>
+    <button class="primary" disabled style="width:100%">Opening Google</button>
+  </div>
+</section>
+
+<section class="state" id="error-banners">
+  <p class="state-title">State: error banner from a redirect (one per code; the banner sits above the button, role="alert")</p>
+  <div class="grid-2">
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Sign-in unavailable</strong><p>Google sign-in is not configured yet. Please try again once an administrator has finished setup.</p><p class="help">code: not_configured</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Service accounts cannot sign in</strong><p>This Google identity is a service account. Competitor Lens only accepts sign-in from a person's own Google account.</p><p class="help">code: service_account</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Access has been blocked</strong><p>This account has been blocked from Competitor Lens. Contact your administrator if you believe this is a mistake.</p><p class="help">code: blocked</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Google sign-in did not complete</strong><p>We could not finish signing you in with Google. Please try again.</p><p class="help">code: oauth_failed</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Sign-in session expired</strong><p>The sign-in request expired or was opened in another tab. Start again from this page.</p><p class="help">code: invalid_state</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Email already linked</strong><p>This email is already associated with a different Google identity. Contact your administrator to resolve it.</p><p class="help">code: email_conflict</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Sign-in is not open yet</strong><p>Please try again later.</p><p class="help">code: legal_unavailable</p></div>
+    <div class="notice bad" role="alert"><span class="spec-note">FR-06</span><strong>Sign-in failed</strong><p>Something went wrong while signing you in. Please try again.</p><p class="help">any other code</p></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

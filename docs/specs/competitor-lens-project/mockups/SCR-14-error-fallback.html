@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-14 Page error fallback – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-14 · Shown in place of a page that crashed · FR-118</p>
+<h1>Page error fallback</h1>
+<p class="help">The shared shell (header and navigation) stays on screen; only the page area is replaced.</p>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (released build: no technical detail)</p>
+  <div class="card" role="alert" style="max-width:560px">
+    <span class="spec-note">FR-118</span>
+    <h2>Something went wrong</h2>
+    <p>This part of the app hit an error. The rest of the app is still running.</p>
+    <button class="primary">Try again</button>
+  </div>
+  <p class="footer-note">In development builds only, the technical error message is also shown. Released builds show none. The error is written to the browser console.</p>
+</section>
+</main>
+</body>
+</html>

@@ -73,7 +73,7 @@ The admin oversight backend serves four read-only views to approved administrato
 
 - **ADM-BR-01:** Only an approved administrator may read any oversight data. Members, pending users and blocked users are refused.
 - **ADM-BR-02:** Oversight views are read-only. Nothing viewed through them is created, changed or deleted, and viewing does not alter the record.
-- **ADM-BR-03:** Page size is 1 to 100 items. The default is 25 when no limit is sent. The offset is 0 or more. (The front end requests 20 items per page; see Q-08.)
+- **ADM-BR-03:** Page size is 1 to 100 items. The default is 25 when no limit is sent. The offset is 0 or more. (The admin lists request 25 items per page, matching the default; Q-21, decided.)
 - **ADM-BR-04:** Search text is limited to 200 characters. An empty search text applies no filter.
 - **ADM-BR-05:** The vendor alert triggers when 5 or more qualifying records fall in the last 24 hours. 4 records do not trigger it. The window is rolling from the time of the request and does not change with the period filter.
 - **ADM-BR-06:** The period filters look back a fixed number of days from the time of the request: 7 days, 30 days or 90 days. `all` has no lower bound.

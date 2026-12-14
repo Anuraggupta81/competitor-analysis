@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-11 Admin: Settings – Competitor Lens mockup</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<main>
+<p class="eyebrow">SCR-11 · Route /admin, tab Settings · FR-35, FR-36, FR-41</p>
+<h1>Workspace oversight</h1>
+<nav class="tabs" aria-label="Admin sections"><button>Users</button><button>All comparisons</button><button>AI activity</button><button>Vendor access</button><button aria-current="page">Settings</button><button>Legal documents</button></nav>
+
+<section class="state" id="default">
+  <p class="state-title">State: default (saved values 5 and 2)</p>
+  <div class="split" style="margin-top:16px">
+    <div class="card">
+      <p class="eyebrow">Analysis scope</p>
+      <h2>Comparison settings</h2>
+      <p class="help">Control how many alternatives are included in each new market comparison.</p>
+      <h3>Competitor count</h3>
+      <p class="help">Set the maximum number of competitors and the default for new analyses.</p>
+      <div class="grid-2" style="margin-top:10px">
+        <div><span class="spec-note">FR-35</span><label for="settings-maximum">Maximum competitors</label><input id="settings-maximum" type="number" value="5" aria-describedby="settings-maximum-help"><p class="help" id="settings-maximum-help">Choose a value from 1 to 10.</p></div>
+        <div><label for="settings-default">Default competitors</label><input id="settings-default" type="number" value="2" aria-describedby="settings-default-help"><p class="help" id="settings-default-help">Must not exceed the maximum.</p></div>
+      </div>
+      <button class="primary" disabled style="margin-top:8px"><span class="spec-note">FR-35</span>Save settings</button>
+      <p class="footer-note">Save is disabled because the values equal the saved values.</p>
+    </div>
+    <div class="card">
+      <h3>Read-only limits</h3>
+      <dl class="kv"><dt>Daily limit</dt><dd>10 comparisons per rolling 24 hours</dd><dt>AI provider</dt><dd>firecrawl</dd><dt>AI service email</dt><dd>ai.service@example.com</dd></dl>
+      <p class="footer-note"><span class="spec-note">FR-36</span>Daily limits and service attribution are managed by the workspace configuration and cannot be changed here.</p>
+    </div>
+  </div>
+</section>
+
+<section class="state" id="invalid-pair">
+  <p class="state-title">State: invalid pair (default above maximum); Save disabled</p>
+  <div class="card" style="max-width:720px">
+    <span class="spec-note">FR-35</span>
+    <div class="grid-2">
+      <div><label for="m2">Maximum competitors</label><input id="m2" type="number" value="3"></div>
+      <div><label for="d2">Default competitors</label><input id="d2" type="number" value="4" aria-invalid="true" aria-describedby="err2"><p class="field-error" id="err2">Must not exceed the maximum.</p></div>
+    </div>
+    <p class="alert" role="alert" style="margin-top:12px">Use whole numbers from 1 to 10, and keep the default at or below the maximum.</p>
+    <button class="primary" disabled style="margin-top:10px">Save settings</button>
+  </div>
+</section>
+
+<section class="state" id="saving">
+  <p class="state-title">State: saving (inputs disabled)</p>
+  <div class="card" style="max-width:720px"><span class="spec-note">FR-35</span>
+    <label for="m3">Maximum competitors</label><input id="m3" value="6" disabled>
+    <label for="d3" style="margin-top:8px">Default competitors</label><input id="d3" value="2" disabled>
+    <button class="primary" disabled style="margin-top:10px">Save settings</button>
+  </div>
+</section>
+
+<section class="state" id="saved">
+  <p class="state-title">State: saved (notice)</p>
+  <div class="card" style="max-width:720px"><span class="spec-note">FR-35</span>
+    <div class="notice good" role="status"><strong>Settings saved</strong><p>The competitor maximum and default have been updated.</p></div>
+  </div>
+</section>
+
+<section class="state" id="save-failed">
+  <p class="state-title">State: save failed (typed values kept)</p>
+  <div class="card" style="max-width:720px"><span class="spec-note">FR-35</span>
+    <div class="notice bad" role="status"><strong>Settings were not saved</strong><p>Check your connection and try again.</p></div>
+  </div>
+</section>
+
+<section class="state" id="loading">
+  <p class="state-title">State: loading (placeholder in place of the form)</p>
+  <div class="card" style="max-width:720px" data-testid="state-settings-loading"><div class="skeleton" style="width:40%"></div><div class="skeleton tall"></div></div>
+</section>
+
+<section class="state" id="unavailable">
+  <p class="state-title">State: settings cannot load</p>
+  <div class="card" style="max-width:720px" role="alert"><span class="spec-note">FR-41</span>
+    <h3>Settings unavailable</h3>
+    <p class="help">Workspace settings could not be loaded. Your current configuration has not changed.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>
